@@ -1,0 +1,33 @@
+# Credentials, local overrides, and private Home Assistant data
+secrets.yaml
+secrets.yml
+*.key
+*.pem
+*.p12
+.env
+.env.*
+crowpanel-privat/
+private/
+*.local.yaml
+*.local.yml
+.storage/
+*.log
+
+# ESPHome, PlatformIO, builds, and firmware containing embedded credentials
+.esphome/
+.pio/
+.platformio/
+build/
+*.bin
+*.elf
+*.map
+*.factory.*
+*.ota.*
+
+# Local tools and editors
+.venv/
+__pycache__/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,484 @@
+# Elecrow CrowPanel 7-inch V3.0 (DIS08070H) with an 800 x 480 RGB panel and GT911 touch.
+# Load this package from one of the two device profiles in the parent directory.
+
+esphome:
+  name: ${node_name}
+  friendly_name: ${panel_name}
+  includes:
+    - <soc/usb_serial_jtag_reg.h>
+    - <esp_heap_caps.h>
+  on_boot:
+    # GPIO20 shares USB D+ with SCL. The CH340 uses UART0 independently.
+    - priority: 1001
+      then:
+        - lambda: CLEAR_PERI_REG_MASK(USB_SERIAL_JTAG_CONF0_REG, USB_SERIAL_JTAG_DP_PULLUP);
+    - priority: -100
+      then:
+        - lambda: |-
+            #ifdef CONFIG_ESP_WIFI_ENABLE_WPA3_SAE
+            ESP_LOGI("crowpanel", "Wi-Fi build with WPA3-SAE");
+            #else
+            ESP_LOGI("crowpanel", "Wi-Fi build without WPA3-SAE");
+            #endif
+        - light.turn_on:
+            id: backlight
+            brightness: 75%
+        - delay: 5s
+        - lambda: |-
+            const auto caps = MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT;
+            ESP_LOGI("crowpanel", "Free internal RAM %u, largest block %u, free PSRAM %u",
+                     (unsigned) heap_caps_get_free_size(caps),
+                     (unsigned) heap_caps_get_largest_free_block(caps),
+                     (unsigned) heap_caps_get_free_size(MALLOC_CAP_SPIRAM));
+
+esp32:
+  board: esp32-s3-devkitc-1
+  flash_size: 4MB
+  cpu_frequency: 240MHz
+  framework:
+    type: esp-idf
+    advanced:
+      execute_from_psram: true
+    sdkconfig_options:
+      CONFIG_ESP32S3_DATA_CACHE_64KB: "y"
+      # Use WPA2 on the panel for compatibility with the tested mixed-mode access point.
+      CONFIG_ESP_WIFI_ENABLE_WPA3_SAE: "n"
+
+psram:
+  mode: octal
+  speed: 80MHz
+  ignore_not_found: false
+
+logger:
+  hardware_uart: UART0
+  level: DEBUG
+
+wifi:
+  <<: !include ../../crowpanel-wlan.yaml
+  min_auth_mode: WPA2
+  power_save_mode: none
+  reboot_timeout: 0s
+
+# Allow USB Wi-Fi provisioning without starting an access point.
+improv_serial:
+
+api:
+  id: ha_api
+  encryption:
+    key: !include ../crowpanel-privat/api.key
+  reboot_timeout: 0s
+
+ota:
+  - platform: esphome
+    password: !include ../crowpanel-privat/ota.key
+
+time:
+  - platform: homeassistant
+    id: hauszeit
+    timezone: ${time_zone}
+
+i2c:
+  id: touch_bus
+  sda: GPIO19
+  scl: GPIO20
+  scan: false
+  frequency: 400kHz
+
+touchscreen:
+  - platform: gt911
+    id: touch_panel
+    i2c_id: touch_bus
+    address: 0x5D
+    display: lcd
+    update_interval: 40ms
+    on_touch:
+      - logger.log:
+          format: "Touch x=%d y=%d"
+          args: [touch.x, touch.y]
+
+output:
+  - platform: ledc
+    pin: GPIO2
+    id: pwm_lcd
+    frequency: 1220Hz
+
+light:
+  - platform: monochromatic
+    id: backlight
+    name: Display
+    output: pwm_lcd
+    restore_mode: ALWAYS_ON
+    gamma_correct: 1.0
+    default_transition_length: 0s
+
+display:
+  - platform: mipi_rgb
+    id: lcd
+    model: RPI
+    dimensions: {width: 800, height: 480}
+    color_order: RGB
+    invert_colors: true
+    de_pin: 41
+    vsync_pin: 40
+    hsync_pin: 39
+    pclk_pin: {number: 0, ignore_strapping_warning: true}
+    pclk_frequency: 15MHz
+    pclk_inverted: true
+    hsync_front_porch: 40
+    hsync_pulse_width: 48
+    hsync_back_porch: 13
+    vsync_front_porch: 1
+    vsync_pulse_width: 31
+    vsync_back_porch: 13
+    data_pins:
+      red: [14, 21, 47, 48, {number: 45, ignore_strapping_warning: true}]
+      green: [9, {number: 46, ignore_strapping_warning: true}, {number: 3, ignore_strapping_warning: true}, 8, 16, 1]
+      blue: [15, 7, 6, 5, 4]
+    auto_clear_enabled: false
+    update_interval: never
+
+font:
+  - file: "gfonts://Roboto@500"
+    id: schrift
+    size: 21
+    bpp: 4
+    glyphsets: []
+    glyphs: " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:/-%äöüß"
+  - file: "gfonts://Roboto@500"
+    id: messwert
+    size: 43
+    bpp: 4
+    glyphsets: []
+    glyphs: " -0123456789,.°CF%"
+  - file: "gfonts://Roboto@500"
+    id: uhr
+    size: 82
+    bpp: 4
+    glyphsets: []
+    glyphs: "0123456789:-"
+  - file: "https://cdnjs.cloudflare.com/ajax/libs/MaterialDesign-Webfont/7.4.47/fonts/materialdesignicons-webfont.ttf"
+    id: zeichen
+    size: 34
+    bpp: 4
+    glyphsets: []
+    glyphs: ["\U000F050F", "\U000F058E", "\U000F0595", "\U000F0335", "\U000F00E0"]
+
+sensor:
+  - platform: homeassistant
+    id: temp_innen
+    entity_id: ${indoor_temperature}
+    internal: true
+  - platform: homeassistant
+    id: feuchte
+    entity_id: ${indoor_humidity}
+    internal: true
+  - platform: homeassistant
+    id: temp_aussen
+    entity_id: ${outdoor_weather}
+    attribute: temperature
+    internal: true
+
+text_sensor:
+  - platform: homeassistant
+    id: zustand_wohnen
+    entity_id: ${living_room_light}
+    internal: true
+  - platform: homeassistant
+    id: zustand_essen
+    entity_id: ${dining_room_light}
+    internal: true
+  - platform: homeassistant
+    id: zustand_kueche
+    entity_id: ${kitchen_light}
+    internal: true
+  - platform: homeassistant
+    id: zustand_flur
+    entity_id: ${hallway_light}
+    internal: true
+
+lvgl:
+  displays: [lcd]
+  touchscreens: [touch_panel]
+  # The full draw buffer fits in PSRAM. A 25% buffer can consume 192,000 bytes
+  # of internal RAM needed for Wi-Fi and the encrypted API handshake.
+  buffer_size: 100%
+  default_font: schrift
+  bg_color: 0x0B1622
+  theme:
+    obj:
+      border_width: 0
+      pad_all: 0
+      scrollable: false
+      radius: 20
+      bg_color: 0x162839
+    button:
+      pad_all: 0
+      border_width: 0
+      shadow_width: 0
+      radius: 20
+      bg_color: 0x1C3346
+      pressed:
+        bg_color: 0x356275
+  pages:
+    - id: haus
+      bg_color: 0x0B1622
+      scrollable: false
+      widgets:
+        - label:
+            id: zeit
+            x: 22
+            y: 7
+            text: "--:--"
+            text_font: uhr
+            text_color: 0xF5F8FC
+        - label:
+            id: datum
+            x: 256
+            y: 29
+            text: "${title_home}"
+            text_color: 0xE2ECF4
+        - label:
+            id: verbindung
+            x: 256
+            y: 63
+            text: "${status_connecting}"
+            text_color: 0xF49408
+        - button:
+            x: 626
+            y: 25
+            width: 150
+            height: 66
+            on_click:
+              - lambda: |-
+                  const auto &v = id(backlight).current_values;
+                  float b = v.is_on() ? v.get_brightness() : 0;
+                  auto call = id(backlight).turn_on();
+                  call.set_brightness(b < .10f ? .75f : b < .30f ? 1.f : b < .60f ? .18f : b < .88f ? .42f : .75f);
+                  call.perform();
+            widgets:
+              - label: {x: 17, y: 16, text_font: zeichen, text_color: 0x0898FA, text: "\U000F00E0"}
+              - label: {x: 62, y: 20, id: helligkeit, text: "75 %", text_color: 0xF5F8FC}
+        - obj:
+            x: 24
+            y: 116
+            width: 243
+            height: 132
+            widgets:
+              - label: {x: 18, y: 18, text_font: zeichen, text: "\U000F050F", text_color: 0x08E4B8}
+              - label: {x: 61, y: 23, text: "${label_living}", text_color: 0xB9CCDC}
+              - label: {x: 21, y: 61, id: wert_innen, text_font: messwert, text: "--", text_color: 0xF5F8FC}
+        - obj:
+            x: 279
+            y: 116
+            width: 243
+            height: 132
+            widgets:
+              - label: {x: 18, y: 18, text_font: zeichen, text: "\U000F058E", text_color: 0x088CFF}
+              - label: {x: 61, y: 23, text: "${label_humidity}", text_color: 0xB9CCDC}
+              - label: {x: 21, y: 61, id: wert_feuchte, text_font: messwert, text: "--", text_color: 0xF5F8FC}
+        - obj:
+            x: 534
+            y: 116
+            width: 242
+            height: 132
+            widgets:
+              - label: {x: 18, y: 18, text_font: zeichen, text: "\U000F0595", text_color: 0xF09D08}
+              - label: {x: 61, y: 23, text: "${label_outside}", text_color: 0xB9CCDC}
+              - label: {x: 21, y: 61, id: wert_aussen, text_font: messwert, text: "--", text_color: 0xF5F8FC}
+        - label: {x: 26, y: 267, text: "${label_lights}", text_color: 0xC2D3E2}
+        - button:
+            id: taste_wohnen
+            x: 24
+            y: 307
+            width: 179
+            height: 149
+            on_click:
+              - if:
+                  condition:
+                    lambda: |-
+                      const auto &s = id(zustand_wohnen).state;
+                      return id(ha_api).is_connected_with_state_subscription() && (s == "on" || s == "off");
+                  then:
+                    - homeassistant.action:
+                        action: light.toggle
+                        data:
+                          entity_id: ${living_room_light}
+            widgets:
+              - label: {x: 15, y: 15, id: lampe_wohnen, text_font: zeichen, text: "\U000F0335", text_color: 0x8197A9}
+              - label: {x: 18, y: 67, text: "${label_living_room}", text_color: 0xF5F8FC}
+              - label: {x: 18, y: 103, id: info_wohnen, text: "--", text_color: 0xA6BECC}
+              - obj:
+                  id: spur_wohnen
+                  x: 103
+                  y: 18
+                  width: 56
+                  height: 29
+                  radius: 15
+                  clickable: false
+                  bg_color: 0x476075
+                  widgets:
+                    - obj: {id: punkt_wohnen, x: 4, y: 4, width: 21, height: 21, radius: 11, clickable: false, bg_color: 0xF5F8FC}
+        - button:
+            id: taste_essen
+            x: 215
+            y: 307
+            width: 179
+            height: 149
+            on_click:
+              - if:
+                  condition:
+                    lambda: |-
+                      const auto &s = id(zustand_essen).state;
+                      return id(ha_api).is_connected_with_state_subscription() && (s == "on" || s == "off");
+                  then:
+                    - homeassistant.action:
+                        action: light.toggle
+                        data:
+                          entity_id: ${dining_room_light}
+            widgets:
+              - label: {x: 15, y: 15, id: lampe_essen, text_font: zeichen, text: "\U000F0335", text_color: 0x8197A9}
+              - label: {x: 18, y: 67, text: "${label_dining_room}", text_color: 0xF5F8FC}
+              - label: {x: 18, y: 103, id: info_essen, text: "--", text_color: 0xA6BECC}
+              - obj:
+                  id: spur_essen
+                  x: 103
+                  y: 18
+                  width: 56
+                  height: 29
+                  radius: 15
+                  clickable: false
+                  bg_color: 0x476075
+                  widgets:
+                    - obj: {id: punkt_essen, x: 4, y: 4, width: 21, height: 21, radius: 11, clickable: false, bg_color: 0xF5F8FC}
+        - button:
+            id: taste_kueche
+            x: 406
+            y: 307
+            width: 179
+            height: 149
+            on_click:
+              - if:
+                  condition:
+                    lambda: |-
+                      const auto &s = id(zustand_kueche).state;
+                      return id(ha_api).is_connected_with_state_subscription() && (s == "on" || s == "off");
+                  then:
+                    - homeassistant.action:
+                        action: light.toggle
+                        data:
+                          entity_id: ${kitchen_light}
+            widgets:
+              - label: {x: 15, y: 15, id: lampe_kueche, text_font: zeichen, text: "\U000F0335", text_color: 0x8197A9}
+              - label: {x: 18, y: 67, text: "${label_kitchen}", text_color: 0xF5F8FC}
+              - label: {x: 18, y: 103, id: info_kueche, text: "--", text_color: 0xA6BECC}
+              - obj:
+                  id: spur_kueche
+                  x: 103
+                  y: 18
+                  width: 56
+                  height: 29
+                  radius: 15
+                  clickable: false
+                  bg_color: 0x476075
+                  widgets:
+                    - obj: {id: punkt_kueche, x: 4, y: 4, width: 21, height: 21, radius: 11, clickable: false, bg_color: 0xF5F8FC}
+        - button:
+            id: taste_flur
+            x: 597
+            y: 307
+            width: 179
+            height: 149
+            on_click:
+              - if:
+                  condition:
+                    lambda: |-
+                      const auto &s = id(zustand_flur).state;
+                      return id(ha_api).is_connected_with_state_subscription() && (s == "on" || s == "off");
+                  then:
+                    - homeassistant.action:
+                        action: light.toggle
+                        data:
+                          entity_id: ${hallway_light}
+            widgets:
+              - label: {x: 15, y: 15, id: lampe_flur, text_font: zeichen, text: "\U000F0335", text_color: 0x8197A9}
+              - label: {x: 18, y: 67, text: "${label_hallway}", text_color: 0xF5F8FC}
+              - label: {x: 18, y: 103, id: info_flur, text: "--", text_color: 0xA6BECC}
+              - obj:
+                  id: spur_flur
+                  x: 103
+                  y: 18
+                  width: 56
+                  height: 29
+                  radius: 15
+                  clickable: false
+                  bg_color: 0x476075
+                  widgets:
+                    - obj: {id: punkt_flur, x: 4, y: 4, width: 21, height: 21, radius: 11, clickable: false, bg_color: 0xF5F8FC}
+
+# Update changed labels only. Home Assistant confirms each light state.
+interval:
+  - interval: 500ms
+    then:
+      - lambda: |-
+          auto schreibe = [](lv_obj_t *label, const char *text) {
+            if (strcmp(lv_label_get_text(label), text) != 0) lv_label_set_text(label, text);
+          };
+          const bool ha = id(ha_api).is_connected_with_state_subscription();
+          const bool wifi = wifi::global_wifi_component->is_connected();
+          static int letzte_verbindung = -1;
+          int status = ha ? 2 : wifi ? 1 : millis() < 30000 ? 0 : 3;
+          if (letzte_verbindung != status) {
+            letzte_verbindung = status;
+            schreibe(id(verbindung), ha ? "${status_ready}" : wifi ? "${status_wait}" : status == 0 ? "${status_connecting}" : "${status_usb}");
+            lv_obj_set_style_text_color(id(verbindung), lv_color_hex(ha ? 0x08E4B8 : 0xF49408), 0);
+          }
+          char buf[64];
+          auto jetzt = id(hauszeit).now();
+          if (jetzt.is_valid()) {
+            if (${us_format}) {
+              static const char *days[] = {"", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
+              snprintf(buf, sizeof(buf), "%d:%02d", (jetzt.hour + 11) % 12 + 1, jetzt.minute);
+              schreibe(id(zeit), buf);
+              snprintf(buf, sizeof(buf), "%s  %s, %02d/%02d/%04d", jetzt.hour < 12 ? "AM" : "PM",
+                       days[jetzt.day_of_week], jetzt.month, jetzt.day_of_month, jetzt.year);
+            } else {
+              static const char *days[] = {"", "Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"};
+              snprintf(buf, sizeof(buf), "%02d:%02d", jetzt.hour, jetzt.minute);
+              schreibe(id(zeit), buf);
+              snprintf(buf, sizeof(buf), "%s, %02d.%02d.%04d", days[jetzt.day_of_week], jetzt.day_of_month, jetzt.month, jetzt.year);
+            }
+            schreibe(id(datum), buf);
+          }
+          const auto &v = id(backlight).current_values;
+          snprintf(buf, sizeof(buf), "%.0f %%", v.is_on() ? v.get_brightness() * 100.f : 0.f);
+          schreibe(id(helligkeit), buf);
+          auto wert = [&](lv_obj_t *label, float value, bool prozent) {
+            if (!ha || !std::isfinite(value)) { schreibe(label, "--"); return; }
+            snprintf(buf, sizeof(buf), prozent ? "%.0f %%" : "%.1f °${temperature_unit}", value);
+            if (!${us_format}) {
+              if (auto *punkt = strchr(buf, '.')) *punkt = ',';
+            }
+            schreibe(label, buf);
+          };
+          wert(id(wert_innen), id(temp_innen).state, false);
+          wert(id(wert_feuchte), id(feuchte).state, true);
+          wert(id(wert_aussen), id(temp_aussen).state, false);
+          static int vorher[4] = {-2, -2, -2, -2};
+          auto licht = [&](int i, const auto &s, lv_obj_t *taste, lv_obj_t *bild, lv_obj_t *info, lv_obj_t *spur, lv_obj_t *punkt) {
+            int z = !ha ? -1 : s == "on" ? 1 : s == "off" ? 0 : -1;
+            if (vorher[i] == z) return;
+            vorher[i] = z;
+            bool an = z == 1;
+            schreibe(info, an ? "${label_on}" : z == 0 ? "${label_off}" : "--");
+            auto farbe = lv_color_hex(an ? 0xFFA908 : z == 0 ? 0xB1CADC : 0x71879A);
+            lv_obj_set_style_text_color(info, farbe, 0);
+            lv_obj_set_style_text_color(bild, farbe, 0);
+            lv_obj_set_style_bg_color(taste, lv_color_hex(an ? 0x413528 : 0x1C3346), 0);
+            lv_obj_set_style_bg_color(spur, lv_color_hex(an ? 0xFFA908 : 0x476075), 0);
+            lv_obj_set_style_bg_color(punkt, lv_color_hex(an ? 0x352A20 : z == 0 ? 0xF5F8FC : 0x8197A9), 0);
+            lv_obj_set_x(punkt, an ? 31 : 4);
+          };
+          licht(0, id(zustand_wohnen).state, id(taste_wohnen), id(lampe_wohnen), id(info_wohnen), id(spur_wohnen), id(punkt_wohnen));
+          licht(1, id(zustand_essen).state, id(taste_essen), id(lampe_essen), id(info_essen), id(spur_essen), id(punkt_essen));
+          licht(2, id(zustand_kueche).state, id(taste_kueche), id(lampe_kueche), id(info_kueche), id(spur_kueche), id(punkt_kueche));
+          licht(3, id(zustand_flur).state, id(taste_flur), id(lampe_flur), id(info_flur), id(spur_flur), id(punkt_flur));

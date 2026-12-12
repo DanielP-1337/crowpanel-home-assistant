@@ -1,0 +1,38 @@
+# US English profile for the Elecrow DIS08070H V3.0
+substitutions:
+  # Replace these examples with your own Home Assistant entity IDs.
+  indoor_temperature: sensor.living_area_temperature
+  indoor_humidity: sensor.living_area_humidity
+  outdoor_weather: weather.home
+  living_room_light: light.living_room
+  dining_room_light: light.dining_room
+  kitchen_light: light.kitchen
+  hallway_light: light.hallway
+
+  # Use a unique node name and your local time zone.
+  node_name: "crowpanel-home"
+  panel_name: "CrowPanel Home"
+  time_zone: "America/New_York"
+  # Match the units already reported by both temperature sources.
+  # The display adds a unit label and performs no conversion.
+  temperature_unit: "F"
+  us_format: "true"
+
+  title_home: "Home"
+  status_connecting: "Connecting to Wi-Fi"
+  status_usb: "Set up Wi-Fi over USB"
+  status_wait: "Waiting for Home Assistant"
+  status_ready: "Home Assistant connected"
+  label_living: "Living area"
+  label_humidity: "Humidity"
+  label_outside: "Outside"
+  label_lights: "Lights"
+  label_living_room: "Living room"
+  label_dining_room: "Dining room"
+  label_kitchen: "Kitchen"
+  label_hallway: "Hallway"
+  label_on: "On"
+  label_off: "Off"
+
+packages:
+  dashboard: !include crowpanel/dashboard.yaml

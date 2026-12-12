@@ -1,0 +1,4 @@
+# Keep this file next to the Home Assistant secrets.yaml file.
+# ESPHome resolves these names relative to this file.
+ssid: !secret wifi_ssid
+password: !secret wifi_password
