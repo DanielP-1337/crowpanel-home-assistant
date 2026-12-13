@@ -214,7 +214,11 @@ You can use the home dashboard and test the emulator without a physical brewer. 
 
 ### Enable the four keys on a 20L Plus
 
-This optional setup needs a compatible [Braumeister Bridge](https://github.com/omphteliba/ha-speidel-braumeister/tree/main/braumeister_bridge) with local controls enabled, the [bundled Home Assistant menu adapter](homeassistant/README.md), and a separate random pairing key. Skip it for a display-only installation or a Chrome emulator.
+This optional setup needs a compatible [Braumeister Bridge](https://github.com/omphteliba/ha-speidel-braumeister/tree/main/braumeister_bridge) with local controls enabled, [Braumeister Local Menu v0.1.0-beta.26](https://github.com/DanielP-1337/braumeister-menu-companion/releases/tag/v0.1.0-beta.26), and a dedicated pairing key. Skip it for a display-only installation or the Chrome emulator.
+
+**Already paired?** [Upgrade the Companion](homeassistant/README.md#upgrade-an-existing-pairing) in HACS or from its release archive. Keep the existing key and firmware. The Companion now includes the panel service. Skip the older adapter bundled here.
+
+The following steps cover a new installation.
 
 1. Match the panel’s `bm_real_*` entities to **one** brewer. Check the physical controller against the panel. The current-step sensor must provide `display_state_code`, `display_button_labels`, `display_editor_flags`, `display_pump_flag`, and `display_heater_flag`.
 2. Follow the [pairing instructions](homeassistant/README.md#pair-the-panel) to install the adapter, configure the Bridge device ID, and create `esphome/crowpanel-privat/braumeister.key`. Keep that file and the firmware private. Back up any existing menu adapter first.
@@ -222,6 +226,8 @@ This optional setup needs a compatible [Braumeister Bridge](https://github.com/o
 4. With the brewer idle, select **Brew → Display → 20L Plus**. Wait for **Keys active**, open **Manual**, then use key 1 to return. You can verify navigation without starting equipment.
 
 Check the physical brewer before confirming any action. **Cancel**, a page or source change, a lost Home Assistant connection, or about 7.5 seconds without a second tap dismisses a pending prompt. The adapter checks the current Bridge state again before sending a command. If the panel says **Unconfirmed**, check the brewer before trying again. A missing reply does not tell you whether the command took effect.
+
+The four-key workflow was developed for a 20L Plus with firmware `1.1.27`. A [PLUS 50 L owner](https://github.com/omphteliba/ha-speidel-braumeister/issues/7#issuecomment-7652699954) confirmed a local V2 display image and a temperature sensor in Home Assistant with `2.0.4-rc.0`. [Upstream PR #44](https://github.com/omphteliba/ha-speidel-braumeister/pull/44) documents those readings. CrowPanel control of that model remains unverified.
 
 ## Try the four keys in Chrome
 

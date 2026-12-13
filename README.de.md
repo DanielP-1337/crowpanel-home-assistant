@@ -46,7 +46,11 @@ Trage deine Braumeister-Entitäten in der privaten Kopie von [entities.yaml](esp
 | :---: | :---: |
 | [![Hauptmenü des echten 20L Plus mit vier aktiven Tasten](docs/braumeister-20l-main-de.png)](docs/braumeister-20l-main-de.png) | [![Manueller Betrieb mit ausgeschalteter Pumpe und Heizung](docs/braumeister-20l-manual-de.png)](docs/braumeister-20l-manual-de.png) |
 
-Beide Profile starten beim 20L Plus mit **Nur Anzeige**. Für die Bedienung brauchst du eine Bridge mit lokaler Steuerung und den [mitgelieferten Menüadapter](homeassistant/README.md#pair-the-panel). Ordne die Sensoren und die Bridge-Gerätekennung demselben Braumeister zu. Sichere eine vorhandene Installation vor dem Austausch. Ein HACS-Update des ursprünglichen Adapters kann die lokale Erweiterung überschreiben.
+Beide Profile starten beim 20L Plus mit **Nur Anzeige**. Für die Bedienung brauchst du eine Bridge mit lokaler Steuerung und [Braumeister Local Menu v0.1.0-beta.26](https://github.com/DanielP-1337/braumeister-menu-companion/releases/tag/v0.1.0-beta.26). Ordne die Sensoren und die Bridge-Gerätekennung demselben Braumeister zu.
+
+**Schon gekoppelt?** Sichere die vorhandene Konfiguration. Wähle in HACS für **Braumeister Local Menu** die Vorabversion `v0.1.0-beta.26` oder installiere den vollständigen Ordner `custom_components/braumeister_menu/` aus diesem Release. Behalte die Gerätekennung, die Schlüsseldatei, die vorhandenen YAML-Einträge und eine eventuelle SwitchBot-Zuordnung. Prüfe die Konfiguration und starte Home Assistant Core neu. Das Panel braucht kein Firmware-Update. Der ältere Branch `main` und die reguläre Beta 25 enthalten die Bedienung noch nicht. Die hier mitgelieferte Sonderversion der Beta 25 kannst du überspringen.
+
+**Erste Kopplung**
 
 Erzeuge mit `openssl rand -base64 32` einen eigenen Schlüssel und speichere die einzelne Zeile im HA-Konfigurationsordner unter `esphome/crowpanel-privat/braumeister.key`. Ergänze im vorhandenen Abschnitt `braumeister_menu` in `configuration.yaml` die Zeile `crowpanel_key: !include esphome/crowpanel-privat/braumeister.key`. Prüfe die Konfiguration, starte Core neu und suche in den Entwicklerwerkzeugen nach `braumeister_menu.crowpanel_key`. Ersetze in der privaten ESPHome-Konfiguration unter `substitutions` den leeren Wert durch `brewer_pairing_key: !include crowpanel-privat/braumeister.key` und installiere das Profil mit dem vollständigen Paket.
 
@@ -55,6 +59,8 @@ Bei **Tasten aktiv** folgt die Belegung dem aktuellen Gerätemenü. Graue Felder
 [![Rückfrage vor dem Einschalten der Heizung mit Solltemperatur und Countdown](docs/braumeister-20l-confirm-de.png)](docs/braumeister-20l-confirm-de.png)
 
 Pumpe, Heizung, Sollwertübernahme, Rezeptauswahl und Programmschritte erfordern eine zweite Berührung. Prüfe das Gerät vor Ort. **Abbrechen**, ein Seiten- oder Quellenwechsel und das Zeitlimit von rund 7,5 Sekunden verwerfen die offene Rückfrage. Bei **Nicht bestätigt** zuerst am Braumeister prüfen, ob der Befehl ausgeführt wurde. Der Zwischenstecker bleibt eine reine Anzeige.
+
+Die Tastenbelegung wurde für den 20L Plus mit Firmware `1.1.27` entwickelt. Für den [PLUS 50 L mit `2.0.4-rc.0`](https://github.com/omphteliba/ha-speidel-braumeister/issues/7#issuecomment-7652699954) bestätigt [PR #44](https://github.com/omphteliba/ha-speidel-braumeister/pull/44) das lokale V2-Displaybild und die daraus gelesene Temperatur in Home Assistant. Die Bedienung dieses Modells über das CrowPanel ist noch ungeprüft.
 
 ### Emulator und Screenshots
 
