@@ -2,7 +2,13 @@
 
 [English (US)](README.md) · [Deutsch](README.de.md) · [MIT-Lizenz](LICENSE)
 
-Diese Hausübersicht läuft mit ESPHome und LVGL auf dem **Elecrow CrowPanel 7″ V3.0 (DIS08070H)**. Sie zeigt Uhrzeit, Datum, Verbindungsstatus, Raumtemperatur, Luftfeuchte und Außentemperatur. Vier Tasten schalten Lichtgruppen und zeigen die Rückmeldungen von Home Assistant an.
+Diese Hausübersicht läuft mit ESPHome und LVGL auf dem **Elecrow CrowPanel 7″ V3.0 (DIS08070H)**. Wechsle per Fingertipp die Ansicht, lies Wetter und Raumklima ab und schalte das Licht in vier Räumen. Mit dem [WLAN-Schnellstart](#schnellerer-wlan-start) lagen im Test nach rund sieben Sekunden alle vier Lichtzustände vor.
+
+| Dunkel · vier hohe Kacheln | Hell · zwei Reihen mit breiten Tasten |
+| :---: | :---: |
+| [![Dunkle Ansicht mit vier Raumkacheln nebeneinander](docs/dashboard-dark-de.png)](docs/dashboard-dark-de.png) | [![Helle Ansicht mit zwei Reihen à zwei Raumtasten](docs/dashboard-light-de.png)](docs/dashboard-light-de.png) |
+
+*Vorschauen mit Beispielwerten. Ein Klick öffnet die jeweilige Ansicht in 800 × 480 Pixeln.*
 
 Die [gemeinsame Konfiguration](esphome/crowpanel/dashboard.yaml) ist für das klassische ESP32-S3-Modell mit 800 × 480 Pixeln, 4 MB Flash, 8 MB Octal-PSRAM und GT911-Touchcontroller ausgelegt. Prüfe vor dem Installieren die Version der Platine.
 
@@ -20,14 +26,24 @@ Beginne mit DHCP. Mit fester IP entfiel die DHCP-Anfrage, die in einer separaten
 
 Die Spannen stammen aus je zwei Neustarts über USB auf einem DIS08070H V3.0 mit ESPHome 2026.11.3. Die Messung begann beim Freigeben des Reset-Pins. Das serielle Protokoll erfasste die IP-Adresse und den letzten der vier Lichtzustände. Die Anzeige aktualisiert sich alle 500 ms. Bei beiden Starts mit fester IP war ein zweiter Verbindungsversuch nötig. Die Zeiten hängen von Zugangspunkt und Home Assistant ab.
 
+## Zwischen Hell und Dunkel wechseln
+
+Beide Ansichten sind in jedem Sprachprofil enthalten. Tippe direkt links neben der Prozentanzeige auf **Hell** oder **Dunkel**. Die Taste zeigt das Ziel des Wechsels. Das funktioniert auch ohne WLAN und lässt die Lampen und die Helligkeit unverändert.
+
+- **Auswahl speichern.** Beim ersten Start ist das Panel dunkel. Warte nach einem Wechsel fünf Sekunden, bevor du den Strom trennst, damit das Gerät die Auswahl speichern kann.
+- **Über Home Assistant umschalten.** Aktiviere auf der Geräteseite **Heller Modus** für die helle Ansicht oder deaktiviere ihn für die dunkle. Der Schalter folgt der Auswahl am Display.
+- **Helligkeit anpassen.** Tippe auf die Prozentanzeige, um zwischen 75 %, 42 %, 18 % und 100 % zu wechseln. Die Hintergrundbeleuchtung startet bei jedem Neustart mit 75 %.
+
 ## Sprache auswählen
 
 | Profil | Uhrzeit und Datum | Voreinstellungen |
 | --- | --- | --- |
-| [Deutsch](esphome/crowpanel-haus.yaml) | 24 Stunden, TT.MM.JJJJ | Europe/Berlin, °C |
+| [Deutsch](esphome/crowpanel-haus.yaml) | 24 Stunden, Wochentag, Tag und Monat | Europe/Berlin, °C |
 | [Englisch (USA)](esphome/crowpanel-home.yaml) | 12 Stunden, AM/PM, MM/TT/JJJJ | America/New_York, °F |
 
-Pro Panel genügt ein Profil. Die Symbole, die Verbindungsanzeige und die Akzente für eingeschaltete Lampen haben 96,5 bis 96,9 % HSV-Sättigung. Die Taste oben rechts wechselt die Hintergrundbeleuchtung zwischen 75 %, 42 %, 18 % und 100 %. Jeder Neustart beginnt bei 75 %.
+Pro Panel genügt ein Profil. Im US-Profil heißt die Taste **Light** oder **Dark** und der Schalter in Home Assistant **Light mode**.
+
+**Schon ein Panel im Einsatz?** Aktualisiere das Profil und `esphome/crowpanel/dashboard.yaml` zusammen. Die Ansichten brauchen neue Beschriftungen aus dem Profil. Übernimm deinen bisherigen Gerätenamen, die Entitäten, die Zeitzone, die Temperatureinheit und gegebenenfalls die eigene Netzwerkkonfiguration. Behalte die API- und OTA-Schlüssel bei.
 
 ## Dateien vorbereiten
 
@@ -54,7 +70,7 @@ Home-Assistant-Konfigurationsverzeichnis/
 | Eingabe | Quelle in Home Assistant |
 | --- | --- |
 | `indoor_temperature`, `indoor_humidity` | Numerische Sensoren für Raumtemperatur und relative Luftfeuchte |
-| `outdoor_weather` | Wetter-Entität mit numerischem Attribut `temperature` |
+| `outdoor_weather` | Wetter-Entität mit Zustand für das Wettersymbol und Attribut `temperature` für die Außentemperatur |
 | `living_room_light`, `dining_room_light`, `kitchen_light`, `hallway_light` | Vier Lampen oder Lichtgruppen |
 
 ### Optionale feste IPv4-Adresse
@@ -81,16 +97,18 @@ Die WLAN-Einrichtung über USB ändert die Zugangsdaten. Die feste IP bleibt erh
 2. Schließe das Panel mit einem USB-Datenkabel an. Wähle **Install → Plug into this computer → Open USB flasher → Connect & install** und dann den CH340-Anschluss. Lass den Tab bis zur Erfolgsmeldung sichtbar. Für den Betrieb ist eine Versorgung mit 5 V und 2 A vorgesehen.
 3. Richte das erkannte Panel in Home Assistant unter **Einstellungen → Geräte & Dienste → ESPHome** mit dem Wert aus `api.key` ein. Bei Bedarf kannst du es über seine IP-Adresse hinzufügen.
 4. Erlaube dem vertrauenswürdigen Gerät, Home-Assistant-Aktionen auszuführen. Diese Freigabe umfasst technisch weitere Aktionen. Die Hausübersicht verwendet ausschließlich `light.toggle` für die vier konfigurierten Lichter.
-5. Prüfe Uhrzeit und Messwerte. Tippe zweimal auf eine Lichttaste und warte jeweils auf die Rückmeldung. Für spätere Updates wähle **Install → On the network**.
+5. Prüfe Uhrzeit, Wettersymbol und alle drei Messwerte. Wechsle die Ansicht. Tippe zweimal auf eine Lichttaste und warte jeweils auf die Rückmeldung, damit die Lampe danach wieder im Ausgangszustand ist.
 
-Bei „An“ leuchten Symbol, Zustand und Schalter goldorange. Fehlt ein Wert, zeigt das Panel `--` an. Bei fehlender Verbindung oder unbekanntem Lichtzustand sendet ein Tipp keinen Schaltbefehl. Die Helligkeit lässt sich weiterhin am Panel regeln.
+Sobald Home Assistant „An“ meldet, wird die Raumkachel gelb und der Schalter wandert nach rechts. Fehlt ein Wert, zeigt das Panel `--` an. Bei fehlender Verbindung oder unbekanntem Lichtzustand sendet ein Tipp keinen Schaltbefehl.
+
+Für Updates wähle **Install → On the network**. Lass das Panel am Strom, bis im Protokoll **Boot seems successful** steht. Die Meldung kommt etwa eine Minute nach dem Neustart. Ein Hardware-Reset oder Stromausfall davor kann die [vorherige Firmware wiederherstellen](https://esphome.io/components/safe_mode/).
 
 ## Diagnose
 
 | Meldung oder Symptom | Prüfung |
 | --- | --- |
 | „WLAN per USB einrichten“ | Die Meldung erscheint nach 30 Sekunden ohne WLAN. Das Panel versucht es weiter. Über [ESPHome Web](https://web.esphome.io/) und [Improv Serial](https://esphome.io/components/improv_serial/) lässt sich WLAN per USB einrichten. Die YAML-Dateien bleiben dabei unverändert. Das Panel öffnet keinen Hotspot. |
-| „Warte auf Home Assistant“ | Prüfe API-Schlüssel, Netzwerk und ESPHome-Integration. Im seriellen Protokoll zeigt die zugeteilte IP-Adresse die WLAN-Verbindung an. |
+| „Warte auf HA“ | Das Panel ist im WLAN. Prüfe die Erreichbarkeit von Home Assistant, den API-Schlüssel und die ESPHome-Integration. Im seriellen Protokoll zeigt die IP-Adresse die WLAN-Verbindung an. |
 | Die Anzeige folgt den Lampen, ein Tipp bewirkt aber nichts | Prüfe die Aktionsfreigabe und die vier Licht-Entitäten. |
 | `NO_MEMORY` beim API-Verbindungsaufbau | Mit `lvgl.buffer_size: 100%` liegt der 768.000 Byte große RGB565-Zeichenpuffer im PSRAM. Bei 25 % konnte er internen RAM belegen, der für die verschlüsselte API benötigt wird. |
 | Warnungen zu GPIO19 und GPIO20 | Der GT911 nutzt beide Pins für I²C. Beim Start wird der USB-D+-Pull-up an GPIO20 abgeschaltet. Für den seriellen Zugriff dient der separate CH340 an UART0 mit 115200 Baud. |
@@ -101,7 +119,7 @@ Für den getesteten Mischbetrieb am Access Point nutzt das Panel WPA2 mit deakti
 
 ## Geprüfter Stand
 
-Die deutsche Hausübersicht wurde mit ESPHome 2026.11.3 auf dem DIS08070H V3.0 erprobt. Geprüft wurden Neustart, Uhrzeit, drei Messwerte, Ein- und Ausschalten des Flurlichts, Helligkeitssteuerung und ein verschlüsseltes WLAN-Update. Die öffentlichen Profile enthalten Beispiel-Entitäten. Die englische Variante wurde noch nicht auf dem Gerät getestet.
+Die Gerätetests auf dem DIS08070H V3.0 mit ESPHome 2026.11.3 liefen mit der deutschen Installation. Die Touch-Ereignisse bestätigten beide Ansichten. Der Schalter in Home Assistant folgte jedem Wechsel. Nach einem WLAN-Update erschien wieder die gespeicherte helle Ansicht. Frühere Tests umfassten WLAN-Start, Uhrzeit, Messwerte, Flurlicht und Helligkeit. Die öffentlichen Profile enthalten Beispiel-Entitäten. Die englische Variante wurde bisher in Software geprüft.
 
 Die folgenden Befehle in einer virtuellen Python-Umgebung mit Internetzugang prüfen beide Profile mit DHCP und fester IPv4-Adresse. Sie erzeugen den C++-Quellcode mit temporären Testdaten. Dabei wird keine Firmware kompiliert oder installiert.
 

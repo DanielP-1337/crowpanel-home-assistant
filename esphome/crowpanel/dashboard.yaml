@@ -23,6 +23,7 @@ esphome:
         - light.turn_on:
             id: backlight
             brightness: 75%
+        - script.execute: anzeige_aktualisieren
         - delay: 5s
         - lambda: |-
             const auto caps = MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT;
@@ -142,10 +143,19 @@ display:
     auto_clear_enabled: false
     update_interval: never
 
+preferences:
+  flash_write_interval: 5s
+
 font:
   - file: "gfonts://Roboto@500"
     id: schrift
     size: 21
+    bpp: 4
+    glyphsets: []
+    glyphs: " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:/-%äöüßÄÖÜ"
+  - file: "gfonts://Roboto@500"
+    id: klein
+    size: 18
     bpp: 4
     glyphsets: []
     glyphs: " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:/-%äöüß"
@@ -156,8 +166,14 @@ font:
     glyphsets: []
     glyphs: " -0123456789,.°CF%"
   - file: "gfonts://Roboto@500"
+    id: grad_gross
+    size: 52
+    bpp: 4
+    glyphsets: []
+    glyphs: " -0123456789,.°CF"
+  - file: "gfonts://Roboto@500"
     id: uhr
-    size: 82
+    size: 68
     bpp: 4
     glyphsets: []
     glyphs: "0123456789:-"
@@ -166,7 +182,19 @@ font:
     size: 34
     bpp: 4
     glyphsets: []
-    glyphs: ["\U000F050F", "\U000F058E", "\U000F0595", "\U000F0335", "\U000F00E0"]
+    glyphs: ["\U000F00DF", "\U000F050F", "\U000F058E", "\U000F0599", "\U000F0594", "\U000F05A9", "\U000F05AA"]
+  - file: "https://cdnjs.cloudflare.com/ajax/libs/MaterialDesign-Webfont/7.4.47/fonts/materialdesignicons-webfont.ttf"
+    id: raum_symbol
+    size: 44
+    bpp: 4
+    glyphsets: []
+    glyphs: ["\U000F156D", "\U000F17C7", "\U000F0326", "\U000F081C"]
+  - file: "https://cdnjs.cloudflare.com/ajax/libs/MaterialDesign-Webfont/7.4.47/fonts/materialdesignicons-webfont.ttf"
+    id: wetter_symbol
+    size: 92
+    bpp: 4
+    glyphsets: []
+    glyphs: ["\U000F0599", "\U000F015F", "\U000F050F", "\U000F0591", "\U000F0592", "\U000F0593", "\U000F0594", "\U000F0596", "\U000F0597", "\U000F0598", "\U000F059D", "\U000F067E", "\U000F067F", "\U000F0F2F"]
 
 sensor:
   - platform: homeassistant
@@ -200,59 +228,73 @@ text_sensor:
     id: zustand_flur
     entity_id: ${hallway_light}
     internal: true
+  - platform: homeassistant
+    id: wetterlage
+    entity_id: ${outdoor_weather}
+    internal: true
+
+# Both touch and Home Assistant use this switch. Local control works offline.
+switch:
+  - platform: template
+    name: "${theme_switch}"
+    id: heller_modus
+    icon: mdi:theme-light-dark
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    on_state:
+      then:
+        - script.execute: anzeige_aktualisieren
 
 lvgl:
   displays: [lcd]
   touchscreens: [touch_panel]
-  # The full draw buffer fits in PSRAM. A 25% buffer can consume 192,000 bytes
-  # of internal RAM needed for Wi-Fi and the encrypted API handshake.
+  # The full RGB565 buffer fits in PSRAM, leaving internal RAM for the encrypted API.
   buffer_size: 100%
   default_font: schrift
-  bg_color: 0x0B1622
+  bg_color: 0x101932
   theme:
     obj:
       border_width: 0
       pad_all: 0
       scrollable: false
-      radius: 20
-      bg_color: 0x162839
+      radius: 12
+      bg_color: 0x243457
     button:
       pad_all: 0
       border_width: 0
       shadow_width: 0
-      radius: 20
-      bg_color: 0x1C3346
+      scrollable: false
+      radius: 12
+      bg_color: 0x243457
       pressed:
-        bg_color: 0x356275
+        bg_color: 0x5482B4
   pages:
     - id: haus
-      bg_color: 0x0B1622
+      bg_color: 0x101932
       scrollable: false
       widgets:
-        - label:
-            id: zeit
-            x: 22
-            y: 7
-            text: "--:--"
-            text_font: uhr
-            text_color: 0xF5F8FC
-        - label:
-            id: datum
-            x: 256
-            y: 29
-            text: "${title_home}"
-            text_color: 0xE2ECF4
-        - label:
-            id: verbindung
-            x: 256
-            y: 63
-            text: "${status_connecting}"
-            text_color: 0xF49408
+        - label: {id: zeit, x: 20, y: 12, text: "--:--", text_font: uhr, text_color: 0xF7FBFF}
+        - label: {id: wochentag, x: 209, y: 23, text: "${title_home}", text_color: 0xF7FBFF}
+        - label: {id: datum, x: 209, y: 53, text: "", text_font: klein, text_color: 0xB9C9E8}
+        - label: {id: netz_icon, x: 351, y: 20, width: 140, text_align: CENTER, text: "\U000F05AA", text_font: zeichen, text_color: 0xFFBD28}
+        - label: {id: verbindung, x: 351, y: 58, width: 140, text_align: CENTER, text: "${status_connecting}", text_font: klein, text_color: 0xB9C9E8}
         - button:
-            x: 626
-            y: 25
-            width: 150
-            height: 66
+            id: taste_modus
+            x: 500
+            y: 20
+            width: 134
+            height: 68
+            on_click:
+              - switch.toggle: heller_modus
+            widgets:
+              - label: {id: modus_icon, x: 12, y: 17, text_font: zeichen, text: "\U000F0599", text_color: 0xFFBD28, clickable: false}
+              - label: {id: modus_text, x: 49, y: 21, width: 78, text_align: CENTER, text: "${label_light}", text_color: 0xF7FBFF, clickable: false}
+        - button:
+            id: taste_helligkeit
+            x: 646
+            y: 20
+            width: 134
+            height: 68
             on_click:
               - lambda: |-
                   const auto &v = id(backlight).current_values;
@@ -261,42 +303,49 @@ lvgl:
                   call.set_brightness(b < .10f ? .75f : b < .30f ? 1.f : b < .60f ? .18f : b < .88f ? .42f : .75f);
                   call.perform();
             widgets:
-              - label: {x: 17, y: 16, text_font: zeichen, text_color: 0x0898FA, text: "\U000F00E0"}
-              - label: {x: 62, y: 20, id: helligkeit, text: "75 %", text_color: 0xF5F8FC}
+              - label: {id: dimmer_icon, x: 13, y: 17, text_font: zeichen, text: "\U000F00DF", text_color: 0xFFBD28, clickable: false}
+              - label: {id: helligkeit, x: 49, y: 21, width: 75, text_align: CENTER, text: "75 %", text_color: 0xF7FBFF, clickable: false}
         - obj:
-            x: 24
-            y: 116
-            width: 243
-            height: 132
+            id: karte_aussen
+            x: 20
+            y: 106
+            width: 374
+            height: 158
+            bg_color: 0x4398ED
             widgets:
-              - label: {x: 18, y: 18, text_font: zeichen, text: "\U000F050F", text_color: 0x08E4B8}
-              - label: {x: 61, y: 23, text: "${label_living}", text_color: 0xB9CCDC}
-              - label: {x: 21, y: 61, id: wert_innen, text_font: messwert, text: "--", text_color: 0xF5F8FC}
+              - obj: {id: panorama, x: 0, y: 0, width: 374, height: 158, bg_opa: TRANSP, radius: 0, clickable: false}
+              - label: {id: sonne, x: 18, y: 10, text_font: wetter_symbol, text: "", text_color: 0xFFCE2F}
+              - label: {id: wetterbild, x: 42, y: 23, text_font: wetter_symbol, text: "\U000F050F", text_color: 0xFFFFFF}
+              - label: {id: titel_aussen, x: 164, y: 23, text: "${label_outside}", text_color: 0xFFFFFF}
+              - label: {id: wert_aussen, x: 162, y: 52, text_font: grad_gross, text: "--", text_color: 0xFFFFFF}
         - obj:
-            x: 279
-            y: 116
-            width: 243
-            height: 132
+            id: karte_innen
+            x: 406
+            y: 106
+            width: 181
+            height: 158
+            bg_color: 0x007E89
             widgets:
-              - label: {x: 18, y: 18, text_font: zeichen, text: "\U000F058E", text_color: 0x088CFF}
-              - label: {x: 61, y: 23, text: "${label_humidity}", text_color: 0xB9CCDC}
-              - label: {x: 21, y: 61, id: wert_feuchte, text_font: messwert, text: "--", text_color: 0xF5F8FC}
+              - label: {id: innen_icon, x: 13, y: 25, text_font: zeichen, text_color: 0xFFFFFF, text: "\U000F050F"}
+              - label: {id: titel_innen, x: 53, y: 29, text: "${label_living}", text_color: 0xFFFFFF}
+              - label: {id: wert_innen, x: 13, y: 72, text_font: messwert, text: "--", text_color: 0xFFFFFF}
         - obj:
-            x: 534
-            y: 116
-            width: 242
-            height: 132
+            id: karte_feuchte
+            x: 599
+            y: 106
+            width: 181
+            height: 158
+            bg_color: 0x6042CE
             widgets:
-              - label: {x: 18, y: 18, text_font: zeichen, text: "\U000F0595", text_color: 0xF09D08}
-              - label: {x: 61, y: 23, text: "${label_outside}", text_color: 0xB9CCDC}
-              - label: {x: 21, y: 61, id: wert_aussen, text_font: messwert, text: "--", text_color: 0xF5F8FC}
-        - label: {x: 26, y: 267, text: "${label_lights}", text_color: 0xC2D3E2}
+              - label: {id: feuchte_icon, x: 14, y: 25, text_font: zeichen, text_color: 0xFFFFFF, text: "\U000F058E"}
+              - label: {id: titel_feuchte, x: 54, y: 29, text: "${label_humidity}", text_color: 0xFFFFFF}
+              - label: {id: wert_feuchte, x: 14, y: 72, text_font: messwert, text: "--", text_color: 0xFFFFFF}
         - button:
             id: taste_wohnen
-            x: 24
-            y: 307
-            width: 179
-            height: 149
+            x: 20
+            y: 276
+            width: 181
+            height: 184
             on_click:
               - if:
                   condition:
@@ -309,26 +358,27 @@ lvgl:
                         data:
                           entity_id: ${living_room_light}
             widgets:
-              - label: {x: 15, y: 15, id: lampe_wohnen, text_font: zeichen, text: "\U000F0335", text_color: 0x8197A9}
-              - label: {x: 18, y: 67, text: "${label_living_room}", text_color: 0xF5F8FC}
-              - label: {x: 18, y: 103, id: info_wohnen, text: "--", text_color: 0xA6BECC}
+              - obj: {id: platte_wohnen, x: 10, y: 11, width: 58, height: 58, radius: 15, bg_opa: TRANSP, clickable: false}
+              - label: {id: lampe_wohnen, x: 16, y: 17, text_font: raum_symbol, text: "\U000F156D", text_color: 0x7ED9FF, clickable: false}
+              - label: {id: name_wohnen, x: 16, y: 107, text: "${label_living_room}", text_color: 0xEFF5FF, clickable: false}
+              - label: {id: info_wohnen, x: 16, y: 140, text: "--", text_font: klein, text_color: 0xB9C9E8, clickable: false}
               - obj:
                   id: spur_wohnen
-                  x: 103
-                  y: 18
-                  width: 56
-                  height: 29
+                  x: 110
+                  y: 20
+                  width: 55
+                  height: 30
                   radius: 15
                   clickable: false
-                  bg_color: 0x476075
+                  bg_color: 0x5B7092
                   widgets:
-                    - obj: {id: punkt_wohnen, x: 4, y: 4, width: 21, height: 21, radius: 11, clickable: false, bg_color: 0xF5F8FC}
+                    - obj: {id: punkt_wohnen, x: 16, y: 4, width: 22, height: 22, radius: 11, clickable: false, bg_color: 0xFFFFFF}
         - button:
             id: taste_essen
-            x: 215
-            y: 307
-            width: 179
-            height: 149
+            x: 213
+            y: 276
+            width: 181
+            height: 184
             on_click:
               - if:
                   condition:
@@ -341,26 +391,27 @@ lvgl:
                         data:
                           entity_id: ${dining_room_light}
             widgets:
-              - label: {x: 15, y: 15, id: lampe_essen, text_font: zeichen, text: "\U000F0335", text_color: 0x8197A9}
-              - label: {x: 18, y: 67, text: "${label_dining_room}", text_color: 0xF5F8FC}
-              - label: {x: 18, y: 103, id: info_essen, text: "--", text_color: 0xA6BECC}
+              - obj: {id: platte_essen, x: 10, y: 11, width: 58, height: 58, radius: 15, bg_opa: TRANSP, clickable: false}
+              - label: {id: lampe_essen, x: 16, y: 17, text_font: raum_symbol, text: "\U000F17C7", text_color: 0x7ED9FF, clickable: false}
+              - label: {id: name_essen, x: 16, y: 107, text: "${label_dining_room}", text_color: 0xEFF5FF, clickable: false}
+              - label: {id: info_essen, x: 16, y: 140, text: "--", text_font: klein, text_color: 0xB9C9E8, clickable: false}
               - obj:
                   id: spur_essen
-                  x: 103
-                  y: 18
-                  width: 56
-                  height: 29
+                  x: 110
+                  y: 20
+                  width: 55
+                  height: 30
                   radius: 15
                   clickable: false
-                  bg_color: 0x476075
+                  bg_color: 0x5B7092
                   widgets:
-                    - obj: {id: punkt_essen, x: 4, y: 4, width: 21, height: 21, radius: 11, clickable: false, bg_color: 0xF5F8FC}
+                    - obj: {id: punkt_essen, x: 16, y: 4, width: 22, height: 22, radius: 11, clickable: false, bg_color: 0xFFFFFF}
         - button:
             id: taste_kueche
             x: 406
-            y: 307
-            width: 179
-            height: 149
+            y: 276
+            width: 181
+            height: 184
             on_click:
               - if:
                   condition:
@@ -373,26 +424,27 @@ lvgl:
                         data:
                           entity_id: ${kitchen_light}
             widgets:
-              - label: {x: 15, y: 15, id: lampe_kueche, text_font: zeichen, text: "\U000F0335", text_color: 0x8197A9}
-              - label: {x: 18, y: 67, text: "${label_kitchen}", text_color: 0xF5F8FC}
-              - label: {x: 18, y: 103, id: info_kueche, text: "--", text_color: 0xA6BECC}
+              - obj: {id: platte_kueche, x: 10, y: 11, width: 58, height: 58, radius: 15, bg_opa: TRANSP, clickable: false}
+              - label: {id: lampe_kueche, x: 16, y: 17, text_font: raum_symbol, text: "\U000F0326", text_color: 0x7ED9FF, clickable: false}
+              - label: {id: name_kueche, x: 16, y: 107, text: "${label_kitchen}", text_color: 0xEFF5FF, clickable: false}
+              - label: {id: info_kueche, x: 16, y: 140, text: "--", text_font: klein, text_color: 0xB9C9E8, clickable: false}
               - obj:
                   id: spur_kueche
-                  x: 103
-                  y: 18
-                  width: 56
-                  height: 29
+                  x: 110
+                  y: 20
+                  width: 55
+                  height: 30
                   radius: 15
                   clickable: false
-                  bg_color: 0x476075
+                  bg_color: 0x5B7092
                   widgets:
-                    - obj: {id: punkt_kueche, x: 4, y: 4, width: 21, height: 21, radius: 11, clickable: false, bg_color: 0xF5F8FC}
+                    - obj: {id: punkt_kueche, x: 16, y: 4, width: 22, height: 22, radius: 11, clickable: false, bg_color: 0xFFFFFF}
         - button:
             id: taste_flur
-            x: 597
-            y: 307
-            width: 179
-            height: 149
+            x: 599
+            y: 276
+            width: 181
+            height: 184
             on_click:
               - if:
                   condition:
@@ -405,37 +457,125 @@ lvgl:
                         data:
                           entity_id: ${hallway_light}
             widgets:
-              - label: {x: 15, y: 15, id: lampe_flur, text_font: zeichen, text: "\U000F0335", text_color: 0x8197A9}
-              - label: {x: 18, y: 67, text: "${label_hallway}", text_color: 0xF5F8FC}
-              - label: {x: 18, y: 103, id: info_flur, text: "--", text_color: 0xA6BECC}
+              - obj: {id: platte_flur, x: 10, y: 11, width: 58, height: 58, radius: 15, bg_opa: TRANSP, clickable: false}
+              - label: {id: lampe_flur, x: 16, y: 17, text_font: raum_symbol, text: "\U000F081C", text_color: 0x7ED9FF, clickable: false}
+              - label: {id: name_flur, x: 16, y: 107, text: "${label_hallway}", text_color: 0xEFF5FF, clickable: false}
+              - label: {id: info_flur, x: 16, y: 140, text: "--", text_font: klein, text_color: 0xB9C9E8, clickable: false}
               - obj:
                   id: spur_flur
-                  x: 103
-                  y: 18
-                  width: 56
-                  height: 29
+                  x: 110
+                  y: 20
+                  width: 55
+                  height: 30
                   radius: 15
                   clickable: false
-                  bg_color: 0x476075
+                  bg_color: 0x5B7092
                   widgets:
-                    - obj: {id: punkt_flur, x: 4, y: 4, width: 21, height: 21, radius: 11, clickable: false, bg_color: 0xF5F8FC}
+                    - obj: {id: punkt_flur, x: 16, y: 4, width: 22, height: 22, radius: 11, clickable: false, bg_color: 0xFFFFFF}
 
-# Update changed labels only. Home Assistant confirms each light state.
 interval:
   - interval: 500ms
     then:
+      - script.execute: anzeige_aktualisieren
+
+# Restyle and reposition the same widgets in both modes. Keep the four light
+# actions on the buttons so changing themes never sends a light command.
+script:
+  - id: anzeige_aktualisieren
+    then:
       - lambda: |-
-          auto schreibe = [](lv_obj_t *label, const char *text) {
-            if (strcmp(lv_label_get_text(label), text) != 0) lv_label_set_text(label, text);
+          // The template switch may restore its state before LVGL creates the widgets.
+          if (id(punkt_flur) == nullptr) return;
+          const bool hell = id(heller_modus).state;
+          static int letzter_modus = -1;
+          const bool neu = letzter_modus != int(hell);
+          auto schreibe = [](lv_obj_t *obj, const char *text) {
+            if (strcmp(lv_label_get_text(obj), text) != 0) lv_label_set_text(obj, text);
           };
+          auto farbe = [](lv_obj_t *obj, uint32_t rgb) {
+            lv_obj_set_style_text_color(obj, lv_color_hex(rgb), 0);
+          };
+          auto grund = [](lv_obj_t *obj, uint32_t rgb) {
+            lv_obj_set_style_bg_color(obj, lv_color_hex(rgb), 0);
+          };
+          auto verlauf = [&](lv_obj_t *obj, uint32_t oben, uint32_t unten) {
+            grund(obj, oben);
+            lv_obj_set_style_bg_grad_color(obj, lv_color_hex(unten), 0);
+            lv_obj_set_style_bg_grad_dir(obj, oben == unten ? LV_GRAD_DIR_NONE : LV_GRAD_DIR_VER, 0);
+          };
+          auto *seite = lv_obj_get_parent(id(zeit));
+          if (letzter_modus == -1) {
+            // Draw both mountain ranges in the current layer without a second framebuffer.
+            lv_obj_set_style_clip_corner(id(karte_aussen), true, 0);
+            lv_obj_add_event_cb(id(panorama), [](lv_event_t *event) {
+              auto *layer = lv_event_get_layer(event);
+              auto *obj = static_cast<lv_obj_t *>(lv_event_get_target(event));
+              lv_area_t a;
+              lv_obj_get_coords(obj, &a);
+              bool tag = id(heller_modus).state;
+              lv_draw_triangle_dsc_t d;
+              lv_draw_triangle_dsc_init(&d);
+              auto berg = [&](int x0, int x1, int y1, int x2) {
+                d.p[0].x = a.x1 + x0; d.p[0].y = a.y2 + 1;
+                d.p[1].x = a.x1 + x1; d.p[1].y = a.y1 + y1;
+                d.p[2].x = a.x1 + x2; d.p[2].y = a.y2 + 1;
+                lv_draw_triangle(layer, &d);
+              };
+              d.color = lv_color_hex(tag ? 0x94CEFC : 0x1847A3);
+              berg(-110, 0, 87, 130);
+              berg(-50, 93, 82, 241);
+              berg(39, 183, 104, 347);
+              berg(192, 315, 108, 485);
+              d.color = lv_color_hex(tag ? 0x67ADE5 : 0x10377D);
+              berg(-105, -10, 112, 137);
+              berg(-38, 118, 106, 277);
+              berg(167, 324, 127, 439);
+            }, LV_EVENT_DRAW_MAIN, nullptr);
+          }
+          if (neu) {
+            letzter_modus = int(hell);
+            const uint32_t tinte = hell ? 0x122944 : 0xF7FBFF;
+            const uint32_t text2 = hell ? 0x445C77 : 0xB9C9E8;
+            grund(seite, hell ? 0xEAF1F8 : 0x101932);
+            farbe(id(zeit), tinte);
+            farbe(id(wochentag), tinte);
+            farbe(id(datum), text2);
+            farbe(id(modus_text), tinte);
+            farbe(id(helligkeit), tinte);
+            farbe(id(modus_icon), hell ? 0x5341BE : 0xFFBD28);
+            farbe(id(dimmer_icon), hell ? 0xAB5800 : 0xFFBD28);
+            schreibe(id(modus_icon), hell ? "\U000F0594" : "\U000F0599");
+            schreibe(id(modus_text), hell ? "${label_dark}" : "${label_light}");
+            grund(id(taste_modus), hell ? 0xFFFFFF : 0x253555);
+            grund(id(taste_helligkeit), hell ? 0xFFFFFF : 0x253555);
+            for (auto *obj : {id(taste_modus), id(taste_helligkeit), id(karte_aussen), id(karte_innen), id(karte_feuchte)}) {
+              lv_obj_set_style_radius(obj, hell ? 17 : 11, 0);
+            }
+            verlauf(id(karte_aussen), hell ? 0xD5F1FF : 0x479DF3, hell ? 0xACDAFF : 0x1956C1);
+            verlauf(id(karte_innen), hell ? 0xFFFFFF : 0x09999D, hell ? 0xFFFFFF : 0x006D78);
+            verlauf(id(karte_feuchte), hell ? 0xFFFFFF : 0x8062EB, hell ? 0xFFFFFF : 0x5131BE);
+            farbe(id(titel_aussen), tinte);
+            farbe(id(wert_aussen), tinte);
+            farbe(id(wert_innen), tinte);
+            farbe(id(wert_feuchte), tinte);
+            farbe(id(titel_innen), hell ? 0x00767C : 0xFFFFFF);
+            farbe(id(innen_icon), hell ? 0x00767C : 0xFFFFFF);
+            farbe(id(titel_feuchte), hell ? 0x6142C5 : 0xFFFFFF);
+            farbe(id(feuchte_icon), hell ? 0x6142C5 : 0xFFFFFF);
+            farbe(id(sonne), hell ? 0xFFAD00 : 0xFFCE2F);
+          }
           const bool ha = id(ha_api).is_connected_with_state_subscription();
           const bool wifi = wifi::global_wifi_component->is_connected();
           static int letzte_verbindung = -1;
-          int status = ha ? 2 : wifi ? 1 : millis() < 30000 ? 0 : 3;
-          if (letzte_verbindung != status) {
+          const int status = ha ? 2 : wifi ? 1 : millis() < 30000 ? 0 : 3;
+          if (neu || letzte_verbindung != status) {
             letzte_verbindung = status;
-            schreibe(id(verbindung), ha ? "${status_ready}" : wifi ? "${status_wait}" : status == 0 ? "${status_connecting}" : "${status_usb}");
-            lv_obj_set_style_text_color(id(verbindung), lv_color_hex(ha ? 0x08E4B8 : 0xF49408), 0);
+            schreibe(id(netz_icon), wifi ? "\U000F05A9" : "\U000F05AA");
+            schreibe(id(verbindung), ha ? "${status_ready}" : wifi ? "${status_wait}" : status == 0 ? "${status_connecting}" : "${status_usb}\n${status_usb_line2}");
+            lv_obj_set_y(id(netz_icon), status == 3 ? 9 : 20);
+            lv_obj_set_y(id(verbindung), status == 3 ? 45 : 58);
+            farbe(id(netz_icon), ha ? (hell ? 0x008764 : 0x45ECC8) : (hell ? 0xAB5800 : 0xFFBD28));
+            farbe(id(verbindung), hell ? 0x445C77 : 0xB9C9E8);
           }
           char buf[64];
           auto jetzt = id(hauszeit).now();
@@ -444,13 +584,16 @@ interval:
               static const char *days[] = {"", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
               snprintf(buf, sizeof(buf), "%d:%02d", (jetzt.hour + 11) % 12 + 1, jetzt.minute);
               schreibe(id(zeit), buf);
-              snprintf(buf, sizeof(buf), "%s  %s, %02d/%02d/%04d", jetzt.hour < 12 ? "AM" : "PM",
-                       days[jetzt.day_of_week], jetzt.month, jetzt.day_of_month, jetzt.year);
+              snprintf(buf, sizeof(buf), "%s   %s", jetzt.hour < 12 ? "AM" : "PM", days[jetzt.day_of_week]);
+              schreibe(id(wochentag), buf);
+              snprintf(buf, sizeof(buf), "%02d/%02d/%04d", jetzt.month, jetzt.day_of_month, jetzt.year);
             } else {
-              static const char *days[] = {"", "Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"};
+              static const char *tage[] = {"", "Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"};
+              static const char *monate[] = {"", "Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"};
               snprintf(buf, sizeof(buf), "%02d:%02d", jetzt.hour, jetzt.minute);
               schreibe(id(zeit), buf);
-              snprintf(buf, sizeof(buf), "%s, %02d.%02d.%04d", days[jetzt.day_of_week], jetzt.day_of_month, jetzt.month, jetzt.year);
+              schreibe(id(wochentag), tage[jetzt.day_of_week]);
+              snprintf(buf, sizeof(buf), "%d. %s", jetzt.day_of_month, monate[jetzt.month]);
             }
             schreibe(id(datum), buf);
           }
@@ -468,22 +611,79 @@ interval:
           wert(id(wert_innen), id(temp_innen).state, false);
           wert(id(wert_feuchte), id(feuchte).state, true);
           wert(id(wert_aussen), id(temp_aussen).state, false);
+          const auto &w = id(wetterlage).state;
+          const bool teils = ha && w == "partlycloudy";
+          const char *symbol = "\U000F050F";
+          if (ha) {
+            if (teils || w == "cloudy") symbol = "\U000F015F";
+            else if (w == "sunny") symbol = "\U000F0599";
+            else if (w == "clear-night") symbol = "\U000F0594";
+            else if (w == "fog") symbol = "\U000F0591";
+            else if (w == "hail") symbol = "\U000F0592";
+            else if (w == "lightning") symbol = "\U000F0593";
+            else if (w == "lightning-rainy") symbol = "\U000F067E";
+            else if (w == "rainy") symbol = "\U000F0597";
+            else if (w == "pouring") symbol = "\U000F0596";
+            else if (w == "snowy") symbol = "\U000F0598";
+            else if (w == "snowy-rainy") symbol = "\U000F067F";
+            else if (w == "windy" || w == "windy-variant") symbol = "\U000F059D";
+            else if (w == "exceptional") symbol = "\U000F0F2F";
+          }
+          static const char *letztes_symbol = nullptr;
+          static bool davor_teils = false;
+          if (neu || letztes_symbol != symbol || davor_teils != teils) {
+            letztes_symbol = symbol;
+            davor_teils = teils;
+            schreibe(id(sonne), teils ? "\U000F0599" : "");
+            schreibe(id(wetterbild), symbol);
+            lv_obj_set_pos(id(wetterbild), teils ? 53 : 36, teils ? 38 : 20);
+            farbe(id(wetterbild), ha && w == "sunny" ? (hell ? 0xEF9200 : 0xFFCE2F) :
+                  (hell && !teils && w != "cloudy" ? 0x245992 : 0xFFFFFF));
+          }
+
           static int vorher[4] = {-2, -2, -2, -2};
-          auto licht = [&](int i, const auto &s, lv_obj_t *taste, lv_obj_t *bild, lv_obj_t *info, lv_obj_t *spur, lv_obj_t *punkt) {
+          auto licht = [&](int i, const auto &s, lv_obj_t *taste, lv_obj_t *platte, lv_obj_t *bild, lv_obj_t *name,
+                           lv_obj_t *info, lv_obj_t *spur, lv_obj_t *punkt) {
             int z = !ha ? -1 : s == "on" ? 1 : s == "off" ? 0 : -1;
-            if (vorher[i] == z) return;
+            if (!neu && vorher[i] == z) return;
             vorher[i] = z;
             bool an = z == 1;
+            if (neu) {
+              lv_obj_set_pos(taste, hell ? 20 + 386 * (i % 2) : 20 + 193 * i, hell ? 276 + 98 * (i / 2) : 276);
+              lv_obj_set_size(taste, hell ? 374 : 181, hell ? 86 : 184);
+              lv_obj_set_style_radius(taste, hell ? 17 : 11, 0);
+              lv_obj_set_style_bg_opa(platte, hell ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
+              lv_obj_set_pos(platte, 14, 14);
+              lv_obj_set_pos(bild, hell ? 21 : 16, hell ? 21 : 17);
+              lv_obj_set_pos(name, hell ? 87 : 16, hell ? 16 : 107);
+              lv_obj_set_pos(info, hell ? 87 : 16, hell ? 46 : 140);
+              lv_obj_set_pos(spur, hell ? 300 : 110, hell ? 28 : 20);
+            }
+            if (hell) {
+              grund(platte, an ? 0xFFBA22 : 0xEAF1FA);
+              verlauf(taste, an ? 0xFFF3CE : 0xFFFFFF, an ? 0xFFF3CE : 0xFFFFFF);
+              farbe(name, an ? 0x392800 : 0x192F4C);
+              farbe(bild, an ? 0x472800 : 0x456382);
+              farbe(info, an ? 0x865000 : 0x445C77);
+            } else {
+              verlauf(taste, an ? 0xFFDC6B : 0x243457, an ? 0xFFBA22 : 0x243457);
+              farbe(name, an ? 0x342003 : 0xEFF5FF);
+              farbe(bild, an ? 0x342003 : 0x7ED9FF);
+              farbe(info, an ? 0x543000 : 0xB9C9E8);
+            }
             schreibe(info, an ? "${label_on}" : z == 0 ? "${label_off}" : "--");
-            auto farbe = lv_color_hex(an ? 0xFFA908 : z == 0 ? 0xB1CADC : 0x71879A);
-            lv_obj_set_style_text_color(info, farbe, 0);
-            lv_obj_set_style_text_color(bild, farbe, 0);
-            lv_obj_set_style_bg_color(taste, lv_color_hex(an ? 0x413528 : 0x1C3346), 0);
-            lv_obj_set_style_bg_color(spur, lv_color_hex(an ? 0xFFA908 : 0x476075), 0);
-            lv_obj_set_style_bg_color(punkt, lv_color_hex(an ? 0x352A20 : z == 0 ? 0xF5F8FC : 0x8197A9), 0);
-            lv_obj_set_x(punkt, an ? 31 : 4);
+            grund(spur, an ? (hell ? 0xB36A00 : 0x553108) : 0x5B7092);
+            grund(punkt, z < 0 ? 0xB9C9E8 : 0xFFFFFF);
+            lv_obj_set_x(punkt, an ? 29 : z == 0 ? 4 : 16);
           };
-          licht(0, id(zustand_wohnen).state, id(taste_wohnen), id(lampe_wohnen), id(info_wohnen), id(spur_wohnen), id(punkt_wohnen));
-          licht(1, id(zustand_essen).state, id(taste_essen), id(lampe_essen), id(info_essen), id(spur_essen), id(punkt_essen));
-          licht(2, id(zustand_kueche).state, id(taste_kueche), id(lampe_kueche), id(info_kueche), id(spur_kueche), id(punkt_kueche));
-          licht(3, id(zustand_flur).state, id(taste_flur), id(lampe_flur), id(info_flur), id(spur_flur), id(punkt_flur));
+          licht(0, id(zustand_wohnen).state, id(taste_wohnen), id(platte_wohnen), id(lampe_wohnen), id(name_wohnen), id(info_wohnen), id(spur_wohnen), id(punkt_wohnen));
+          licht(1, id(zustand_essen).state, id(taste_essen), id(platte_essen), id(lampe_essen), id(name_essen), id(info_essen), id(spur_essen), id(punkt_essen));
+          licht(2, id(zustand_kueche).state, id(taste_kueche), id(platte_kueche), id(lampe_kueche), id(name_kueche), id(info_kueche), id(spur_kueche), id(punkt_kueche));
+          licht(3, id(zustand_flur).state, id(taste_flur), id(platte_flur), id(lampe_flur), id(name_flur), id(info_flur), id(spur_flur), id(punkt_flur));
+          if (neu) {
+            lv_obj_update_layout(seite);
+            lv_obj_invalidate(seite);
+            ESP_LOGI("crowpanel.ui", "Theme %s, room buttons %dx%d, hallway x=%d y=%d", hell ? "${label_light}" : "${label_dark}",
+                     int(lv_obj_get_width(id(taste_wohnen))), int(lv_obj_get_height(id(taste_wohnen))),
+                     int(lv_obj_get_x(id(taste_flur))), int(lv_obj_get_y(id(taste_flur))));
+          }
