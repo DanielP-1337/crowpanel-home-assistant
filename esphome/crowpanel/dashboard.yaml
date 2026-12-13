@@ -55,6 +55,11 @@ logger:
 
 wifi:
   <<: !include ../../crowpanel-wlan.yaml
+  # Try the last access point and channel first, even after power loss.
+  # ESPHome scans again if the direct connection fails.
+  fast_connect:
+    enabled: true
+    storage: flash
   min_auth_mode: WPA2
   power_save_mode: none
   reboot_timeout: 0s

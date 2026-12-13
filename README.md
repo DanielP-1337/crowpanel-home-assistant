@@ -6,6 +6,20 @@ Turn an **Elecrow CrowPanel 7-inch V3.0 (DIS08070H)** into a Home Assistant touc
 
 The [shared dashboard](esphome/crowpanel/dashboard.yaml) targets the classic ESP32-S3 board with **4 MB of flash, 8 MB of octal PSRAM, and a GT911 touch controller**. Check your board revision before flashing.
 
+## Faster Wi-Fi at startup
+
+**The panel received all four light states in 6.80–6.89 seconds with Fast Connect and DHCP**, down from 11.61–13.23 seconds on the same network. Both profiles enable [ESPHome Fast Connect](https://esphome.io/components/wifi/) by default. The panel saves the last access point and channel in flash, tries them first after power-up, and scans if that attempt fails.
+
+| Startup configuration | IPv4 address ready | All four light states received |
+| --- | ---: | ---: |
+| Previous firmware with DHCP | 10.72–11.14 s | 11.61–13.23 s |
+| **Fast Connect with DHCP (default)** | **6.08–6.28 s** | **6.80–6.89 s** |
+| Fast Connect with [static IPv4](#optional-static-ipv4) | 4.31–4.61 s | 6.78–7.02 s |
+
+Start with DHCP. A static IP skipped the DHCP exchange, which took 1.53–1.55 seconds in a separate trace. It gave the panel an IP address sooner, but Home Assistant delivered the light states at about the same time. A DHCP reservation alone still requires a DHCP exchange.
+
+These are the ranges from two USB resets per configuration on one DIS08070H V3.0 running ESPHome 2026.11.3. Timing began when reset was released. The serial log recorded the IP address and the last of the four light states. The screen refreshes every 500 ms. Both static IP runs needed a retry after the first connection attempt. Results depend on the access point and Home Assistant.
+
 ## Choose a profile
 
 | Profile | Clock and date | Defaults |
@@ -43,6 +57,24 @@ Home Assistant configuration directory/
 | `outdoor_weather` | A weather entity with a numeric `temperature` attribute |
 | `living_room_light`, `dining_room_light`, `kitchen_light`, `hallway_light` | Four light entities or light groups |
 
+### Optional static IPv4
+
+1. Reserve a unique address for the panel's Wi-Fi MAC on your DHCP server, or choose an unused address outside its pool. For an existing installation, reserving its current address keeps OTA updates simple.
+2. Create `esphome/crowpanel-privat/crowpanel-home-network.yaml` for the US profile or `esphome/crowpanel-privat/crowpanel-haus-network.yaml` for the German profile. Replace **every** example value below with your own network settings.
+
+   ```yaml
+   wifi:
+     manual_ip:
+       static_ip: 192.0.2.10
+       gateway: 192.0.2.1
+       subnet: 255.255.255.0
+       dns1: 192.0.2.2
+   ```
+
+3. Uncomment the `network: !include` line under `packages` in your device profile, validate, and install. Keep the network file private.
+
+USB Wi-Fi setup changes the network credentials but leaves the static address in place. Before switching subnets, update the private file or comment out the `network` line and reinstall to restore DHCP. Fast Connect works either way. If the panel is unreachable, use a USB data cable.
+
 ## Flash and pair
 
 1. In ESPHome Device Builder, validate the selected profile. The first build downloads Roboto and Material Design Icons.
@@ -71,7 +103,7 @@ The tested build uses WPA2 with WPA3-SAE disabled on the panel for compatibility
 
 The German dashboard was tested on a DIS08070H V3.0 with ESPHome 2026.11.3. Checks included a restart, time synchronization, all three readings, a round trip on the hallway light, touch brightness control, and an encrypted OTA update. The public profiles replace site-specific entities with examples. The US English layout has not been tested on physical hardware.
 
-To validate both profiles and generate C++ with temporary credentials, run the following in a Python virtual environment with internet access.
+To validate both profiles with DHCP and static IPv4 and generate C++ with temporary credentials, run the following in a Python virtual environment with internet access.
 
 ```sh
 python -m pip install esphome==2026.11.3

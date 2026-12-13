@@ -6,6 +6,20 @@ Diese Hausübersicht läuft mit ESPHome und LVGL auf dem **Elecrow CrowPanel 7�
 
 Die [gemeinsame Konfiguration](esphome/crowpanel/dashboard.yaml) ist für das klassische ESP32-S3-Modell mit 800 × 480 Pixeln, 4 MB Flash, 8 MB Octal-PSRAM und GT911-Touchcontroller ausgelegt. Prüfe vor dem Installieren die Version der Platine.
 
+## Schnellerer WLAN-Start
+
+**Mit Schnellstart und DHCP empfing das Panel alle vier Lichtzustände nach 6,80–6,89 Sekunden.** Zuvor dauerte das im selben Netz 11,61–13,23 Sekunden. Beide Profile aktivieren [ESPHome Fast Connect](https://esphome.io/components/wifi/). Das Panel speichert den letzten Zugangspunkt und Kanal im Flash und versucht nach dem Einschalten zuerst diese Verbindung. Schlägt sie fehl, sucht es erneut nach dem WLAN.
+
+| Konfiguration | IPv4-Adresse bereit | Alle vier Lichtzustände empfangen |
+| --- | ---: | ---: |
+| Bisherige Firmware mit DHCP | 10,72–11,14 s | 11,61–13,23 s |
+| **Schnellstart mit DHCP (Standard)** | **6,08–6,28 s** | **6,80–6,89 s** |
+| Schnellstart mit [fester IPv4-Adresse](#optionale-feste-ipv4-adresse) | 4,31–4,61 s | 6,78–7,02 s |
+
+Beginne mit DHCP. Mit fester IP entfiel die DHCP-Anfrage, die in einer separaten Messung 1,53–1,55 Sekunden dauerte. Die IP-Adresse stand früher bereit. Home Assistant lieferte die Lichtzustände in beiden Varianten etwa gleich schnell. Eine Reservierung allein erfordert weiterhin eine DHCP-Anfrage.
+
+Die Spannen stammen aus je zwei Neustarts über USB auf einem DIS08070H V3.0 mit ESPHome 2026.11.3. Die Messung begann beim Freigeben des Reset-Pins. Das serielle Protokoll erfasste die IP-Adresse und den letzten der vier Lichtzustände. Die Anzeige aktualisiert sich alle 500 ms. Bei beiden Starts mit fester IP war ein zweiter Verbindungsversuch nötig. Die Zeiten hängen von Zugangspunkt und Home Assistant ab.
+
 ## Sprache auswählen
 
 | Profil | Uhrzeit und Datum | Voreinstellungen |
@@ -43,6 +57,24 @@ Home-Assistant-Konfigurationsverzeichnis/
 | `outdoor_weather` | Wetter-Entität mit numerischem Attribut `temperature` |
 | `living_room_light`, `dining_room_light`, `kitchen_light`, `hallway_light` | Vier Lampen oder Lichtgruppen |
 
+### Optionale feste IPv4-Adresse
+
+1. Reserviere beim DHCP-Server eine eindeutige Adresse für die WLAN-MAC des Panels oder wähle eine freie Adresse außerhalb des Vergabebereichs. Bei einem vorhandenen Panel vereinfacht die bisherige Adresse das WLAN-Update.
+2. Erstelle für das deutsche Profil `esphome/crowpanel-privat/crowpanel-haus-network.yaml` oder für das US-Profil `esphome/crowpanel-privat/crowpanel-home-network.yaml`. Ersetze **alle** Beispielwerte durch die Angaben deines Netzes.
+
+   ```yaml
+   wifi:
+     manual_ip:
+       static_ip: 192.0.2.10
+       gateway: 192.0.2.1
+       subnet: 255.255.255.0
+       dns1: 192.0.2.2
+   ```
+
+3. Entferne im Geräteprofil unter `packages` das Kommentarzeichen vor `network: !include`. Prüfe und installiere die Konfiguration. Die Netzwerkdatei bleibt privat.
+
+Die WLAN-Einrichtung über USB ändert die Zugangsdaten. Die feste IP bleibt erhalten. Passe vor einem Subnetzwechsel die private Datei an oder kommentiere die Zeile `network` wieder aus und installiere die Firmware für DHCP neu. Der Schnellstart bleibt in beiden Fällen aktiv. Ist das Panel nicht erreichbar, nutze ein USB-Datenkabel.
+
 ## Installation und Kopplung
 
 1. Prüfe das Profil im ESPHome Device Builder. Beim ersten Erstellen werden Roboto und Material Design Icons heruntergeladen.
@@ -71,7 +103,7 @@ Für den getesteten Mischbetrieb am Access Point nutzt das Panel WPA2 mit deakti
 
 Die deutsche Hausübersicht wurde mit ESPHome 2026.11.3 auf dem DIS08070H V3.0 erprobt. Geprüft wurden Neustart, Uhrzeit, drei Messwerte, Ein- und Ausschalten des Flurlichts, Helligkeitssteuerung und ein verschlüsseltes WLAN-Update. Die öffentlichen Profile enthalten Beispiel-Entitäten. Die englische Variante wurde noch nicht auf dem Gerät getestet.
 
-Die folgenden Befehle in einer virtuellen Python-Umgebung mit Internetzugang prüfen beide Profile mit temporären Testdaten und erzeugen den C++-Quellcode. Dabei wird keine Firmware kompiliert oder installiert.
+Die folgenden Befehle in einer virtuellen Python-Umgebung mit Internetzugang prüfen beide Profile mit DHCP und fester IPv4-Adresse. Sie erzeugen den C++-Quellcode mit temporären Testdaten. Dabei wird keine Firmware kompiliert oder installiert.
 
 ```sh
 python -m pip install esphome==2026.11.3

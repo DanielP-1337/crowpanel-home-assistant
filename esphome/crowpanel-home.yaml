@@ -36,3 +36,5 @@ substitutions:
 
 packages:
   dashboard: !include crowpanel/dashboard.yaml
+  # Optional static IPv4. Reserve the address and create the private file first.
+  # network: !include crowpanel-privat/crowpanel-home-network.yaml
