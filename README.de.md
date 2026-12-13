@@ -8,9 +8,40 @@ Diese Hausübersicht läuft mit ESPHome und LVGL auf dem **Elecrow CrowPanel 7�
 | :---: | :---: |
 | [![Dunkle Ansicht mit vier Raumkacheln nebeneinander](docs/dashboard-dark-de.png)](docs/dashboard-dark-de.png) | [![Helle Ansicht mit zwei Reihen à zwei Raumtasten](docs/dashboard-light-de.png)](docs/dashboard-light-de.png) |
 
-*Vorschauen mit Beispielwerten. Ein Klick öffnet die jeweilige Ansicht in 800 × 480 Pixeln.*
+*Frühere Vorschauen mit Beispielwerten. Die Verbindungsanzeige öffnet jetzt auch die Seite „Brauen“.*
 
 Die [gemeinsame Konfiguration](esphome/crowpanel/dashboard.yaml) ist für das klassische ESP32-S3-Modell mit 800 × 480 Pixeln, 4 MB Flash, 8 MB Octal-PSRAM und GT911-Touchcontroller ausgelegt. Prüfe vor dem Installieren die Version der Platine.
+
+## Braumeister auf Seite 2
+
+| Hauptmenü des Emulators | Rezept auf dem 20L Plus |
+| :---: | :---: |
+| [![Gelbe Tasten im Hauptmenü](docs/braumeister-emulator-de.png)](docs/braumeister-emulator-de.png) | [![Rezeptansicht mit hervorgehobenem Einmaischen](docs/braumeister-recipe-de.png)](docs/braumeister-recipe-de.png) |
+
+Beide Bilder stammen direkt aus dem Bildspeicher des CrowPanels. Ein Klick öffnet die Aufnahme mit 800 × 480 Pixeln.
+
+**Brauen** öffnet die zweite Seite. **Haus** führt zurück. Über die Taste rechts unter **Haus** wechselst du zwischen **20L Plus** und **Emulator**. Die vier runden Tasten öffnen **Display**, **Rezept**, **Strom** und **Status**. Beim 20L Plus bleibt es bei **Nur Anzeige**. Die Seite steuert weder den echten Kessel noch Pumpe, Heizung oder Zwischenstecker. Warnungen sind optisch.
+
+Trage deine Braumeister-Entitäten in der privaten Kopie von [entities.yaml](esphome/crowpanel/braumeister/entities.yaml) ein. Für Live-Daten muss der Verbindungsstatus `online` und die Verbindungswarnung `off` melden. Die Geräteuhr, der aktuelle Schritt, Temperatur, Sollwert und die Zustände von Pumpe und Heizung kommen aus Home Assistant. Die Ansicht zeigt den passenden Geräteplan, sofern er vorliegt.
+
+### Emulator und Screenshots
+
+Im [Chrome-Emulator](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/?board=braumeister) **Mit HA-Bridge verbinden** und Port **4173** auswählen. Eigene HEX-Datei laden und starten. Im Projektordner in einer Python-3.12-Umgebung die folgenden Befehle mit dem Gerätenamen, dem Pfad zur privaten Schlüsseldatei und der virtuellen ID des Emulators ausführen.
+
+```sh
+python -m pip install -r tools/requirements.txt
+python tools/emulator.py --host crowpanel-haus.local --key-file esphome/crowpanel-privat/api.key --device-id 0200000000000001 --language de
+```
+
+Die Beispiel-ID durch die 16-stellige virtuelle ID aus Chrome ersetzen. Das Programm lauscht lokal auf `127.0.0.1:4173`. Es verbindet die Simulation direkt mit der verschlüsselten Panel-API und leitet keine Daten an MySpeidel oder die HA-Bridge weiter. Bei **Tasten aktiv** öffnen die vier gelben Felder **Einstellungen**, **Manuell**, **Braustart** und **Rezept**. Im manuellen Betrieb geht es links mit **Abbruch** zurück. Die Belegung folgt dem Menü. Für die vollständigen Untermenüs hilft ein Blick auf das virtuelle LCD in Chrome.
+
+Mit **Strg+C** beenden. Ohne neue Daten sperren sich die Tasten nach fünf Sekunden. Nach 20 Sekunden nutzt das Panel wieder die HA-Entitäten des Emulators. Das Programm endet nach 90 Sekunden ohne Statusmeldung, bei Verbindungsabbruch zum Panel oder nach einer Stunde.
+
+Für eine Aufnahme der aktuellen Seite in einem eigenen Terminal das folgende Kommando ausführen. Die PNG-Datei liegt anschließend im Ordner `screenshots/`. Wer Zugriff auf die Panel-API hat, kann den sichtbaren Inhalt auslesen. Prüfe Bilder vor dem Teilen auf persönliche Angaben.
+
+```sh
+python tools/screenshot.py --host crowpanel-haus.local --key-file esphome/crowpanel-privat/api.key
+```
 
 ## Schnellerer WLAN-Start
 
@@ -43,11 +74,11 @@ Beide Ansichten sind in jedem Sprachprofil enthalten. Tippe direkt links neben d
 
 Pro Panel genügt ein Profil. Im US-Profil heißt die Taste **Light** oder **Dark** und der Schalter in Home Assistant **Light mode**.
 
-**Schon ein Panel im Einsatz?** Aktualisiere das Profil und `esphome/crowpanel/dashboard.yaml` zusammen. Die Ansichten brauchen neue Beschriftungen aus dem Profil. Übernimm deinen bisherigen Gerätenamen, die Entitäten, die Zeitzone, die Temperatureinheit und gegebenenfalls die eigene Netzwerkkonfiguration. Behalte die API- und OTA-Schlüssel bei.
+**Schon ein Panel im Einsatz?** Aktualisiere das Profil und den kompletten Ordner `esphome/crowpanel/` zusammen. Die Ansichten brauchen neue Beschriftungen aus dem Profil. Übernimm deinen bisherigen Gerätenamen, die Entitäten, die Zeitzone, die Temperatureinheit und gegebenenfalls die eigene Netzwerkkonfiguration. Behalte die API- und OTA-Schlüssel bei.
 
 ## Dateien vorbereiten
 
-Kopiere das gewünschte Profil, die gemeinsame Konfiguration und die WLAN-Datei in dein Home-Assistant-Konfigurationsverzeichnis. Die folgende Struktur zeigt das deutsche Profil. Die relativen Pfade sind wichtig.
+Kopiere das gewünschte Profil, den gesamten Ordner `esphome/crowpanel/` und die WLAN-Datei in dein Home-Assistant-Konfigurationsverzeichnis. Die folgende Struktur zeigt das deutsche Profil. Die relativen Pfade sind wichtig.
 
 ```text
 Home-Assistant-Konfigurationsverzeichnis/
@@ -56,7 +87,8 @@ Home-Assistant-Konfigurationsverzeichnis/
 └── esphome/
     ├── crowpanel-haus.yaml          oder crowpanel-home.yaml
     ├── crowpanel/
-    │   └── dashboard.yaml
+    │   ├── dashboard.yaml
+    │   └── braumeister/             alle sechs YAML-Dateien
     └── crowpanel-privat/            privat
         ├── api.key
         └── ota.key

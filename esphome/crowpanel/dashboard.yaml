@@ -152,13 +152,13 @@ font:
     size: 21
     bpp: 4
     glyphsets: []
-    glyphs: " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:/-%äöüßÄÖÜ"
+    glyphs: " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:/-%äöüßÄÖÜ°·–—!?+()&'´#=…"
   - file: "gfonts://Roboto@500"
     id: klein
     size: 18
     bpp: 4
     glyphsets: []
-    glyphs: " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:/-%äöüß"
+    glyphs: " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:/-%äöüßÄÖÜ°·–—!?+()&'´#=…"
   - file: "gfonts://Roboto@500"
     id: messwert
     size: 43
@@ -276,8 +276,18 @@ lvgl:
         - label: {id: zeit, x: 20, y: 12, text: "--:--", text_font: uhr, text_color: 0xF7FBFF}
         - label: {id: wochentag, x: 209, y: 23, text: "${title_home}", text_color: 0xF7FBFF}
         - label: {id: datum, x: 209, y: 53, text: "", text_font: klein, text_color: 0xB9C9E8}
-        - label: {id: netz_icon, x: 351, y: 20, width: 140, text_align: CENTER, text: "\U000F05AA", text_font: zeichen, text_color: 0xFFBD28}
-        - label: {id: verbindung, x: 351, y: 58, width: 140, text_align: CENTER, text: "${status_connecting}", text_font: klein, text_color: 0xB9C9E8}
+        - button:
+            id: taste_brauen
+            x: 349
+            y: 20
+            width: 139
+            height: 68
+            on_click:
+              - select.set: {id: panel_seite, option: "Braumeister"}
+            widgets:
+              - label: {id: netz_icon, x: 10, y: 5, width: 33, text_align: CENTER, text: "\U000F05AA", text_font: bm_mdi, text_color: 0xFFBD28, clickable: false}
+              - label: {id: brauen_text, x: 45, y: 6, text: "${brew_brew}", text_color: 0xF7FBFF, clickable: false}
+              - label: {id: verbindung, x: 0, y: 38, width: 139, text_align: CENTER, text: "${status_connecting}", text_font: bm_klein, text_color: 0xB9C9E8, clickable: false}
         - button:
             id: taste_modus
             x: 500
@@ -473,10 +483,18 @@ lvgl:
                   widgets:
                     - obj: {id: punkt_flur, x: 16, y: 4, width: 22, height: 22, radius: 11, clickable: false, bg_color: 0xFFFFFF}
 
+    - !include braumeister/page.yaml
+
 interval:
   - interval: 500ms
     then:
-      - script.execute: anzeige_aktualisieren
+      - if:
+          condition:
+            lvgl.page.is_showing: haus
+          then:
+            - script.execute: anzeige_aktualisieren
+          else:
+            - script.execute: bm_zeichnen
 
 # Restyle and reposition the same widgets in both modes. Keep the four light
 # actions on the buttons so changing themes never sends a light command.
@@ -541,6 +559,9 @@ script:
             farbe(id(wochentag), tinte);
             farbe(id(datum), text2);
             farbe(id(modus_text), tinte);
+            farbe(id(brauen_text), tinte);
+            grund(id(taste_brauen), hell ? 0xFFFFFF : 0x253555);
+            lv_obj_set_style_radius(id(taste_brauen), hell ? 17 : 11, 0);
             farbe(id(helligkeit), tinte);
             farbe(id(modus_icon), hell ? 0x5341BE : 0xFFBD28);
             farbe(id(dimmer_icon), hell ? 0xAB5800 : 0xFFBD28);
@@ -572,8 +593,9 @@ script:
             letzte_verbindung = status;
             schreibe(id(netz_icon), wifi ? "\U000F05A9" : "\U000F05AA");
             schreibe(id(verbindung), ha ? "${status_ready}" : wifi ? "${status_wait}" : status == 0 ? "${status_connecting}" : "${status_usb}\n${status_usb_line2}");
-            lv_obj_set_y(id(netz_icon), status == 3 ? 9 : 20);
-            lv_obj_set_y(id(verbindung), status == 3 ? 45 : 58);
+            lv_obj_set_y(id(netz_icon), status == 3 ? 0 : 5);
+            lv_obj_set_y(id(brauen_text), status == 3 ? 1 : 6);
+            lv_obj_set_y(id(verbindung), status == 3 ? 29 : 38);
             farbe(id(netz_icon), ha ? (hell ? 0x008764 : 0x45ECC8) : (hell ? 0xAB5800 : 0xFFBD28));
             farbe(id(verbindung), hell ? 0x445C77 : 0xB9C9E8);
           }

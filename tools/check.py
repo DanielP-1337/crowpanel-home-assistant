@@ -25,11 +25,10 @@ def main():
     with tempfile.TemporaryDirectory(prefix="crowpanel-") as directory:
         root = Path(directory)
         devices = root / "esphome"
-        (devices / "crowpanel").mkdir(parents=True)
+        shutil.copytree(ROOT / "esphome" / "crowpanel", devices / "crowpanel")
         private = devices / "crowpanel-privat"
         private.mkdir()
-        for path in ("crowpanel-wlan.yaml", "esphome/crowpanel/dashboard.yaml"):
-            shutil.copyfile(ROOT / path, root / path)
+        shutil.copyfile(ROOT / "crowpanel-wlan.yaml", root / "crowpanel-wlan.yaml")
         for profile in PROFILES:
             shutil.copyfile(ROOT / "esphome" / profile, devices / profile)
 

@@ -39,5 +39,8 @@ substitutions:
 
 packages:
   dashboard: !include crowpanel/dashboard.yaml
+  brewing_inputs: !include crowpanel/braumeister/entities.yaml
+  brewing: !include crowpanel/braumeister/panel.yaml
+  brewing_labels: !include crowpanel/braumeister/de.yaml
   # Optional static IPv4. Reserve the address and create the private file first.
   # network: !include crowpanel-privat/crowpanel-haus-network.yaml

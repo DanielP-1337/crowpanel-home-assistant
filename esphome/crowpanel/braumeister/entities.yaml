@@ -1,0 +1,36 @@
+substitutions:
+  # Example HA entity IDs. Change these in your deployment copy only.
+
+  # Physical brewer (read-only)
+  bm_real_temperature_entity: sensor.braumeister_temperature
+  bm_real_target_entity: sensor.braumeister_target
+  bm_real_step_entity: sensor.braumeister_step
+  bm_real_recipe_entity: sensor.braumeister_recipe
+  bm_real_recipes_entity: sensor.braumeister_recipes
+  bm_real_mode_entity: sensor.braumeister_mode
+  bm_real_connection_entity: sensor.braumeister_connection
+  bm_real_connection_warning_entity: binary_sensor.braumeister_connection_warning
+  bm_real_pump_entity: sensor.braumeister_pump
+  bm_real_heater_entity: sensor.braumeister_heater
+  bm_real_progress_entity: sensor.braumeister_progress
+  bm_real_alarm_entity: binary_sensor.braumeister_alarm
+
+  # Optional HA emulator fallback (read-only)
+  bm_emu_temperature_entity: sensor.braumeister_emulator_temperature
+  bm_emu_target_entity: sensor.braumeister_emulator_target
+  bm_emu_step_entity: sensor.braumeister_emulator_step
+  bm_emu_recipe_entity: sensor.braumeister_emulator_recipe
+  bm_emu_recipes_entity: sensor.braumeister_emulator_recipes
+  bm_emu_mode_entity: sensor.braumeister_emulator_mode
+  bm_emu_connection_entity: sensor.braumeister_emulator_connection
+  bm_emu_connection_warning_entity: binary_sensor.braumeister_emulator_connection_warning
+  bm_emu_pump_entity: sensor.braumeister_emulator_pump
+  bm_emu_heater_entity: sensor.braumeister_emulator_heater
+  bm_emu_progress_entity: sensor.braumeister_emulator_progress
+  bm_emu_alarm_entity: binary_sensor.braumeister_emulator_alarm
+
+  # Optional power and frost indicators
+  bm_plug_entity: switch.braumeister_plug
+  bm_power_entity: sensor.braumeister_power
+  bm_behavior_entity: select.braumeister_behavior
+  bm_frost_timer_entity: timer.braumeister_frost_timer

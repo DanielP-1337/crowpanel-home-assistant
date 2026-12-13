@@ -1,0 +1,215 @@
+id: braumeister
+bg_color: 0x303030
+scrollable: false
+widgets:
+  - obj: {id: bm_rahmen, x: 0, y: 0, width: 800, height: 480, radius: 0, bg_color: 0x505050, clickable: false, bg_grad_color: 0x060606, bg_grad_dir: VER}
+  - obj: {id: bm_lcd, x: 16, y: 12, width: 768, height: 360, radius: 3, bg_color: 0xF4F4F4, clickable: false, border_width: 3, border_color: 0xA3A3A3}
+  - obj: {id: bm_logo, x: 30, y: 22, width: 36, height: 36, radius: 9, bg_color: 0x15393B, clickable: false}
+  - obj: {id: bm_dampf0, x: 42, y: 27, width: 2, height: 6, radius: 1, bg_color: 0xF6AD79, clickable: false}
+  - obj: {id: bm_dampf1, x: 47, y: 27, width: 2, height: 6, radius: 1, bg_color: 0xF6AD79, clickable: false}
+  - obj: {id: bm_dampf2, x: 52, y: 27, width: 2, height: 6, radius: 1, bg_color: 0xF6AD79, clickable: false}
+  - obj: {id: bm_deckel, x: 38, y: 35, width: 20, height: 2, radius: 1, bg_color: 0xFFF3DF, clickable: false}
+  - obj: {id: bm_topf, x: 38, y: 39, width: 20, height: 12, radius: 3, bg_color: 0xFFF3DF, clickable: false}
+  - obj: {id: bm_griff, x: 35, y: 40, width: 26, height: 2, radius: 1, bg_color: 0xFFF3DF, clickable: false}
+  - obj: {id: bm_fenster, x: 42, y: 43, width: 12, height: 5, radius: 1, bg_color: 0x15393B, clickable: false}
+  - obj: {id: bm_spur, x: 44, y: 45, width: 8, height: 1, radius: 0, bg_color: 0xF6AD79, clickable: false}
+  - label: {id: bm_kopf, x: 77, y: 27, width: 365, height: 26, long_mode: DOT, text: "Braumeister", text_font: schrift, text_color: 0x101010, text_align: LEFT, clickable: false}
+  - label: {id: bm_uhr, x: 445, y: 27, width: 66, height: 26, long_mode: DOT, text: "", text_font: schrift, text_color: 0x111111, text_align: RIGHT, clickable: false}
+  - obj: {id: bm_rahmen_P, x: 525, y: 22, width: 36, height: 36, radius: 1, bg_color: 0xF4F4F4, clickable: false, border_width: 2, border_color: 0x101010}
+  - label: {id: bm_zeichen_P, x: 525, y: 27, width: 36, height: 26, long_mode: DOT, text: "P", text_font: schrift, text_color: 0x080808, text_align: CENTER, clickable: false}
+  - obj: {id: bm_rahmen_H, x: 569, y: 22, width: 36, height: 36, radius: 1, bg_color: 0xF4F4F4, clickable: false, border_width: 2, border_color: 0x101010}
+  - label: {id: bm_zeichen_H, x: 569, y: 27, width: 36, height: 26, long_mode: DOT, text: "H", text_font: schrift, text_color: 0x080808, text_align: CENTER, clickable: false}
+  - button:
+      id: bm_zurueck
+      x: 640
+      y: 18
+      width: 129
+      height: 44
+      radius: 9
+      bg_color: 0xDFE4E6
+      on_click:
+        - select.set: {id: panel_seite, option: "${brew_home}"}
+      widgets:
+        - label: {id: bm_heim_icon, x: 10, y: 7, width: 33, height: 30, long_mode: DOT, text: "\U000F02DC", text_font: bm_mdi, text_color: 0x15393B, text_align: CENTER, clickable: false}
+        - label: {id: bm_heim, x: 53, y: 9, width: 65, height: 26, long_mode: DOT, text: "${brew_home}", text_font: schrift, text_color: 0x101010, text_align: LEFT, clickable: false}
+  - obj: {id: bm_linie, x: 19, y: 65, width: 762, height: 6, radius: 0, bg_color: 0x090909, clickable: false}
+  - obj: {id: bm_balken, x: 19, y: 65, width: 1, height: 6, radius: 0, bg_color: 0xFFE000, clickable: false, hidden: true}
+  - label: {id: bm_titel, x: 39, y: 80, width: 395, height: 39, long_mode: DOT, text: "Speidels Braumeister", text_font: bm_fett, text_color: 0x101010, text_align: LEFT, clickable: false}
+  - label: {id: bm_readonly, x: 436, y: 90, width: 116, height: 21, long_mode: DOT, text: "${brew_view_only}", text_font: bm_klein, text_color: 0x555555, text_align: CENTER, clickable: false}
+  - button:
+      id: bm_geraet
+      x: 557
+      y: 78
+      width: 207
+      height: 44
+      radius: 9
+      bg_color: 0xDDE4E5
+      on_click:
+        - switch.toggle: bm_quelle
+      widgets:
+        - label: {id: bm_quelle_text, x: 7, y: 10, width: 148, height: 23, long_mode: DOT, text: "20L Plus", text_font: klein, text_color: 0x15393B, text_align: CENTER, clickable: false}
+        - label: {id: bm_quelle_icon, x: 158, y: 7, width: 38, height: 30, long_mode: DOT, text: "\U000F04E1", text_font: bm_mdi, text_color: 0x15393B, text_align: CENTER, clickable: false}
+  - label: {id: bm_temperatur, x: 40, y: 124, width: 145, height: 39, long_mode: DOT, text: "Temp", text_font: bm_fett, text_color: 0x101010, text_align: LEFT, clickable: false}
+  - label: {id: bm_soll_ist, x: 41, y: 162, width: 200, height: 21, long_mode: DOT, text: "${brew_target}", text_font: bm_klein, text_color: 0x444444, text_align: LEFT, clickable: false}
+  - label: {id: bm_grad, x: 205, y: 124, width: 553, height: 39, long_mode: DOT, text: "— / —", text_font: bm_fett, text_color: 0x080808, text_align: RIGHT, clickable: false}
+  - label: {id: bm_zeit_label, x: 40, y: 182, width: 242, height: 30, long_mode: DOT, text: "${brew_time}", text_font: bm_mittel, text_color: 0x101010, text_align: LEFT, clickable: false}
+  - label: {id: bm_zeit_art, x: 41, y: 211, width: 282, height: 21, long_mode: DOT, text: "${brew_elapsed}", text_font: bm_klein, text_color: 0x454545, text_align: LEFT, clickable: false}
+  - label: {id: bm_zeitwert, x: 327, y: 184, width: 431, height: 39, long_mode: DOT, text: "", text_font: bm_fett, text_color: 0x080808, text_align: RIGHT, clickable: false}
+  - label: {id: bm_phase, x: 40, y: 202, width: 716, height: 30, long_mode: DOT, text: "", text_font: bm_mittel, text_color: 0x101010, text_align: LEFT, clickable: false}
+  - label: {id: bm_sud, x: 41, y: 240, width: 716, height: 23, long_mode: DOT, text: "", text_font: klein, text_color: 0x414141, text_align: LEFT, clickable: false}
+  - obj: {id: bm_warnung, x: 35, y: 235, width: 730, height: 35, radius: 4, bg_color: 0xFFDA16, clickable: false, hidden: true}
+  - label: {id: bm_warntext, x: 44, y: 242, width: 712, height: 21, long_mode: DOT, text: "", text_font: bm_klein, text_color: 0x111111, text_align: CENTER, clickable: false}
+  - obj: {id: bm_feld0, x: 85, y: 278, width: 60, height: 48, radius: 9, bg_color: 0xFFE88A, clickable: false}
+  - label: {id: bm_funktion0, x: 85, y: 287, width: 60, height: 30, long_mode: DOT, text: "", text_font: bm_mdi, text_color: 0x55490D, text_align: CENTER, clickable: false}
+  - label: {id: bm_beschriftung0, x: 25, y: 331, width: 180, height: 21, long_mode: DOT, text: "", text_font: bm_klein, text_color: 0x494949, text_align: CENTER, clickable: false}
+  - obj: {id: bm_feld1, x: 275, y: 278, width: 60, height: 48, radius: 9, bg_color: 0xFFE88A, clickable: false}
+  - label: {id: bm_funktion1, x: 275, y: 287, width: 60, height: 30, long_mode: DOT, text: "", text_font: bm_mdi, text_color: 0x55490D, text_align: CENTER, clickable: false}
+  - label: {id: bm_beschriftung1, x: 215, y: 331, width: 180, height: 21, long_mode: DOT, text: "", text_font: bm_klein, text_color: 0x494949, text_align: CENTER, clickable: false}
+  - obj: {id: bm_feld2, x: 465, y: 278, width: 60, height: 48, radius: 9, bg_color: 0xFFE88A, clickable: false}
+  - label: {id: bm_funktion2, x: 465, y: 287, width: 60, height: 30, long_mode: DOT, text: "", text_font: bm_mdi, text_color: 0x55490D, text_align: CENTER, clickable: false}
+  - label: {id: bm_beschriftung2, x: 405, y: 331, width: 180, height: 21, long_mode: DOT, text: "", text_font: bm_klein, text_color: 0x494949, text_align: CENTER, clickable: false}
+  - obj: {id: bm_feld3, x: 655, y: 278, width: 60, height: 48, radius: 9, bg_color: 0xFFE88A, clickable: false}
+  - label: {id: bm_funktion3, x: 655, y: 287, width: 60, height: 30, long_mode: DOT, text: "", text_font: bm_mdi, text_color: 0x55490D, text_align: CENTER, clickable: false}
+  - label: {id: bm_beschriftung3, x: 595, y: 331, width: 180, height: 21, long_mode: DOT, text: "", text_font: bm_klein, text_color: 0x494949, text_align: CENTER, clickable: false}
+  - label: {id: bm_begriff0, x: 41, y: 133, width: 305, height: 23, long_mode: DOT, text: "", text_font: klein, text_color: 0x444444, text_align: LEFT, clickable: false}
+  - label: {id: bm_wert0, x: 335, y: 130, width: 420, height: 26, long_mode: DOT, text: "", text_font: schrift, text_color: 0x0B0B0B, text_align: RIGHT, clickable: false}
+  - obj: {id: bm_strich0, x: 40, y: 165, width: 718, height: 1, radius: 0, bg_color: 0xCCCCCC, clickable: false}
+  - label: {id: bm_begriff1, x: 41, y: 180, width: 305, height: 23, long_mode: DOT, text: "", text_font: klein, text_color: 0x444444, text_align: LEFT, clickable: false}
+  - label: {id: bm_wert1, x: 335, y: 177, width: 420, height: 26, long_mode: DOT, text: "", text_font: schrift, text_color: 0x0B0B0B, text_align: RIGHT, clickable: false}
+  - obj: {id: bm_strich1, x: 40, y: 212, width: 718, height: 1, radius: 0, bg_color: 0xCCCCCC, clickable: false}
+  - label: {id: bm_begriff2, x: 41, y: 227, width: 305, height: 23, long_mode: DOT, text: "", text_font: klein, text_color: 0x444444, text_align: LEFT, clickable: false}
+  - label: {id: bm_wert2, x: 335, y: 224, width: 420, height: 26, long_mode: DOT, text: "", text_font: schrift, text_color: 0x0B0B0B, text_align: RIGHT, clickable: false}
+  - obj: {id: bm_strich2, x: 40, y: 259, width: 718, height: 1, radius: 0, bg_color: 0xCCCCCC, clickable: false}
+  - label: {id: bm_begriff3, x: 41, y: 274, width: 305, height: 23, long_mode: DOT, text: "", text_font: klein, text_color: 0x444444, text_align: LEFT, clickable: false}
+  - label: {id: bm_wert3, x: 335, y: 271, width: 420, height: 26, long_mode: DOT, text: "", text_font: schrift, text_color: 0x0B0B0B, text_align: RIGHT, clickable: false}
+  - obj: {id: bm_strich3, x: 40, y: 306, width: 718, height: 1, radius: 0, bg_color: 0xCCCCCC, clickable: false}
+  - label: {id: bm_hinweis, x: 40, y: 326, width: 720, height: 21, long_mode: DOT, text: "", text_font: bm_klein, text_color: 0x4E5559, text_align: LEFT, clickable: false}
+  - label: {id: bm_planzeile0, x: 408, y: 130, width: 347, height: 21, long_mode: DOT, text: "", text_font: bm_klein, text_color: 0x212121, text_align: LEFT, clickable: false}
+  - label: {id: bm_planzeile1, x: 408, y: 157, width: 347, height: 21, long_mode: DOT, text: "", text_font: bm_klein, text_color: 0x212121, text_align: LEFT, clickable: false}
+  - label: {id: bm_planzeile2, x: 408, y: 184, width: 347, height: 21, long_mode: DOT, text: "", text_font: bm_klein, text_color: 0x212121, text_align: LEFT, clickable: false}
+  - label: {id: bm_planzeile3, x: 408, y: 211, width: 347, height: 21, long_mode: DOT, text: "", text_font: bm_klein, text_color: 0x212121, text_align: LEFT, clickable: false}
+  - label: {id: bm_planzeile4, x: 408, y: 238, width: 347, height: 21, long_mode: DOT, text: "", text_font: bm_klein, text_color: 0x212121, text_align: LEFT, clickable: false}
+  - label: {id: bm_planzeile5, x: 408, y: 265, width: 347, height: 21, long_mode: DOT, text: "", text_font: bm_klein, text_color: 0x212121, text_align: LEFT, clickable: false}
+  - label: {id: bm_planzeile6, x: 408, y: 292, width: 347, height: 21, long_mode: DOT, text: "", text_font: bm_klein, text_color: 0x212121, text_align: LEFT, clickable: false}
+  - label: {id: bm_planzeile7, x: 408, y: 319, width: 347, height: 21, long_mode: DOT, text: "", text_font: bm_klein, text_color: 0x212121, text_align: LEFT, clickable: false}
+  - button:
+      id: bm_tab0
+      x: 20
+      y: 376
+      width: 190
+      height: 103
+      radius: 0
+      bg_color: 0x151515
+      on_click:
+        - select.set: {id: panel_seite, option: "Braumeister"}
+      widgets:
+        - obj: {id: bm_ring0, x: 63, y: 4, width: 64, height: 64, radius: 32, border_width: 5, border_color: 0x00CFFF, bg_color: 0x181818, clickable: false}
+        - label: {id: bm_icon0, x: 64, y: 21, width: 62, height: 30, long_mode: DOT, text: "\U000F0379", text_font: bm_mdi, text_color: 0xFFFFFF, text_align: CENTER, clickable: false}
+        - label: {id: bm_tabtext0, x: 0, y: 71, width: 190, height: 21, long_mode: DOT, text: "Display", text_font: bm_klein, text_color: 0xFFFFFF, text_align: CENTER, clickable: false}
+        - obj: {id: bm_unter0, x: 69, y: 94, width: 52, height: 2, radius: 0, bg_color: 0xFFFFFF, clickable: false, hidden: true}
+  - button:
+      id: bm_tab1
+      x: 210
+      y: 376
+      width: 190
+      height: 103
+      radius: 0
+      bg_color: 0x151515
+      on_click:
+        - select.set: {id: panel_seite, option: "${brew_recipe}"}
+      widgets:
+        - obj: {id: bm_ring1, x: 63, y: 4, width: 64, height: 64, radius: 32, border_width: 5, border_color: 0x00CFFF, bg_color: 0x181818, clickable: false}
+        - label: {id: bm_icon1, x: 64, y: 21, width: 62, height: 30, long_mode: DOT, text: "\U000F0279", text_font: bm_mdi, text_color: 0xFFFFFF, text_align: CENTER, clickable: false}
+        - label: {id: bm_tabtext1, x: 0, y: 71, width: 190, height: 21, long_mode: DOT, text: "${brew_recipe}", text_font: bm_klein, text_color: 0xFFFFFF, text_align: CENTER, clickable: false}
+        - obj: {id: bm_unter1, x: 69, y: 94, width: 52, height: 2, radius: 0, bg_color: 0xFFFFFF, clickable: false, hidden: true}
+  - button:
+      id: bm_tab2
+      x: 400
+      y: 376
+      width: 190
+      height: 103
+      radius: 0
+      bg_color: 0x151515
+      on_click:
+        - select.set: {id: panel_seite, option: "${brew_power}"}
+      widgets:
+        - obj: {id: bm_ring2, x: 63, y: 4, width: 64, height: 64, radius: 32, border_width: 5, border_color: 0x00CFFF, bg_color: 0x181818, clickable: false}
+        - label: {id: bm_icon2, x: 64, y: 21, width: 62, height: 30, long_mode: DOT, text: "\U000F0425", text_font: bm_mdi, text_color: 0xFFFFFF, text_align: CENTER, clickable: false}
+        - label: {id: bm_tabtext2, x: 0, y: 71, width: 190, height: 21, long_mode: DOT, text: "${brew_power}", text_font: bm_klein, text_color: 0xFFFFFF, text_align: CENTER, clickable: false}
+        - obj: {id: bm_unter2, x: 69, y: 94, width: 52, height: 2, radius: 0, bg_color: 0xFFFFFF, clickable: false, hidden: true}
+  - button:
+      id: bm_tab3
+      x: 590
+      y: 376
+      width: 190
+      height: 103
+      radius: 0
+      bg_color: 0x151515
+      on_click:
+        - select.set: {id: panel_seite, option: "Status"}
+      widgets:
+        - obj: {id: bm_ring3, x: 63, y: 4, width: 64, height: 64, radius: 32, border_width: 5, border_color: 0x00CFFF, bg_color: 0x181818, clickable: false}
+        - label: {id: bm_icon3, x: 64, y: 21, width: 62, height: 30, long_mode: DOT, text: "\U000F02FD", text_font: bm_mdi, text_color: 0xFFFFFF, text_align: CENTER, clickable: false}
+        - label: {id: bm_tabtext3, x: 0, y: 71, width: 190, height: 21, long_mode: DOT, text: "Status", text_font: bm_klein, text_color: 0xFFFFFF, text_align: CENTER, clickable: false}
+        - obj: {id: bm_unter3, x: 69, y: 94, width: 52, height: 2, radius: 0, bg_color: 0xFFFFFF, clickable: false, hidden: true}
+
+  - button:
+      id: bm_touch0
+      x: 25
+      y: 272
+      width: 180
+      height: 86
+      hidden: true
+      bg_opa: TRANSP
+      pressed:
+        bg_opa: 20%
+        bg_color: 0xFFA300
+      on_press:
+        - lambda: id(bm_finger)=id(bm_shown);
+      on_click:
+        - script.execute: {id: bm_druecken, nummer: 1}
+  - button:
+      id: bm_touch1
+      x: 215
+      y: 272
+      width: 180
+      height: 86
+      hidden: true
+      bg_opa: TRANSP
+      pressed:
+        bg_opa: 20%
+        bg_color: 0xFFA300
+      on_press:
+        - lambda: id(bm_finger)=id(bm_shown);
+      on_click:
+        - script.execute: {id: bm_druecken, nummer: 2}
+  - button:
+      id: bm_touch2
+      x: 405
+      y: 272
+      width: 180
+      height: 86
+      hidden: true
+      bg_opa: TRANSP
+      pressed:
+        bg_opa: 20%
+        bg_color: 0xFFA300
+      on_press:
+        - lambda: id(bm_finger)=id(bm_shown);
+      on_click:
+        - script.execute: {id: bm_druecken, nummer: 3}
+  - button:
+      id: bm_touch3
+      x: 595
+      y: 272
+      width: 180
+      height: 86
+      hidden: true
+      bg_opa: TRANSP
+      pressed:
+        bg_opa: 20%
+        bg_color: 0xFFA300
+      on_press:
+        - lambda: id(bm_finger)=id(bm_shown);
+      on_click:
+        - script.execute: {id: bm_druecken, nummer: 4}

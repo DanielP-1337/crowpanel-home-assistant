@@ -1,0 +1,422 @@
+- id: bm_druecken
+  parameters:
+    nummer: int
+  then:
+    - lambda: |-
+        const uint32_t now=millis();
+        const uint32_t start=id(bm_finger);
+        id(bm_finger)=0;
+        if (!id(bm_quelle).state || id(panel_seite).active_index().value_or(0)!=1 ||
+            !id(bm_session) || !start || start!=id(bm_epoch) || start!=id(bm_shown) ||
+            now-id(bm_seen)>=5000 || id(bm_wait_frame) || id(bm_key) ||
+            (id(bm_lock) && now-id(bm_lock)<400) ||
+            nummer<1 || nummer>4 || id(bm_stream).size()!=29 ||
+            id(bm_stream)[27][nummer-1]=='0') return;
+        id(bm_touch_time)=now;
+        id(bm_key)=nummer;
+        ESP_LOGI("crowpanel.keys","Emulator: key %d queued",nummer);
+    - script.execute: bm_zeichnen
+
+- id: bm_zeichnen
+  then:
+    - lambda: |-
+        // No control path to the physical brewer or smart plug.
+        if (id(bm_lcd) == nullptr) return;
+        const int seite = int(id(panel_seite).active_index().value_or(0));
+        if (seite < 1 || seite > 4) return;
+        const bool emu = id(bm_quelle).state;
+        const bool ha = id(ha_api).is_connected_with_state_subscription();
+        auto clean = [](const char *v) -> std::string {
+          if (!v || !*v || !strcmp(v,"None") || !strcmp(v,"unknown") || !strcmp(v,"unavailable") || !strcmp(v,"null")) return {};
+          return std::string(v);
+        };
+        auto num = [](const std::string &v, int fallback = -1) -> int {
+          if (v.empty()) return fallback;
+          char *end = nullptr;
+          long n = strtol(v.c_str(), &end, 10);
+          return *end == 0 && n >= 0 && n <= 2147483647L ? int(n) : fallback;
+        };
+        auto show = [](lv_obj_t *o, bool visible) {
+          if (lv_obj_has_flag(o, LV_OBJ_FLAG_HIDDEN) == visible) {
+            if (visible) lv_obj_remove_flag(o, LV_OBJ_FLAG_HIDDEN);
+            else lv_obj_add_flag(o, LV_OBJ_FLAG_HIDDEN);
+          }
+        };
+        auto label = [](lv_obj_t *o, const std::string &s) {
+          if (strcmp(lv_label_get_text(o),s.c_str()) != 0) lv_label_set_text(o,s.c_str());
+        };
+        auto fallback = [](const std::string &s) -> std::string { return s.empty() ? "—" : s; };
+        auto duration_text = [](int v, bool total) -> std::string {
+          if (v < 0) return "—";
+          char tmp[28];
+          if (total && v%60==0) snprintf(tmp,sizeof(tmp),"%d",v/60);
+          else snprintf(tmp,sizeof(tmp),"%d:%02d",v/60,v%60);
+          return tmp;
+        };
+        auto reading = [](const std::string &v, const std::string &unit) -> std::string {
+          if (v.empty()) return "—";
+          char *end=nullptr;
+          double x=strtod(v.c_str(),&end);
+          if (*end || !std::isfinite(x) || x < -150 || x>100000) return "—";
+          char buf[38];
+          snprintf(buf,sizeof(buf),"%.1f %s",x,unit.c_str());
+          if (!${us_format}) if (auto *dot=strchr(buf,'.')) *dot=',';
+          return buf;
+        };
+        const uint32_t now=millis();
+        const auto &feed=id(bm_stream);
+        const bool local=emu && id(bm_session)>0 && feed.size()==29 && now-id(bm_seen)<20000;
+        if (id(bm_key) && now-id(bm_touch_time)>=3500) id(bm_key)=0;
+        const auto temperature = clean(local ? feed[0].c_str() : emu ? id(bm_emu_temperature).state.c_str() : id(bm_real_temperature).state.c_str());
+        const auto target = clean(local ? feed[1].c_str() : emu ? id(bm_emu_target).state.c_str() : id(bm_real_target).state.c_str());
+        const auto step = clean(local ? feed[2].c_str() : emu ? id(bm_emu_step).state.c_str() : id(bm_real_step).state.c_str());
+        const auto recipe = clean(local ? feed[3].c_str() : emu ? id(bm_emu_recipe).state.c_str() : id(bm_real_recipe).state.c_str());
+        const auto recipes = clean(local ? feed[4].c_str() : emu ? id(bm_emu_recipes).state.c_str() : id(bm_real_recipes).state.c_str());
+        const auto mode = clean(local ? feed[5].c_str() : emu ? id(bm_emu_mode).state.c_str() : id(bm_real_mode).state.c_str());
+        const auto connection = clean(local ? feed[6].c_str() : emu ? id(bm_emu_connection).state.c_str() : id(bm_real_connection).state.c_str());
+        const auto connection_warning = clean(local ? feed[7].c_str() : emu ? id(bm_emu_connection_warning).state.c_str() : id(bm_real_connection_warning).state.c_str());
+        const auto pump = clean(local ? feed[8].c_str() : emu ? id(bm_emu_pump).state.c_str() : id(bm_real_pump).state.c_str());
+        const auto heater = clean(local ? feed[9].c_str() : emu ? id(bm_emu_heater).state.c_str() : id(bm_real_heater).state.c_str());
+        const auto progress = clean(local ? feed[10].c_str() : emu ? id(bm_emu_progress).state.c_str() : id(bm_real_progress).state.c_str());
+        const auto alarm = clean(local ? feed[11].c_str() : emu ? id(bm_emu_alarm).state.c_str() : id(bm_real_alarm).state.c_str());
+        const auto clock = clean(local ? feed[12].c_str() : emu ? id(bm_emu_clock).state.c_str() : id(bm_real_clock).state.c_str());
+        const auto phase = clean(local ? feed[13].c_str() : emu ? id(bm_emu_phase).state.c_str() : id(bm_real_phase).state.c_str());
+        const auto code = clean(local ? feed[14].c_str() : emu ? id(bm_emu_code).state.c_str() : id(bm_real_code).state.c_str());
+        const auto pf = clean(local ? feed[15].c_str() : emu ? id(bm_emu_pf).state.c_str() : id(bm_real_pf).state.c_str());
+        const auto hf = clean(local ? feed[16].c_str() : emu ? id(bm_emu_hf).state.c_str() : id(bm_real_hf).state.c_str());
+        const auto elapsed = clean(local ? feed[17].c_str() : emu ? id(bm_emu_elapsed).state.c_str() : id(bm_real_elapsed).state.c_str());
+        const auto duration = clean(local ? feed[18].c_str() : emu ? id(bm_emu_duration).state.c_str() : id(bm_real_duration).state.c_str());
+        const auto delay = clean(local ? feed[19].c_str() : emu ? id(bm_emu_delay).state.c_str() : id(bm_real_delay).state.c_str());
+        const auto interrupt = clean(local ? feed[20].c_str() : emu ? id(bm_emu_interrupt).state.c_str() : id(bm_real_interrupt).state.c_str());
+        const auto rest = clean(local ? feed[21].c_str() : emu ? id(bm_emu_rest).state.c_str() : id(bm_real_rest).state.c_str());
+        const auto slot = clean(local ? feed[22].c_str() : emu ? id(bm_emu_slot).state.c_str() : id(bm_real_slot).state.c_str());
+        const auto risk = clean(local ? feed[23].c_str() : emu ? id(bm_emu_risk).state.c_str() : id(bm_real_risk).state.c_str());
+        const auto alarmtype = clean(local ? feed[24].c_str() : emu ? id(bm_emu_alarmtype).state.c_str() : id(bm_real_alarmtype).state.c_str());
+        const auto unit = clean(local ? feed[25].c_str() : emu ? id(bm_emu_unit).state.c_str() : id(bm_real_unit).state.c_str());
+        const auto targetunit = clean(local ? feed[26].c_str() : emu ? id(bm_emu_targetunit).state.c_str() : id(bm_real_targetunit).state.c_str());
+        lv_obj_t *feld[] = {id(bm_feld0), id(bm_feld1), id(bm_feld2), id(bm_feld3)};
+        lv_obj_t *funktion[] = {id(bm_funktion0), id(bm_funktion1), id(bm_funktion2), id(bm_funktion3)};
+        lv_obj_t *beschriftung[] = {id(bm_beschriftung0), id(bm_beschriftung1), id(bm_beschriftung2), id(bm_beschriftung3)};
+        lv_obj_t *begriff[] = {id(bm_begriff0), id(bm_begriff1), id(bm_begriff2), id(bm_begriff3)};
+        lv_obj_t *wert[] = {id(bm_wert0), id(bm_wert1), id(bm_wert2), id(bm_wert3)};
+        lv_obj_t *strich[] = {id(bm_strich0), id(bm_strich1), id(bm_strich2), id(bm_strich3)};
+        lv_obj_t *planzeile[] = {id(bm_planzeile0), id(bm_planzeile1), id(bm_planzeile2), id(bm_planzeile3), id(bm_planzeile4), id(bm_planzeile5), id(bm_planzeile6), id(bm_planzeile7)};
+        lv_obj_t *ring[] = {id(bm_ring0), id(bm_ring1), id(bm_ring2), id(bm_ring3)};
+        lv_obj_t *unter[] = {id(bm_unter0), id(bm_unter1), id(bm_unter2), id(bm_unter3)};
+        lv_obj_t *tab[] = {id(bm_tab0), id(bm_tab1), id(bm_tab2), id(bm_tab3)};
+
+        const auto plug = emu || !ha ? std::string() : clean(id(bm_plug).state.c_str());
+        const bool off = plug=="off";
+        const bool lost = connection_warning=="on";
+        const bool online = (local || ha) && !off && connection=="online" && connection_warning=="off";
+        const bool live = online && !step.empty();
+        const int state = live ? num(code) : -1;
+        const bool timed = (2810 <= state && state < 2910) || state == 3010;
+        const bool delayed = state == 2120;
+        const bool paused = state>=2000 && state<4000 && interrupt=="1";
+        const bool attention = live && alarm=="on";
+        const bool notice = attention && (alarmtype=="mash_in_temperature_reached" || alarmtype=="rest_end_reached" || alarmtype=="hop_addition" || alarmtype=="brew_finished");
+        const bool danger = paused || (attention && !notice) || (lost && (risk=="True" || risk=="true"));
+        const bool frost = !danger && delayed && num(delay)>0 && (emu ?
+            (!temperature.empty() && (unit=="°C" || unit=="°F") && atof(temperature.c_str())<=(unit=="°F"?37.4:3.0)) :
+            id(bm_frost_timer).state=="active");
+        const char *offline = !ha && !local ? "${brew_wait_ha}" : off ? "${brew_plug_off}" :
+            lost ? "${brew_lost_device}" : connection_warning!="off" ? "${brew_unconfirmed}" :
+            "${brew_unreachable}";
+        const char *status = !ha && !local ? "Home Assistant offline" : off ? "${brew_off_status}" : online ? "Online" : lost ? "${brew_lost}" : "Offline";
+        const std::string temp = online ? reading(temperature,unit.empty()?"°C":unit) : "—";
+        const std::string soll = online ? reading(target,targetunit.empty()?"°C":targetunit) : "—";
+        std::string zeit = duration_text(num(duration),true)+" / "+duration_text(num(elapsed),false)+" min";
+        if (delayed) {
+          int sec=num(delay);
+          char t[30];
+          if (sec>=0) snprintf(t,sizeof(t),"%d:%02d:%02d",sec/3600,(sec/60)%60,sec%60);
+          zeit=sec<0 ? "—" : t;
+        }
+        const auto aktor = [&](const std::string &mark, const std::string &v, char up) -> int {
+          if (!live) return -1;
+          if (mark.size()==1 && mark[0]==up) return 1;
+          if (mark=="q" || mark=="i") return 2;
+          if (mark=="p" || mark=="h") return 0;
+          if (v=="on" || v=="Ein" || v=="ein") return 1;
+          if (v=="off" || v=="Aus" || v=="aus") return 0;
+          return -1;
+        };
+        const int p = aktor(pf,pump,'P'), h = aktor(hf,heater,'H');
+        const char *states[]={"${brew_off}","${brew_on}","${brew_inactive}"};
+        static int last_tab=-1, last_p=-2, last_h=-2, last_level=-2, last_color=-1, last_frame=-1;
+        static bool last_emu=false, last_online=false;
+        static int last_state=-9;
+        const bool change=seite!=last_tab || emu!=last_emu;
+        if (last_tab<0) {
+          for (auto *o : tab) lv_obj_set_style_bg_opa(o,LV_OPA_TRANSP,0);
+          // Draw a half-filled status badge for q/i.
+          for (auto *o : {id(bm_rahmen_P),id(bm_rahmen_H)}) {
+            lv_obj_add_event_cb(o,[](lv_event_t *ev) {
+              auto *obj=static_cast<lv_obj_t *>(lv_event_get_target(ev));
+              if ((obj==id(bm_rahmen_P)?last_p:last_h)!=2) return;
+              lv_area_t a; lv_obj_get_coords(obj,&a);
+              lv_draw_triangle_dsc_t d; lv_draw_triangle_dsc_init(&d);
+              d.color=lv_color_hex(0xFFDA16);
+              d.p[0].x=a.x1+2; d.p[0].y=a.y1+2;
+              d.p[1].x=a.x2-2; d.p[1].y=a.y1+2;
+              d.p[2].x=a.x2-2; d.p[2].y=a.y2-2;
+              lv_draw_triangle(lv_event_get_layer(ev),&d);
+            },LV_EVENT_DRAW_MAIN,nullptr);
+          }
+        }
+        auto badge = [&](lv_obj_t *o,int val,int &old) {
+          if (old==val) return;
+          old=val;
+          lv_obj_set_style_bg_color(o,lv_color_hex(val==1?0xFFDA16:0xF4F4F4),0);
+          lv_obj_invalidate(o);
+        };
+        badge(id(bm_rahmen_P),p,last_p);
+        badge(id(bm_rahmen_H),h,last_h);
+        const int frame=danger?0xB00020:frost?0x1565C0:attention?0xFFDA16:0xA3A3A3;
+        if (last_frame!=frame) {
+          lv_obj_set_style_border_color(id(bm_lcd),lv_color_hex(frame),0);
+          last_frame=frame;
+        }
+        const int color=off?0x666666:0x00CFFF;
+        if (change || color!=last_color) {
+          for(int j=0;j<4;j++) {
+            lv_obj_set_style_border_color(ring[j],lv_color_hex(color),0);
+            lv_obj_set_style_bg_color(ring[j],lv_color_hex(j==seite-1?0:0x222222),0);
+            show(unter[j],j==seite-1);
+          }
+          last_color=color;
+          label(id(bm_quelle_text),emu?"Emulator":"20L Plus");
+          lv_obj_set_style_bg_color(id(bm_geraet),lv_color_hex(emu?0xB9F1FC:0xDDE4E5),0);
+        }
+        char *prog_end=nullptr;
+        const float pct=strtof(progress.c_str(),&prog_end);
+        const int level=live && !progress.empty() && !*prog_end && std::isfinite(pct) && pct>=0 && pct<=100 ? int(pct*7.62f+0.5f) : -1;
+        if (level!=last_level) {
+          last_level=level;
+          show(id(bm_balken),level>0);
+          if (level>0) lv_obj_set_width(id(bm_balken),level);
+        }
+        std::string head=live ? (phase.empty()?step:(recipe.empty()?phase:recipe+" – "+phase)) : status;
+        const char *headings[]={"","","${brew_recipe_title}","${brew_power_title}","${brew_status_title}"};
+        label(id(bm_kopf),seite==1 ? head : headings[seite]);
+        label(id(bm_uhr),live ? clock : "");
+        const bool main_view=seite==1;
+        lv_obj_t *hit[]={id(bm_touch0),id(bm_touch1),id(bm_touch2),id(bm_touch3)};
+        const bool remote=main_view && live && local && now-id(bm_seen)<5000;
+        const bool pending=remote && (id(bm_key)>0 || id(bm_wait_frame));
+        const bool enabled=remote && !pending && (!id(bm_lock) || now-id(bm_lock)>=400);
+        // Block new touches while preserving the original screen for the queued key.
+        id(bm_shown)=remote ? id(bm_epoch) : 0;
+        label(id(bm_readonly),pending?(id(bm_key)?"${brew_pending}":"${brew_sent}"):remote?"${brew_active}":"${brew_view_only}");
+        static int last_hint=-1;
+        const int hint=pending?0x8B5000:remote?0x006246:0x555555;
+        if (hint!=last_hint) {
+          lv_obj_set_style_text_color(id(bm_readonly),lv_color_hex(hint),0);
+          last_hint=hint;
+        }
+        static int field_bg[4]={-1,-1,-1,-1};
+        for(int j=0;j<4;j++) {
+          bool available=remote && feed[27][j]!='0';
+          show(hit[j],enabled && available);
+          int bg=!remote?0xFFE88A:!available?0xE2E2E2:id(bm_key)==j+1?0xFFA300:0xFEF216;
+          if (field_bg[j]!=bg) {
+            lv_obj_set_style_bg_color(feld[j],lv_color_hex(bg),0);
+            lv_obj_set_style_text_color(funktion[j],lv_color_hex(remote?0x080808:0x55490D),0);
+            field_bg[j]=bg;
+          }
+        }
+        const bool with_time=timed || delayed;
+        if (change) {
+          for (auto *o : {id(bm_temperatur),id(bm_soll_ist),id(bm_grad),id(bm_phase)}) show(o,main_view);
+          for(int j=0;j<4;j++) {
+            show(feld[j],main_view); show(funktion[j],main_view); show(beschriftung[j],main_view);
+            show(begriff[j],!main_view); show(wert[j],!main_view); show(strich[j],!main_view);
+            lv_obj_set_width(begriff[j],seite==2?333:285);
+            lv_obj_set_x(wert[j],seite==2?41:328);
+            lv_obj_set_width(wert[j],seite==2?340:427);
+            lv_obj_set_y(wert[j],(seite==2 ? 150+49*j : 130+47*j));
+            lv_obj_set_y(begriff[j],seite==2 ? 127+49*j : 133+47*j);
+            lv_obj_set_style_text_align(wert[j],seite==2?LV_TEXT_ALIGN_LEFT:LV_TEXT_ALIGN_RIGHT,0);
+            show(strich[j],seite>2);
+          }
+          show(id(bm_hinweis),!main_view);
+          for(auto *o:planzeile) show(o,seite==2);
+          lv_obj_set_width(id(bm_hinweis),seite==2?344:720);
+        }
+        for (auto *o : {id(bm_zeit_label),id(bm_zeit_art),id(bm_zeitwert)}) show(o,main_view && with_time);
+        const bool alert=attention || danger || frost || !online;
+        show(id(bm_warnung),main_view && alert);
+        show(id(bm_warntext),main_view && alert);
+        show(id(bm_sud),main_view && !alert && !with_time);
+        if (main_view) {
+          label(id(bm_titel),emu?"Braumeister Emulator":"Speidels Braumeister");
+          label(id(bm_grad),soll+" / "+temp);
+          label(id(bm_zeit_label),delayed?"${brew_start_in}":"${brew_time}");
+          label(id(bm_zeit_art),delayed?"${brew_remaining}":"${brew_elapsed}");
+          label(id(bm_zeitwert),zeit);
+          // Fit an alarm and a timer on one screen.
+          lv_obj_set_y(id(bm_phase),with_time ? (alert?200:237) : 193);
+          label(id(bm_phase),!online ? "${brew_no_data}" : fallback(step));
+          label(id(bm_sud),fallback(recipe));
+          if (alert) {
+            const char *reason=lost && danger ? "${brew_check_device}" :
+              !online ? offline : frost ? "${brew_frost}" :
+              paused ? "${brew_paused}" : notice ? "${brew_notice}" : "${brew_alarm}";
+            label(id(bm_warntext),with_time && online ? fallback(step)+" · "+reason : reason);
+            show(id(bm_phase),!with_time);
+            lv_obj_set_style_bg_color(id(bm_warnung),lv_color_hex(danger?0xFFD3D3:frost?0xDCEEFF:0xFFDA16),0);
+          } else show(id(bm_phase),true);
+          const char *keys[]={"\U000F0156","P","H","\U000F0E79"};
+          const char *captions[]={"${brew_cancel}","${brew_pump}","${brew_heater}","${brew_temperature}"};
+          if (state==101) {
+            keys[0]="\U000F0493"; keys[1]="M"; keys[2]="\U000F040A"; keys[3]="\U000F0279";
+            captions[0]="${brew_settings}";captions[1]="${brew_manual}";captions[2]="${brew_start}";captions[3]="${brew_recipe}";
+          }
+          if (local && live) {
+            for(int j=0;j<4;j++) {
+              switch (feed[27][j]) {
+                case 'E': keys[j]="\U000F0493"; captions[j]="${brew_settings}"; break;
+                case 'M': keys[j]="\U000F0741"; captions[j]="${brew_manual}"; break;
+                case 'S': keys[j]=state==101?"\U000F040A":"\U000F012C"; captions[j]=state==101?"${brew_start}":"${brew_select}"; break;
+                case 'R': keys[j]="\U000F0279"; captions[j]="${brew_recipe}"; break;
+                case 'A': keys[j]="\U000F0156"; captions[j]=state==8101 || state==6010 || state==2015?"${brew_back}":"${brew_cancel}"; break;
+                case 'P': keys[j]="P"; captions[j]="${brew_pump}"; break;
+                case 'H': keys[j]="H"; captions[j]="${brew_heater}"; break;
+                case 'T': keys[j]="\U000F0E79"; captions[j]="${brew_temperature}"; break;
+                case 'D': keys[j]="\U000F0140"; captions[j]="${brew_down}"; break;
+                case 'U': keys[j]="\U000F0143"; captions[j]="${brew_up}"; break;
+                case '0': keys[j]=""; captions[j]=""; break;
+                default: keys[j]=j==0?"1":j==1?"2":j==2?"3":"4"; captions[j]="${brew_key}"; break;
+              }
+            }
+          }
+          for(int j=0;j<4;j++) {
+            auto *font = lv_obj_get_style_text_font(strlen(keys[j])==1?id(bm_phase):id(bm_heim_icon),LV_PART_MAIN);
+            if(lv_obj_get_style_text_font(funktion[j],LV_PART_MAIN)!=font)
+              lv_obj_set_style_text_font(funktion[j],font,0);
+            label(funktion[j],keys[j]);
+            label(beschriftung[j],captions[j]);
+          }
+        } else {
+          auto row=[&](int i,const std::string &a,const std::string &b) {label(begriff[i],a);label(wert[i],fallback(b));};
+          if (seite==2) {
+            label(id(bm_titel),live && !recipe.empty()?recipe:"${brew_recipe_title}");
+            row(0,"${brew_step}",live?step:status);
+            row(1,"${brew_progress}",level>=0?progress+" %":"—");
+            row(2,delayed?"${brew_start_in}":timed?"${brew_duration}":"${brew_temps}",with_time ? zeit : soll+" / "+temp);
+            row(3,"${brew_recipes}",(ha||local)?recipes:"");
+            label(id(bm_hinweis),"${brew_plan}");
+            // Parse only on a data change or when entering the Recipe view.
+            const char *raw=local ? "[]" : emu ? id(bm_emu_plan).state.c_str() : id(bm_real_plan).state.c_str();
+            static uint32_t previous=0;
+            uint32_t hash=2166136261U;
+            for(const char *s:{raw,recipe.c_str(),slot.c_str(),code.c_str(),rest.c_str()}) {
+              for (; *s; ++s) hash=(hash^uint8_t(*s))*16777619U;
+              hash*=16777619U;
+            }
+            hash^=uint32_t(live) | (uint32_t(ha)<<1);
+            if (change || hash!=previous) {
+              previous=hash;
+              for(auto *o:planzeile) {
+                label(o,"");
+                lv_obj_set_style_bg_opa(o,LV_OPA_TRANSP,0);
+              }
+              label(planzeile[0],"${brew_no_plan}");
+              if (ha && raw[0]=='[' && strlen(raw)<=16384) {
+                std::string doc="{\"items\":";
+                // HA may serialize a list as JSON or as a Python-style string.
+                char quote=0;
+                for (const char *s=raw; *s; ++s) {
+                  if (quote) {
+                    if (*s=='\\' && s[1]) {
+                      ++s;
+                      if (*s!='\'') doc+='\\';
+                      doc+=*s;
+                    } else if (*s==quote) {quote=0; doc+='"';}
+                    else {if (*s=='"') doc+='\\';doc+=*s;}
+                  } else if (*s=='\'' || *s=='"') {quote=*s; doc+='"';}
+                  else if (!strncmp(s,"None",4)) {doc+="null";s+=3;}
+                  else if (!strncmp(s,"True",4)) {doc+="true";s+=3;}
+                  else if (!strncmp(s,"False",5)) {doc+="false";s+=4;}
+                  else doc+=*s;
+                }
+                doc+='}';
+                json::parse_json(doc,[&](JsonObject root) -> bool {
+                  auto items=root["items"].as<JsonArray>();
+                  if (items.isNull() || items.size()>9) return false;
+                  int match=-1, found=0, i=0;
+                  for (JsonObject item:items) {
+                    std::string name=item["name"] | "";
+                    if ((num(slot)>=0 && (item["slot"] | -1)==num(slot)) || (slot.empty() && !recipe.empty() && name==recipe)) {
+                      match=i; found++;
+                    }
+                    i++;
+                  }
+                  if (!live || found!=1) {
+                    label(planzeile[0],items.size()?"${brew_recipes}":"${brew_no_recipe}");
+                    int j=1;
+                    for(JsonObject item:items) {
+                      if (j>=8) break;
+                      label(planzeile[j++],item["name"] | "—");
+                    }
+                    return true;
+                  }
+                  auto item=items[match].as<JsonObject>();
+                  auto value=[](JsonVariant a,const char *unit) -> std::string {
+                    if (!a.is<float>() || a.as<float>()<0) return "—";
+                    char v[25];snprintf(v,sizeof(v),"%g %s",a.as<double>(),unit);
+                    if (!${us_format}) if (auto *dot=strchr(v,'.')) *dot=',';
+                    return v;
+                  };
+                  auto line=[&](int n,const std::string &text,bool current) {
+                    label(planzeile[n],text);
+                    if (current) {
+                      lv_obj_set_style_bg_color(planzeile[n],lv_color_hex(0xFFE000),0);
+                      lv_obj_set_style_bg_opa(planzeile[n],LV_OPA_COVER,0);
+                    }
+                  };
+                  line(0,"${brew_mash}   "+value(item["mash_in_temperature"],"°C"),state>=2030 && state<=2705);
+                  int r=1;
+                  for(JsonObject part:item["rests"].as<JsonArray>()) {
+                    if (r>5) break;
+                    line(r,(${us_format} ? "Rest "+std::to_string(r) : std::to_string(r)+". Rast")+"   "+value(part["temperature"],"°C")+"   "+value(part["minutes"],"min"),timed && state!=3010 && num(rest)==r);
+                    r++;
+                  }
+                  line(r++,"${brew_boil}   "+value(item["boil_temperature"],"°C")+"   "+value(item["boil_minutes"],"min"),state>=3000 && state<4000);
+                  std::string hop;
+                  for(JsonVariant v:item["hop_additions"].as<JsonArray>()) {
+                    if(v.is<int>() && v.as<int>()>=0 && hop.size()<38) {
+                      if(!hop.empty()) hop+=" / ";
+                      hop+=std::to_string(v.as<int>());
+                    }
+                  }
+                  if (!hop.empty()) line(r,"${brew_hops}   "+hop+" ${brew_hop_time}",false);
+                  return true;
+                });
+              }
+            }
+          } else if (seite==3) {
+            label(id(bm_titel),"${brew_plug}");
+            const auto behavior=clean(id(bm_behavior).state.c_str());
+            row(0,"${brew_switch_state}",off?"${brew_off}":plug=="on"?"${brew_on}":"—");
+            row(1,"${brew_power_draw}",emu || !ha ? "—" : reading(clean(id(bm_power).state.c_str()),"W"));
+            row(2,"${brew_restore}",emu || !ha ? "—" : behavior=="previous"?"${brew_previous}":behavior=="on"?"${brew_on}":behavior=="off"?"${brew_off}":behavior=="toggle"?"${brew_toggle}":fallback(behavior));
+            row(3,"${brew_device}",emu?"Emulator":"Braumeister 20L Plus");
+            label(id(bm_hinweis),emu?"${brew_virtual_plug}":"${brew_view_ha}");
+          } else {
+            label(id(bm_titel),emu?"Braumeister Emulator":"Braumeister 20L Plus");
+            row(0,"${brew_connection}",status);
+            row(1,"${brew_mode}",online?(mode=="waiting"?"${brew_waiting}":mode=="automatic"?"${brew_automatic}":mode=="manual"?"${brew_manual}":fallback(mode)):"—");
+            row(2,"${brew_pump_status}",p<0?"—":states[p]);
+            row(3,"${brew_heater_status}",h<0?"—":states[h]);
+            label(id(bm_hinweis),live ? "${brew_legend}" : offline);
+          }
+        }
+        static int old_p=-2, old_h=-2;
+        if (change || state!=last_state || online!=last_online || p!=old_p || h!=old_h) {
+          lv_obj_update_layout(id(bm_lcd));
+          ESP_LOGI("crowpanel.bm","Page %d Source %s Online %d Code %d P %d H %d LCD %dx%d",seite,emu?"Emulator":"20L",int(online),state,p,h,
+                   int(lv_obj_get_width(id(bm_lcd))),int(lv_obj_get_height(id(bm_lcd))));
+        }
+        old_p=p; old_h=h; last_state=state; last_online=online; last_tab=seite; last_emu=emu;

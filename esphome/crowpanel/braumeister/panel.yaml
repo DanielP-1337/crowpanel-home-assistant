@@ -1,0 +1,527 @@
+# Shared by both device profiles. The home page and Wi-Fi settings live in dashboard.yaml.
+
+api:
+  actions:
+    # Only the requesting client receives the response.
+    # At most one virtual key is returned per matching emulator frame.
+    - action: emulator_frame
+      supports_response: only
+      variables:
+        session: int
+        frame: "string[]"
+      then:
+        - api.respond:
+            data: |-
+              auto &values = id(bm_stream);
+              root["key"] = 0;
+              root["ok"] = false;
+              if (session < 1) return;
+              if (frame.size()==0 && id(bm_session)==session) {
+                values.clear();
+                id(bm_session)=0;
+                id(bm_key)=0;
+                id(bm_finger)=0;
+                id(bm_wait_frame)=false;
+                root["ok"]=true;
+                return;
+              }
+              if (frame.size()!=29 || frame[27].size()!=4 || frame[28].size()>6 ||
+                  frame[6]!="online" || frame[7]!="off" || frame[14].empty()) return;
+              for (const auto &v : frame) if (v.size()>180) return;
+              const uint32_t now = millis();
+              bool same = id(bm_session)==session && values.size()==29 && now-id(bm_seen)<5000;
+              if (same) {
+                for (int i : {14,15,16,20,27,28}) if (values[i]!=frame[i]) same=false;
+              }
+              if (!same) {
+                ++id(bm_epoch);
+                id(bm_finger)=0;
+              }
+              const int k=id(bm_key);
+              id(bm_key)=0;
+              id(bm_wait_frame)=false;
+              if (k>=1 && k<=4 && same && now-id(bm_touch_time)<3500 &&
+                  id(bm_quelle).state && id(panel_seite).active_index().value_or(0)==1 &&
+                  id(bm_shown)==id(bm_epoch) && frame[27][k-1]!='0') {
+                root["key"]=k;
+                id(bm_lock)=now;
+                id(bm_wait_frame)=true;
+                ESP_LOGI("crowpanel.keys","Emulator: key %d delivered",k);
+              }
+              values.assign(frame.begin(),frame.end());
+              id(bm_session)=session;
+              id(bm_seen)=now;
+              root["ok"]=true;
+        - script.execute: bm_zeichnen
+
+    # Freeze one complete RGB565 frame in PSRAM on demand.
+    # Read bounded RLE chunks over the encrypted API.
+    - action: lcd_capture
+      supports_response: only
+      variables:
+        ticket: int
+        offset: int
+      then:
+        - api.respond:
+            data: |-
+              constexpr int total=800*480;
+              root["ok"]=false;
+              if (ticket<=0 || offset < -1 || offset>=total) return;
+              auto *pixels=reinterpret_cast<uint16_t *>(id(snap_pixels));
+              if (offset==-1) {
+                if (ticket==id(snap_id) && pixels) {
+                  heap_caps_free(pixels);
+                  id(snap_pixels)=0;
+                  id(snap_id)=0;
+                }
+                root["ok"]=true;
+                return;
+              }
+              if (offset==0) {
+                // ESPHome 2026.11 stores the ESP-IDF framebuffer in MipiRgb::fb_.
+                struct FrameReader : public esphome::mipi_rgb::MipiRgb {
+                  static const uint16_t *read(const esphome::mipi_rgb::MipiRgb &display) {
+                    return display.*(&FrameReader::fb_);
+                  }
+                  static bool swapped(const esphome::mipi_rgb::MipiRgb &display) {
+                    return display.*(&FrameReader::big_endian_);
+                  }
+                };
+                auto &panel=*id(lcd);
+                const uint16_t *src=FrameReader::read(panel);
+                if (!src || panel.get_width()!=800 || panel.get_height()!=480) return;
+                if (!pixels) pixels=static_cast<uint16_t *>(heap_caps_malloc(total*sizeof(uint16_t),MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
+                if (!pixels) return;
+                memcpy(pixels,src,total*sizeof(uint16_t));
+                id(snap_pixels)=reinterpret_cast<uintptr_t>(pixels);
+                id(snap_id)=ticket;
+                root["swapped"]=FrameReader::swapped(panel);
+                root["page"]=int(id(panel_seite).active_index().value_or(0));
+                root["emulator"]=id(bm_quelle).state;
+              }
+              if (!pixels || id(snap_id)!=ticket) return;
+              static const char digits[]="0123456789abcdef";
+              std::string out;
+              out.reserve(3600);
+              int pos=offset;
+              while(pos<total && out.size()<3600) {
+                int start=pos;
+                const uint16_t rgb=pixels[pos++];
+                while(pos<total && pos-start<255 && pixels[pos]==rgb) ++pos;
+                const uint32_t word=(uint32_t(pos-start)<<16)|rgb;
+                for(int bit=20; bit>=0;bit-=4) out.push_back(digits[(word>>bit)&15]);
+              }
+              id(snap_time)=millis();
+              root["next"]=pos;
+              root["rle"]=out;
+              root["ok"]=true;
+
+globals:
+  - id: bm_stream
+    type: "std::vector<std::string>"
+  - id: bm_session
+    type: "int32_t"
+    initial_value: "0"
+  - id: bm_seen
+    type: "uint32_t"
+    initial_value: "0"
+  - id: bm_touch_time
+    type: "uint32_t"
+    initial_value: "0"
+  - id: bm_key
+    type: "int"
+    initial_value: "0"
+  - id: bm_shown
+    type: "uint32_t"
+    initial_value: "0"
+  - id: bm_epoch
+    type: "uint32_t"
+    initial_value: "0"
+  - id: bm_finger
+    type: "uint32_t"
+    initial_value: "0"
+  - id: bm_lock
+    type: "uint32_t"
+    initial_value: "0"
+  - id: bm_wait_frame
+    type: "bool"
+    initial_value: "0"
+  - id: snap_pixels
+    type: "uintptr_t"
+    initial_value: "0"
+  - id: snap_time
+    type: "uint32_t"
+    initial_value: "0"
+  - id: snap_id
+    type: "int"
+    initial_value: "0"
+
+font:
+  - file: "gfonts://Roboto@700"
+    id: bm_fett
+    size: 31
+    bpp: 4
+    glyphsets: []
+    glyphs: " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:/-%äöüßÄÖÜ°·–—!?+()&'´#=…"
+  - file: "gfonts://Roboto@700"
+    id: bm_mittel
+    size: 24
+    bpp: 4
+    glyphsets: []
+    glyphs: " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:/-%äöüßÄÖÜ°·–—!?+()&'´#=…"
+  - file: "gfonts://Roboto@500"
+    id: bm_klein
+    size: 16
+    bpp: 4
+    glyphsets: []
+    glyphs: " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:/-%äöüßÄÖÜ°·–—!?+()&'´#=…"
+  - file: "https://cdnjs.cloudflare.com/ajax/libs/MaterialDesign-Webfont/7.4.47/fonts/materialdesignicons-webfont.ttf"
+    id: bm_mdi
+    size: 28
+    bpp: 4
+    glyphsets: []
+    glyphs: ["\U000F0379", "\U000F0279", "\U000F0425", "\U000F02FD", "\U000F02DC", "\U000F04E1", "\U000F0156", "\U000F0E79", "\U000F0493", "\U000F040A", "\U000F05A9", "\U000F05AA", "\U000F02D7", "\U000F084D", "\U000F0159", "\U000F0140", "\U000F0143", "\U000F012C", "\U000F0741"]
+
+text_sensor:
+  # Home Assistant is read-only here. Only the local virtual device accepts keys.
+  - platform: homeassistant
+    id: bm_real_temperature
+    entity_id: ${bm_real_temperature_entity}
+    internal: true
+  - platform: homeassistant
+    id: bm_real_target
+    entity_id: ${bm_real_target_entity}
+    internal: true
+  - platform: homeassistant
+    id: bm_real_step
+    entity_id: ${bm_real_step_entity}
+    internal: true
+  - platform: homeassistant
+    id: bm_real_recipe
+    entity_id: ${bm_real_recipe_entity}
+    internal: true
+  - platform: homeassistant
+    id: bm_real_recipes
+    entity_id: ${bm_real_recipes_entity}
+    internal: true
+  - platform: homeassistant
+    id: bm_real_mode
+    entity_id: ${bm_real_mode_entity}
+    internal: true
+  - platform: homeassistant
+    id: bm_real_connection
+    entity_id: ${bm_real_connection_entity}
+    internal: true
+  - platform: homeassistant
+    id: bm_real_connection_warning
+    entity_id: ${bm_real_connection_warning_entity}
+    internal: true
+  - platform: homeassistant
+    id: bm_real_pump
+    entity_id: ${bm_real_pump_entity}
+    internal: true
+  - platform: homeassistant
+    id: bm_real_heater
+    entity_id: ${bm_real_heater_entity}
+    internal: true
+  - platform: homeassistant
+    id: bm_real_progress
+    entity_id: ${bm_real_progress_entity}
+    internal: true
+  - platform: homeassistant
+    id: bm_real_alarm
+    entity_id: ${bm_real_alarm_entity}
+    internal: true
+  - platform: homeassistant
+    id: bm_real_clock
+    entity_id: ${bm_real_step_entity}
+    attribute: display_clock
+    internal: true
+  - platform: homeassistant
+    id: bm_real_phase
+    entity_id: ${bm_real_step_entity}
+    attribute: display_phase
+    internal: true
+  - platform: homeassistant
+    id: bm_real_code
+    entity_id: ${bm_real_step_entity}
+    attribute: display_state_code
+    internal: true
+  - platform: homeassistant
+    id: bm_real_pf
+    entity_id: ${bm_real_step_entity}
+    attribute: display_pump_flag
+    internal: true
+  - platform: homeassistant
+    id: bm_real_hf
+    entity_id: ${bm_real_step_entity}
+    attribute: display_heater_flag
+    internal: true
+  - platform: homeassistant
+    id: bm_real_elapsed
+    entity_id: ${bm_real_step_entity}
+    attribute: display_time_elapsed_seconds
+    internal: true
+  - platform: homeassistant
+    id: bm_real_duration
+    entity_id: ${bm_real_step_entity}
+    attribute: display_time_target_seconds
+    internal: true
+  - platform: homeassistant
+    id: bm_real_delay
+    entity_id: ${bm_real_step_entity}
+    attribute: display_start_delay_seconds
+    internal: true
+  - platform: homeassistant
+    id: bm_real_interrupt
+    entity_id: ${bm_real_step_entity}
+    attribute: display_interrupt
+    internal: true
+  - platform: homeassistant
+    id: bm_real_rest
+    entity_id: ${bm_real_step_entity}
+    attribute: display_rest_number
+    internal: true
+  - platform: homeassistant
+    id: bm_real_plan
+    entity_id: ${bm_real_recipes_entity}
+    attribute: recipes
+    internal: true
+  - platform: homeassistant
+    id: bm_real_slot
+    entity_id: ${bm_real_recipe_entity}
+    attribute: recipe_slot
+    internal: true
+  - platform: homeassistant
+    id: bm_real_risk
+    entity_id: ${bm_real_connection_warning_entity}
+    attribute: activity_at_risk
+    internal: true
+  - platform: homeassistant
+    id: bm_real_alarmtype
+    entity_id: ${bm_real_alarm_entity}
+    attribute: alarm_type
+    internal: true
+  - platform: homeassistant
+    id: bm_real_unit
+    entity_id: ${bm_real_temperature_entity}
+    attribute: unit_of_measurement
+    internal: true
+  - platform: homeassistant
+    id: bm_real_targetunit
+    entity_id: ${bm_real_target_entity}
+    attribute: unit_of_measurement
+    internal: true
+  - platform: homeassistant
+    id: bm_emu_temperature
+    entity_id: ${bm_emu_temperature_entity}
+    internal: true
+  - platform: homeassistant
+    id: bm_emu_target
+    entity_id: ${bm_emu_target_entity}
+    internal: true
+  - platform: homeassistant
+    id: bm_emu_step
+    entity_id: ${bm_emu_step_entity}
+    internal: true
+  - platform: homeassistant
+    id: bm_emu_recipe
+    entity_id: ${bm_emu_recipe_entity}
+    internal: true
+  - platform: homeassistant
+    id: bm_emu_recipes
+    entity_id: ${bm_emu_recipes_entity}
+    internal: true
+  - platform: homeassistant
+    id: bm_emu_mode
+    entity_id: ${bm_emu_mode_entity}
+    internal: true
+  - platform: homeassistant
+    id: bm_emu_connection
+    entity_id: ${bm_emu_connection_entity}
+    internal: true
+  - platform: homeassistant
+    id: bm_emu_connection_warning
+    entity_id: ${bm_emu_connection_warning_entity}
+    internal: true
+  - platform: homeassistant
+    id: bm_emu_pump
+    entity_id: ${bm_emu_pump_entity}
+    internal: true
+  - platform: homeassistant
+    id: bm_emu_heater
+    entity_id: ${bm_emu_heater_entity}
+    internal: true
+  - platform: homeassistant
+    id: bm_emu_progress
+    entity_id: ${bm_emu_progress_entity}
+    internal: true
+  - platform: homeassistant
+    id: bm_emu_alarm
+    entity_id: ${bm_emu_alarm_entity}
+    internal: true
+  - platform: homeassistant
+    id: bm_emu_clock
+    entity_id: ${bm_emu_step_entity}
+    attribute: display_clock
+    internal: true
+  - platform: homeassistant
+    id: bm_emu_phase
+    entity_id: ${bm_emu_step_entity}
+    attribute: display_phase
+    internal: true
+  - platform: homeassistant
+    id: bm_emu_code
+    entity_id: ${bm_emu_step_entity}
+    attribute: display_state_code
+    internal: true
+  - platform: homeassistant
+    id: bm_emu_pf
+    entity_id: ${bm_emu_step_entity}
+    attribute: display_pump_flag
+    internal: true
+  - platform: homeassistant
+    id: bm_emu_hf
+    entity_id: ${bm_emu_step_entity}
+    attribute: display_heater_flag
+    internal: true
+  - platform: homeassistant
+    id: bm_emu_elapsed
+    entity_id: ${bm_emu_step_entity}
+    attribute: display_time_elapsed_seconds
+    internal: true
+  - platform: homeassistant
+    id: bm_emu_duration
+    entity_id: ${bm_emu_step_entity}
+    attribute: display_time_target_seconds
+    internal: true
+  - platform: homeassistant
+    id: bm_emu_delay
+    entity_id: ${bm_emu_step_entity}
+    attribute: display_start_delay_seconds
+    internal: true
+  - platform: homeassistant
+    id: bm_emu_interrupt
+    entity_id: ${bm_emu_step_entity}
+    attribute: display_interrupt
+    internal: true
+  - platform: homeassistant
+    id: bm_emu_rest
+    entity_id: ${bm_emu_step_entity}
+    attribute: display_rest_number
+    internal: true
+  - platform: homeassistant
+    id: bm_emu_plan
+    entity_id: ${bm_emu_recipes_entity}
+    attribute: recipes
+    internal: true
+  - platform: homeassistant
+    id: bm_emu_slot
+    entity_id: ${bm_emu_recipe_entity}
+    attribute: recipe_slot
+    internal: true
+  - platform: homeassistant
+    id: bm_emu_risk
+    entity_id: ${bm_emu_connection_warning_entity}
+    attribute: activity_at_risk
+    internal: true
+  - platform: homeassistant
+    id: bm_emu_alarmtype
+    entity_id: ${bm_emu_alarm_entity}
+    attribute: alarm_type
+    internal: true
+  - platform: homeassistant
+    id: bm_emu_unit
+    entity_id: ${bm_emu_temperature_entity}
+    attribute: unit_of_measurement
+    internal: true
+  - platform: homeassistant
+    id: bm_emu_targetunit
+    entity_id: ${bm_emu_target_entity}
+    attribute: unit_of_measurement
+    internal: true
+  - platform: homeassistant
+    id: bm_plug
+    entity_id: ${bm_plug_entity}
+    internal: true
+  - platform: homeassistant
+    id: bm_power
+    entity_id: ${bm_power_entity}
+    internal: true
+  - platform: homeassistant
+    id: bm_behavior
+    entity_id: ${bm_behavior_entity}
+    internal: true
+  - platform: homeassistant
+    id: bm_frost_timer
+    entity_id: ${bm_frost_timer_entity}
+    internal: true
+
+switch:
+  - platform: template
+    name: "Braumeister Emulator"
+    id: bm_quelle
+    icon: mdi:monitor
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    on_state:
+      then:
+        - lambda: |-
+            id(bm_finger)=0;
+            id(bm_key)=0;
+        - script.execute: bm_zeichnen
+
+# This selector changes only the local view.
+select:
+  - platform: template
+    id: panel_seite
+    name: "${brew_page}"
+    icon: mdi:view-dashboard
+    optimistic: true
+    options: ["${brew_home}", "Braumeister", "${brew_recipe}", "${brew_power}", "Status"]
+    initial_option: "${brew_home}"
+    restore_value: false
+    on_value:
+      then:
+        - lambda: |-
+            id(bm_finger)=0;
+            id(bm_key)=0;
+        - if:
+            condition:
+              lambda: return id(bm_lcd) != nullptr;
+            then:
+              - if:
+                  condition:
+                    lambda: return i == 0;
+                  then:
+                    - script.execute: anzeige_aktualisieren
+                    - lvgl.page.show: haus
+                  else:
+                    - script.execute: bm_zeichnen
+                    - if:
+                        condition:
+                          not:
+                            lvgl.page.is_showing: braumeister
+                        then:
+                          - lvgl.page.show: braumeister
+
+json:
+
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          if (id(snap_pixels) && millis()-id(snap_time)>15000) {
+            heap_caps_free(reinterpret_cast<void *>(id(snap_pixels)));
+            id(snap_pixels)=0;
+            id(snap_id)=0;
+          }
+          if (id(bm_session) && millis()-id(bm_seen)>20000) {
+            id(bm_session)=0;
+            id(bm_key)=0;
+            id(bm_finger)=0;
+            id(bm_wait_frame)=false;
+            id(bm_stream).clear();
+          }
+
+script: !include scripts.yaml
