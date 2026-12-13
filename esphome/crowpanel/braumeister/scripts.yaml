@@ -1,3 +1,52 @@
+# Zero requests the current view. Keys 1–4 and their confirmations 5–8 use separate signed messages.
+- id: bm_anfordern
+  parameters:
+    taste: int
+  then:
+    - if:
+        condition:
+          lambda: |-
+            auto &control=brau::physical;
+            const auto clock=id(hauszeit).now();
+            if (!brau::paired("${brewer_pairing_key}") || id(bm_quelle).state || id(panel_seite).active_index().value_or(0)!=1 ||
+                !id(ha_api).is_connected_with_state_subscription() || !clock.is_valid() ||
+                !control.begin(taste,millis())) return false;
+            control.sign("${brewer_pairing_key}",${brew_english},clock.timestamp,esphome::random_uint32(),esphome::random_uint32());
+            return true;
+        then:
+          - script.execute: bm_zeichnen
+          - script.execute:
+              id: bm_ha
+              auftrag: !lambda return brau::physical.in_flight;
+
+- id: bm_ha
+  mode: parallel
+  max_runs: 2
+  parameters:
+    auftrag: int
+  then:
+    - homeassistant.action:
+        action: braumeister_menu.crowpanel_key
+        data:
+          packet: !lambda return brau::physical.packet;
+        capture_response: true
+        on_success:
+          - lambda: |-
+              const auto data=response["response"].as<JsonObjectConst>();
+              const char *result=data["result"] | "error";
+              auto &control=brau::physical;
+              if (control.finish(auftrag,millis(),result, data["view"] | "",data["title"] | "",
+                                 data["hint"] | "",data["label"] | "",data["mask"] | 0)) {
+                for(int i=0;i<4;i++) control.captions[i]=data["captions"][i] | "";
+              }
+              ESP_LOGI("crowpanel.bm","20L Plus: %s, mask %d",result,control.mask);
+          - script.execute: bm_zeichnen
+        on_error:
+          - lambda: |-
+              brau::physical.finish(auftrag,millis(),"error","","","","");
+              ESP_LOGW("crowpanel.bm","20L Plus: No confirmation from HA");
+          - script.execute: bm_zeichnen
+
 - id: bm_druecken
   parameters:
     nummer: int
@@ -17,10 +66,18 @@
         ESP_LOGI("crowpanel.keys","Emulator: key %d queued",nummer);
     - script.execute: bm_zeichnen
 
+    - if:
+        condition:
+          lambda: return !id(bm_quelle).state;
+        then:
+          - script.execute:
+              id: bm_anfordern
+              taste: !lambda return brau::physical.release(nummer,millis());
+
 - id: bm_zeichnen
   then:
     - lambda: |-
-        // No control path to the physical brewer or smart plug.
+        // Physical softkeys use the paired HA service. The emulator has its own queue.
         if (id(bm_lcd) == nullptr) return;
         const int seite = int(id(panel_seite).active_index().value_or(0));
         if (seite < 1 || seite > 4) return;
@@ -203,26 +260,49 @@
         label(id(bm_uhr),live ? clock : "");
         const bool main_view=seite==1;
         lv_obj_t *hit[]={id(bm_touch0),id(bm_touch1),id(bm_touch2),id(bm_touch3)};
+        auto &control=brau::physical;
+        const auto physical_keys=clean(id(bm_real_buttons).state.c_str());
+        const auto editor=clean(id(bm_real_editor).state.c_str());
+        const bool physical=brau::paired("${brewer_pairing_key}") && main_view && !emu && live && ha && id(hauszeit).now().is_valid() &&
+            state>0 && physical_keys.size()==4 && editor.size()==3 && pf.size()==1 && hf.size()==1;
+        control.update(physical?code+":"+physical_keys+":"+pf+hf+":"+editor:"",now);
+        const bool ask=physical && control.dialog() && !control.busy();
+        show(id(bm_dialog),ask);
+        if (ask) {
+          label(id(bm_dialog_title),control.question);
+          label(id(bm_dialog_hint),control.hint);
+          const uint32_t age=now-control.asked;
+          label(id(bm_dialog_timeout),"${brew_timeout} "+std::to_string((8499-age)/1000)+" s");
+          lv_obj_set_style_bg_color(id(bm_dialog_ok),lv_color_hex(age<600?0x737373:0xB52B10),0);
+        }
         const bool remote=main_view && live && local && now-id(bm_seen)<5000;
+        const bool real_active=physical && control.mask && !control.dialog();
+        const bool active=remote || real_active;
         const bool pending=remote && (id(bm_key)>0 || id(bm_wait_frame));
         const bool enabled=remote && !pending && (!id(bm_lock) || now-id(bm_lock)>=400);
-        // Block new touches while preserving the original screen for the queued key.
+        // Queue only emulator taps. The physical UI binds touches to its own generation.
         id(bm_shown)=remote ? id(bm_epoch) : 0;
-        label(id(bm_readonly),pending?(id(bm_key)?"${brew_pending}":"${brew_sent}"):remote?"${brew_active}":"${brew_view_only}");
+        const char *real_status=control.screen.empty()?"${brew_view_only}":
+            control.busy()?(control.checking?"${brew_checking}":"${brew_pending}"):
+            control.dialog()?"${brew_confirming}":control.error?"${brew_not_confirmed}":
+            control.refresh?"${brew_checking}":control.mask?"${brew_active}":"${brew_view_only}";
+        label(id(bm_readonly),!emu?real_status:pending?(id(bm_key)?"${brew_pending}":"${brew_sent}"):
+              remote?"${brew_active}":"${brew_view_only}");
         static int last_hint=-1;
-        const int hint=pending?0x8B5000:remote?0x006246:0x555555;
+        const int hint=physical && control.error?0xA71211:pending?0x8B5000:active?0x006246:0x555555;
         if (hint!=last_hint) {
           lv_obj_set_style_text_color(id(bm_readonly),lv_color_hex(hint),0);
           last_hint=hint;
         }
         static int field_bg[4]={-1,-1,-1,-1};
         for(int j=0;j<4;j++) {
-          bool available=remote && feed[27][j]!='0';
-          show(hit[j],enabled && available);
-          int bg=!remote?0xFFE88A:!available?0xE2E2E2:id(bm_key)==j+1?0xFFA300:0xFEF216;
+          bool available=(remote && feed[27][j]!='0') || (real_active && (control.mask & (1<<j)));
+          show(hit[j],available && (enabled || (real_active && control.enabled(now))));
+          bool sending=emu?id(bm_key)==j+1:physical && control.busy() && control.pressed==j+1;
+          int bg=!active?0xFFE88A:!available?0xE2E2E2:sending?0xFFA300:0xFEF216;
           if (field_bg[j]!=bg) {
             lv_obj_set_style_bg_color(feld[j],lv_color_hex(bg),0);
-            lv_obj_set_style_text_color(funktion[j],lv_color_hex(remote?0x080808:0x55490D),0);
+            lv_obj_set_style_text_color(funktion[j],lv_color_hex(available?0x080808:0x615B4B),0);
             field_bg[j]=bg;
           }
         }
@@ -258,7 +338,14 @@
           // Fit an alarm and a timer on one screen.
           lv_obj_set_y(id(bm_phase),with_time ? (alert?200:237) : 193);
           label(id(bm_phase),!online ? "${brew_no_data}" : fallback(step));
-          label(id(bm_sud),fallback(recipe));
+          label(id(bm_sud),physical && !control.detail.empty()?control.detail:fallback(recipe));
+          if (physical && !alert && !with_time) {
+            if (state==8101 || state==6010) {
+              label(id(bm_phase),state==8101?"${brew_settings}":"${brew_editor}");
+              label(id(bm_sud),"${brew_device_edit}");
+            } else if (state==4007) label(id(bm_phase),"${brew_set_temp}");
+            else if (state==2015) label(id(bm_phase),"${brew_choose_recipe}");
+          }
           if (alert) {
             const char *reason=lost && danger ? "${brew_check_device}" :
               !online ? offline : frost ? "${brew_frost}" :
@@ -273,9 +360,10 @@
             keys[0]="\U000F0493"; keys[1]="M"; keys[2]="\U000F040A"; keys[3]="\U000F0279";
             captions[0]="${brew_settings}";captions[1]="${brew_manual}";captions[2]="${brew_start}";captions[3]="${brew_recipe}";
           }
-          if (local && live) {
+          if ((local && live) || physical) {
             for(int j=0;j<4;j++) {
-              switch (feed[27][j]) {
+              switch (physical?physical_keys[j]:feed[27][j]) {
+                case 'F': keys[j]="\U000F040A"; captions[j]="${brew_resume}"; break;
                 case 'E': keys[j]="\U000F0493"; captions[j]="${brew_settings}"; break;
                 case 'M': keys[j]="\U000F0741"; captions[j]="${brew_manual}"; break;
                 case 'S': keys[j]=state==101?"\U000F040A":"\U000F012C"; captions[j]=state==101?"${brew_start}":"${brew_select}"; break;
@@ -296,6 +384,7 @@
             if(lv_obj_get_style_text_font(funktion[j],LV_PART_MAIN)!=font)
               lv_obj_set_style_text_font(funktion[j],font,0);
             label(funktion[j],keys[j]);
+            if (physical && !control.captions[j].empty()) captions[j]=control.captions[j].c_str();
             label(beschriftung[j],captions[j]);
           }
         } else {

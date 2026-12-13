@@ -18,6 +18,10 @@ substitutions:
   temperature_unit: "C"
   us_format: "false"
 
+  # Physical Braumeister controls are off until paired with the HA adapter.
+  # To opt in, replace "" below with !include crowpanel-privat/braumeister.key
+  brewer_pairing_key: ""
+
   title_home: "Zuhause"
   status_connecting: "WLAN sucht"
   status_usb: "WLAN per USB"

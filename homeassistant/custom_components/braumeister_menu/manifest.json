@@ -1,0 +1,11 @@
+{
+  "domain": "braumeister_menu",
+  "name": "Braumeister Local Menu (CrowPanel)",
+  "version": "0.1.0-beta.25",
+  "documentation": "https://github.com/DanielP-1337/crowpanel-home-assistant/tree/main/homeassistant",
+  "issue_tracker": "https://github.com/DanielP-1337/crowpanel-home-assistant/issues",
+  "codeowners": [
+    "@DanielP-1337"
+  ],
+  "iot_class": "local_polling"
+}

@@ -2,9 +2,49 @@
 
 [English (US)](README.md) · [Deutsch](README.de.md) · [MIT license](LICENSE)
 
-Turn an **Elecrow CrowPanel 7-inch V3.0 (DIS08070H)** into an 800 × 480 landscape touchscreen with ESPHome and LVGL. Use **Home** for weather and lights, **Brew** to follow a Braumeister session, and **Mara X** to watch an espresso shot. All three pages run on the ESP32.
+Turn an **Elecrow CrowPanel 7-inch V3.0 (DIS08070H)** into an 800 × 480 landscape touchscreen with ESPHome and LVGL. Use **Home** for weather and lights, **Brew** to monitor or control a Braumeister 20L Plus, and **Mara X** to watch an espresso shot. All three pages run on the ESP32.
 
-[Installation](#choose-a-profile) · [Wi-Fi startup times](#faster-wi-fi-at-startup) · [Mara X setup](#connect-the-mara-x-sensors) · [Braumeister setup](#connect-the-braumeister-sensors) · [Screenshots](#capture-a-screenshot) · [Troubleshooting](#troubleshooting)
+[Installation](#choose-a-profile) · [Wi-Fi startup times](#faster-wi-fi-at-startup) · [20L Plus controls](#braumeister-on-the-second-page) · [Pair the brewer](#enable-the-four-keys-on-a-20l-plus) · [Mara X setup](#connect-the-mara-x-sensors) · [Screenshots](#capture-a-screenshot) · [Troubleshooting](#troubleshooting)
+
+## Braumeister on the second page
+
+Tap **Brew** to open the last selected source. After a restart, the panel opens **Home** with **20L Plus** selected. The button below **Home** shows which device you are viewing. Tap it to switch between the physical brewer and the Chrome emulator. Home Assistant exposes the same choices as **Panel page** and **Braumeister Emulator**.
+
+**Physical control is off by default.** [Pair the 20L Plus](#enable-the-four-keys-on-a-20l-plus) to use the yellow keys. The emulator has its [own local connection](#try-the-four-keys-in-chrome).
+
+| 20L Plus · main menu | 20L Plus · manual mode |
+| :---: | :---: |
+| [![Physical 20L Plus main menu with four active keys](docs/braumeister-20l-main-de.png)](docs/braumeister-20l-main-de.png) | [![Manual mode with the pump and heater off and a 38 °C target](docs/braumeister-20l-manual-de.png)](docs/braumeister-20l-manual-de.png) |
+
+### What the yellow keys do
+
+The labels follow the current device screen. **Keys active** means the panel has received the allowed actions for that screen. Gray keys are unavailable. The four round tabs at the bottom only change the panel view.
+
+| Key from left | Main menu | Manual mode | Recipe selection |
+| --- | --- | --- | --- |
+| 1 | Settings | Exit when the pump and heater are off | Back |
+| 2 | Manual | Turn the pump on or off | Down |
+| 3 | Brew start opens the recipe picker | Turn the heater on or off | Up |
+| 4 | Recipe opens the editor on the brewer | Edit the temperature target | Select the highlighted recipe |
+
+**Brew start** opens a list. Selecting a recipe, applying a target, switching the pump or heater, and program actions all require a separate confirmation. The available program actions depend on the brewing phase. They can include a delayed start, pause, resume, abort, and individual brewing steps. Edit settings and recipes directly on the brewer.
+
+[![Heater confirmation on the physical Braumeister, showing a 38 °C target, Cancel, Confirm, and a countdown](docs/braumeister-20l-confirm-de.png)](docs/braumeister-20l-confirm-de.png)
+
+*The panel asks “Turn on the heater?” and shows the target. Confirm is briefly disabled so the first tap cannot confirm the request. Cancel or wait for the countdown to expire to leave the heater unchanged.*
+
+The screenshots are unedited 800 × 480 captures from the German installation. **Tasten aktiv** means **Keys active**, **Abbrechen** means **Cancel**, and **Bestätigen** means **Confirm**. Click any image for the full resolution.
+
+| Emulator · main menu | 20L Plus · recipe |
+| :---: | :---: |
+| [![Emulator main menu with four active yellow keys](docs/braumeister-emulator-de.png)](docs/braumeister-emulator-de.png) | [![Recipe schedule with mash-in highlighted, three rests, a boil and hop additions](docs/braumeister-recipe-de.png)](docs/braumeister-recipe-de.png) |
+
+| Round tab | What it shows |
+| --- | --- |
+| Display | Step, target and actual temperatures, timer, progress, alerts, pump (P) and heater (H) indicators |
+| Recipe | Current step and the matching device schedule, including mash-in, up to five rests, boil time and hop additions if reported |
+| Power | Smart plug state, power draw and behavior after a power outage. The brewer’s plug stays read-only. |
+| Status | Connection, operating mode, pump and heater states for the selected source |
 
 ## Lelit Mara X on the third page
 
@@ -21,30 +61,11 @@ Tap **Mara X** in the Home header. The button shows the machine's current status
 - **Overview** shows readiness, heat exchanger temperature, and tank level. **P** indicates the pump and **H** the heater.
 - **Shot** uses the upper needle for live flow averaged over two seconds and the lower one for the average since the pump started. Both scales run from 0 to 6 mL/s. Green marks the 1.0–1.4 mL/s target range.
 - **Water** shows the tank level in four segments, a percentage, and total dissolved solids (TDS) in ppm when available. A refill warning appears at 25% or below.
-- **Power** shows the power draw in watts and the Mara X plug state. Tap the plug, then **Turn on** or **Turn off** to confirm. **Cancel**, a page change, a lost connection, or 12 seconds without confirmation dismisses the request. The physical Braumeister and its plug remain view only.
+- **Power** shows the power draw in watts and the Mara X plug state. Tap the plug, then **Turn on** or **Turn off** to confirm. **Cancel**, a page change, a lost connection, or 12 seconds without confirmation dismisses the request.
 
 When the pump starts, the Mara X page opens **Shot**. Home and Brew stay on screen if you are using them. A completed espresso stays visible for eight seconds before returning to Overview. Selecting a tab cancels the automatic return.
 
 The panel saves the last espresso across restarts. It needs to see the pump start and stop, at least three seconds of runtime, a water-flow status, and a positive change in the water meter. Short rinses, steam, hot water, and meter resets leave the previous result intact. The panel can track shots while you use the other pages. It cannot reconstruct a shot it missed while offline.
-
-## Braumeister on the second page
-
-| Emulator · main menu | 20L Plus · recipe |
-| :---: | :---: |
-| [![Emulator main menu with four active yellow keys](docs/braumeister-emulator-de.png)](docs/braumeister-emulator-de.png) | [![Read-only recipe view with mash-in highlighted, three rests, a boil and hop additions](docs/braumeister-recipe-de.png)](docs/braumeister-recipe-de.png) |
-
-*Actual 800 × 480 framebuffer captures from the German profile. Click either image for the full resolution. The clock comes from the selected brewer or simulation.*
-
-Tap **Brew** (**Brauen**) in the home header. The source button shows **20L Plus** or **Emulator**. Tap it to switch sources. **Home** (**Haus**) returns to the dashboard. After a restart the panel opens Home with the 20L Plus selected. Home Assistant exposes the same choices as **Panel page** and **Braumeister Emulator**.
-
-| Round tab | What it shows |
-| --- | --- |
-| Display | Step, target and actual temperatures, timer, progress, alerts, pump (P) and heater (H) indicators |
-| Recipe | Current step and the matching device schedule, including mash-in, up to five rests, boil time and hop additions if reported |
-| Power | Smart plug state, power draw and behavior after a power outage for the physical brewer |
-| Status | Connection, operating mode, pump and heater states for the selected source |
-
-The four round tabs navigate locally. The yellow keys above them accept taps only when the **local emulator** reports **Keys active**. The panel sends no commands to the physical brewer, its heater, pump or smart plug. Alerts are visual. The page uses reported values and status codes, so some recipe lists and editor details remain visible only on the controller or in Chrome.
 
 ## Home dashboard
 
@@ -89,7 +110,7 @@ Both layouts ship in each language profile. Tap **Light** or **Dark** just left 
 
 Install **one** profile per panel. The German profile labels the theme button **Hell** or **Dunkel** and the Home Assistant switch **Heller Modus**.
 
-**Upgrading an existing panel?** Update the profile and the entire `esphome/crowpanel/` folder together. Keep both device packages, the language files, the C++ header, and the two dial images together. Copy your existing node name, entity IDs, time zone, units, and any network override into the new profile. Keep the existing API and OTA keys.
+**Upgrading an existing panel?** Update the profile and the entire `esphome/crowpanel/` folder together. Keep both device packages, the language files, both C++ headers, and the two dial images together. Copy your existing node name, entity IDs, time zone, units, and any network override into the new profile. Keep the existing API and OTA keys.
 
 ## Set up the files
 
@@ -103,11 +124,12 @@ Home Assistant configuration directory/
     ├── crowpanel-home.yaml          or crowpanel-haus.yaml
     ├── crowpanel/
     │   ├── dashboard.yaml
-    │   ├── braumeister/             copy the entire folder
+    │   ├── braumeister/             include softkeys.h and all YAML files
     │   └── mara-x/                  include the YAML, header, and both dial images
     └── crowpanel-privat/            private
         ├── api.key
-        └── ota.key
+        ├── ota.key
+        └── braumeister.key          optional, for physical controls only
 ```
 
 1. In your existing Home Assistant `secrets.yaml`, set `wifi_ssid` and `wifi_password` for a 2.4 GHz network that Home Assistant can reach. The [Wi-Fi helper](crowpanel-wlan.yaml) reads those names from the file beside it. Leave any separate ESPHome secrets file in place.
@@ -144,7 +166,7 @@ USB Wi-Fi setup changes the network credentials but leaves the static address in
 1. In ESPHome Device Builder, validate the selected profile. The first build downloads Roboto and Material Design Icons.
 2. Connect the panel with a USB data cable. Select **Install → Plug into this computer → Open USB flasher → Connect & install** and choose the CH340 serial port. Keep the flasher tab visible until it finishes. The board uses a 5 V, 2 A supply.
 3. In Home Assistant, open **Settings → Devices & services → ESPHome** and configure the discovered device using the value in `api.key`. If discovery fails, enter the panel's IP address.
-4. Enable **Allow the device to perform Home Assistant actions** for this trusted panel to use the light buttons or the Mara X plug. This grants broader access than the firmware uses. The only configured commands are `light.toggle` for the four lights and `switch.turn_on` and `switch.turn_off` for the confirmed coffee plug.
+4. Enable **Allow the device to perform Home Assistant actions** for this trusted panel to use the lights, Mara X plug, or physical brewer keys. This grants broader access than the firmware uses. The panel calls `light.toggle` for the four lights, `switch.turn_on` and `switch.turn_off` for the confirmed coffee plug, and `braumeister_menu.crowpanel_key` for paired brewer controls.
 5. Check the clock, weather icon, and all three readings. Switch layouts. Tap a room button twice, waiting for each response, to verify both transitions and return the light to its previous state.
 
 Home Assistant confirms when a light turns on. Its tile turns yellow and the switch moves to the right. The panel shows `--` for missing readings or unknown light states. It ignores light taps while disconnected or while that light's state is unknown.
@@ -189,6 +211,17 @@ For the physical brewer, first confirm that the [Speidel Braumeister integration
 3. Map the remaining entities to show the recipe, device schedule, progress, alerts and smart plug readings. The recipe name and slot identify the matching schedule. Temperature readings use the reported unit. Device recipe schedules use °C. Step names supplied by Home Assistant keep their original language.
 
 You can use the home dashboard and test the emulator without a physical brewer. Unmapped entities have no live readings. The emulator test below uses a separate temporary data source.
+
+### Enable the four keys on a 20L Plus
+
+This optional setup needs a compatible [Braumeister Bridge](https://github.com/omphteliba/ha-speidel-braumeister/tree/main/braumeister_bridge) with local controls enabled, the [bundled Home Assistant menu adapter](homeassistant/README.md), and a separate random pairing key. Skip it for a display-only installation or a Chrome emulator.
+
+1. Match the panel’s `bm_real_*` entities to **one** brewer. Check the physical controller against the panel. The current-step sensor must provide `display_state_code`, `display_button_labels`, `display_editor_flags`, `display_pump_flag`, and `display_heater_flag`.
+2. Follow the [pairing instructions](homeassistant/README.md#pair-the-panel) to install the adapter, configure the Bridge device ID, and create `esphome/crowpanel-privat/braumeister.key`. Keep that file and the firmware private. Back up any existing menu adapter first.
+3. In your private ESPHome profile, replace the empty `brewer_pairing_key` value with `!include crowpanel-privat/braumeister.key`. Install the profile and enable Home Assistant actions for this trusted panel.
+4. With the brewer idle, select **Brew → Display → 20L Plus**. Wait for **Keys active**, open **Manual**, then use key 1 to return. You can verify navigation without starting equipment.
+
+Check the physical brewer before confirming any action. **Cancel**, a page or source change, a lost Home Assistant connection, or about 7.5 seconds without a second tap dismisses a pending prompt. The adapter checks the current Bridge state again before sending a command. If the panel says **Unconfirmed**, check the brewer before trying again. A missing reply does not tell you whether the command took effect.
 
 ## Try the four keys in Chrome
 
@@ -239,7 +272,9 @@ Keep the API key private. Anyone with authorized access to the panel API can req
 | --- | --- |
 | Shot view shows no saved espresso | Check the pump, cumulative counter, and activity sensor. A valid run must include `Water Flow`. Use the [optional restore](#restore-a-previous-espresso) for an empty history. |
 | Mara X plug is unavailable | Check that the mapped switch reports `on` or `off` and the panel has a live Home Assistant connection. |
-| Brew page says **View only** | Expected for a physical device. To use the yellow keys, select **Display → Emulator** and verify that Chrome is sending status to the local relay. |
+| 20L Plus says **View only** | Check [pairing](homeassistant/README.md), clock sync, display attributes, and the current device screen. Unmapped actions stay disabled. |
+| 20L Plus says **Unconfirmed** | Check the physical device first. Verify the HA action, matching key, Bridge status and action permissions. |
+| Emulator says **View only** | Select **Display → Emulator** and verify that Chrome is sending status to the local relay. |
 | Capture or emulator action missing | Update all profile and package files together and install the new firmware. Check the hostname and the private API key file. |
 | **Set up Wi-Fi over USB** | After 30 seconds offline, this prompt appears while retries continue. Connect through [ESPHome Web](https://web.esphome.io/) and use [Improv Serial](https://esphome.io/components/improv_serial/) to configure Wi-Fi. USB provisioning leaves the YAML files unchanged. No fallback hotspot is enabled. |
 | **Waiting for HA** | The panel has Wi-Fi. Check Home Assistant reachability, API pairing, and the encryption key. Look for an IP address in the serial log to verify Wi-Fi independently of USB. |
@@ -253,13 +288,15 @@ The tested build uses WPA2 with WPA3-SAE disabled on the panel for compatibility
 
 ## Verification
 
+On a physical **20L Plus**, the German installation opened Manual, displayed the heater confirmation, canceled it, and returned to the main menu. The screenshots above came directly from the panel. The automated tests use simulated Bridge responses for pump, heater, and program actions. They do not operate a brewer.
+
 The German Mara X build matched the Fire HD card for readiness, temperature, tank level, TDS, power, and the imported shot. Navigation and canceling a plug change were tested on the touchscreen. Pump timing and the confirmation logic were tested with simulated inputs. No live extraction or power switching was performed during this check.
 
 The German deployment passed a six-tap test with the Chrome emulator and BrewControl 1.1.27. Manual, Recipe and Brew start each opened and closed once. The test stopped at recipe selection. The panel confirmed each screen change. Both Braumeister screenshots contain 384,000 pixels read back from the device.
 
 Hardware tests on a DIS08070H V3.0 with ESPHome 2026.11.3 used the German deployment. Touch events confirmed both layouts, and the Home Assistant switch tracked each change. The saved light layout returned after an OTA update. Earlier hardware checks covered Wi-Fi startup, time synchronization, sensor readings, hallway light control, and brightness. The public profiles use example entities. The US English layout has been checked in software only.
 
-To validate both profiles with DHCP and static IPv4 and generate C++ with temporary credentials, run the following in a Python virtual environment with internet access.
+Use a Python virtual environment with internet access. The ESPHome check generates C++ for both languages in three configurations each. It checks the default DHCP profile, DHCP with paired softkeys, and static IPv4 with paired softkeys.
 
 ```sh
 python -m pip install esphome==2026.11.3
@@ -268,11 +305,13 @@ python -m pip install -r tools/requirements.txt
 python tools/test_tools.py
 ```
 
-The check uses a temporary copy of the public configuration. It stops before firmware compilation and flashing. The offline Python tests cover virtual keys, status decoding, page selection, screenshot naming and pixels, and restore input.
+The check uses a temporary copy of the public configuration. It stops before firmware compilation and flashing. The offline Python tests cover profile values, confirmation button placement, virtual keys, status decoding, page selection, screenshots, and restore input. Run the [menu adapter tests](homeassistant/README.md#offline-tests) separately.
 
-To test shot tracking and plug confirmation without a panel, build and run the [standalone C++17 test](tools/test_mara_x.cpp) with assertions enabled.
+To test the [brewer touch logic](tools/test_braumeister.cpp), [shot tracking and plug confirmation](tools/test_mara_x.cpp) without a panel, build the C++17 tests with assertions enabled.
 
 ```sh
+c++ -std=c++17 tools/test_braumeister.cpp -o test_braumeister
+./test_braumeister
 c++ -std=c++17 tools/test_mara_x.cpp -o test_mara_x
 ./test_mara_x
 ```
@@ -281,4 +320,4 @@ c++ -std=c++17 tools/test_mara_x.cpp -o test_mara_x
 
 [Elecrow board guide](https://media-cdn.elecrow.com/wiki/esp32-display-702727-intelligent-touch-screen-wi-fi26ble-800480-hmi-display.html) · [DIS08070H V3.0 pin and timing reference](https://github.com/esphome/devices.esphome.io/pull/1494/files) · [ESPHome LVGL draw buffers](https://esphome.io/components/lvgl/#choosing-a-buffer-size)
 
-Project code and documentation are available under the [MIT License](LICENSE). The dial faces use the [original card artwork](https://github.com/DanielP-1337/lelit-mara-x-firehd) under MIT. Its [copyright and license notices](esphome/crowpanel/mara-x/mara_x.h) are included with the package. ESPHome, LVGL, and the fonts downloaded at build time retain their respective licenses.
+Project code and documentation are available under the [MIT License](LICENSE). The bundled adapter is based on [Braumeister Local Menu v0.1.0-beta.25](https://github.com/DanielP-1337/braumeister-menu-companion/tree/v0.1.0-beta.25) and includes its [MIT notice](homeassistant/custom_components/braumeister_menu/LICENSE). The dial faces use the [original card artwork](https://github.com/DanielP-1337/lelit-mara-x-firehd) under MIT. Its [copyright and license notices](esphome/crowpanel/mara-x/mara_x.h) are included with the package. ESPHome, LVGL, and the fonts downloaded at build time retain their respective licenses.

@@ -514,6 +514,11 @@ interval:
             - script.execute: anzeige_aktualisieren
           else:
             - script.execute: bm_zeichnen
+            - if:
+                condition:
+                  lambda: return brau::physical.needs_view();
+                then:
+                  - script.execute: {id: bm_anfordern, taste: 0}
 
 # Restyle and reposition the same widgets in both modes. Keep the four light
 # actions on the buttons so changing themes never sends a light command.

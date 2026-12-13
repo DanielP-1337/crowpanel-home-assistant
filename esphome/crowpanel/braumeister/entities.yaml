@@ -1,7 +1,7 @@
 substitutions:
   # Example HA entity IDs. Change these in your deployment copy only.
 
-  # Physical brewer (read-only)
+  # Physical brewer inputs. Use only one brewer for all of these mappings.
   bm_real_temperature_entity: sensor.braumeister_temperature
   bm_real_target_entity: sensor.braumeister_target
   bm_real_step_entity: sensor.braumeister_step

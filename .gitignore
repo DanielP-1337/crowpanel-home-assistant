@@ -38,3 +38,8 @@ screenshots/
 # Standalone C++ test executable
 /test_mara_x
 /test_mara_x.exe
+/test_braumeister
+/test_braumeister.exe
+/test_braumeister.pdb
+/test_mara_x.pdb
+.pytest_cache/

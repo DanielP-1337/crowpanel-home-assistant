@@ -1,4 +1,4 @@
-"""Generate C++ for both languages with DHCP and optional static IPv4."""
+"""Generate both profiles with DHCP, paired softkeys, and optional static IPv4."""
 
 import base64
 from pathlib import Path
@@ -42,6 +42,19 @@ def main():
 
         generate(devices, "DHCP")
 
+        # Exercise the opt-in with a throwaway key. No HA connection or brewer is required.
+        key = base64.b64encode(secrets.token_bytes(32)).decode("ascii")
+        (private / "braumeister.key").write_text(key + "\n", encoding="utf-8")
+        for name in PROFILES:
+            profile = devices / name
+            text = profile.read_text(encoding="utf-8")
+            disabled = 'brewer_pairing_key: ""'
+            if text.count(disabled) != 1:
+                raise ValueError(f"{name} must ship with physical control disabled")
+            paired = "brewer_pairing_key: !include crowpanel-privat/braumeister.key"
+            profile.write_text(text.replace(disabled, paired), encoding="utf-8")
+        generate(devices, "DHCP and paired 20L Plus keys")
+
         # Exercise the documented opt-in with private files only in the temp tree.
         for index, name in enumerate(PROFILES, start=10):
             profile = devices / name
@@ -60,7 +73,7 @@ def main():
                 encoding="utf-8",
             )
             profile.write_text(text.replace(f"# {include}", include), encoding="utf-8")
-        generate(devices, "static IPv4")
+        generate(devices, "static IPv4 and paired 20L Plus keys")
 
 
 if __name__ == "__main__":

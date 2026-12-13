@@ -26,7 +26,7 @@ Die Übersicht zeigt Betriebszustand, Wärmetauscher, Wasserstand, Pumpe und Hei
 
 Das Panel speichert einen vollständig beobachteten Espresso ab drei Sekunden mit Wasserfluss und gestiegenem Wasserzähler. Dampf, Heißwasser, kurze Spülungen und ein Zählerrücksprung überschreiben ihn nicht. **Wasser** zeigt Tankstand und TDS. Bei höchstens 25 % erscheint eine Warnung.
 
-Passe [mara-x/entities.yaml](esphome/crowpanel/mara-x/entities.yaml) in deiner privaten Kopie an. [Die englische Anleitung](README.md#connect-the-mara-x-sensors) erklärt die Sensoren, Einheiten und den optionalen Import des letzten Espressos. **Strom** zeigt die Leistung und den Zustand der Mara-X-Steckdose. Prüfe die Zuordnung vor dem ersten Schalten. Nur **Einschalten** oder **Ausschalten** in der Rückfrage sendet den Befehl. **Abbrechen**, ein Seitenwechsel, Verbindungsverlust oder zwölf Sekunden Wartezeit verwerfen die Anfrage. Der echte Braumeister bleibt schreibgeschützt.
+Passe [mara-x/entities.yaml](esphome/crowpanel/mara-x/entities.yaml) in deiner privaten Kopie an. [Die englische Anleitung](README.md#connect-the-mara-x-sensors) erklärt die Sensoren, Einheiten und den optionalen Import des letzten Espressos. **Strom** zeigt die Leistung und den Zustand der Mara-X-Steckdose. Prüfe die Zuordnung vor dem ersten Schalten. Nur **Einschalten** oder **Ausschalten** in der Rückfrage sendet den Befehl. **Abbrechen**, ein Seitenwechsel, Verbindungsverlust oder zwölf Sekunden Wartezeit verwerfen die Anfrage.
 
 ## Braumeister auf Seite 2
 
@@ -36,9 +36,25 @@ Passe [mara-x/entities.yaml](esphome/crowpanel/mara-x/entities.yaml) in deiner p
 
 Beide Bilder stammen direkt aus dem Bildspeicher des CrowPanels. Ein Klick öffnet die Aufnahme mit 800 × 480 Pixeln.
 
-**Brauen** öffnet die zweite Seite. **Haus** führt zurück. Über die Taste rechts unter **Haus** wechselst du zwischen **20L Plus** und **Emulator**. Die vier runden Tasten öffnen **Display**, **Rezept**, **Strom** und **Status**. Beim 20L Plus bleibt es bei **Nur Anzeige**. Die Seite steuert weder den echten Kessel noch Pumpe, Heizung oder Zwischenstecker. Warnungen sind optisch.
+**Brauen** öffnet die zweite Seite. **Haus** führt zurück. Über die Taste rechts unter **Haus** wechselst du zwischen **20L Plus** und **Emulator**. Die vier runden Tasten öffnen **Display**, **Rezept**, **Strom** und **Status**. Die gelben Tasten darüber lassen sich für den echten 20L Plus und den Emulator getrennt verwenden. Warnungen sind optisch.
 
 Trage deine Braumeister-Entitäten in der privaten Kopie von [entities.yaml](esphome/crowpanel/braumeister/entities.yaml) ein. Für Live-Daten muss der Verbindungsstatus `online` und die Verbindungswarnung `off` melden. Die Geräteuhr, der aktuelle Schritt, Temperatur, Sollwert und die Zustände von Pumpe und Heizung kommen aus Home Assistant. Die Ansicht zeigt den passenden Geräteplan, sofern er vorliegt.
+
+### Vier Tasten am echten 20L Plus
+
+| Hauptmenü des 20L Plus | Manueller Betrieb |
+| :---: | :---: |
+| [![Hauptmenü des echten 20L Plus mit vier aktiven Tasten](docs/braumeister-20l-main-de.png)](docs/braumeister-20l-main-de.png) | [![Manueller Betrieb mit ausgeschalteter Pumpe und Heizung](docs/braumeister-20l-manual-de.png)](docs/braumeister-20l-manual-de.png) |
+
+Beide Profile starten beim 20L Plus mit **Nur Anzeige**. Für die Bedienung brauchst du eine Bridge mit lokaler Steuerung und den [mitgelieferten Menüadapter](homeassistant/README.md#pair-the-panel). Ordne die Sensoren und die Bridge-Gerätekennung demselben Braumeister zu. Sichere eine vorhandene Installation vor dem Austausch. Ein HACS-Update des ursprünglichen Adapters kann die lokale Erweiterung überschreiben.
+
+Erzeuge mit `openssl rand -base64 32` einen eigenen Schlüssel und speichere die einzelne Zeile im HA-Konfigurationsordner unter `esphome/crowpanel-privat/braumeister.key`. Ergänze im vorhandenen Abschnitt `braumeister_menu` in `configuration.yaml` die Zeile `crowpanel_key: !include esphome/crowpanel-privat/braumeister.key`. Prüfe die Konfiguration, starte Core neu und suche in den Entwicklerwerkzeugen nach `braumeister_menu.crowpanel_key`. Ersetze in der privaten ESPHome-Konfiguration unter `substitutions` den leeren Wert durch `brewer_pairing_key: !include crowpanel-privat/braumeister.key` und installiere das Profil mit dem vollständigen Paket.
+
+Bei **Tasten aktiv** folgt die Belegung dem aktuellen Gerätemenü. Graue Felder sind gesperrt. **Braustart** öffnet die Rezeptauswahl. Im manuellen Betrieb schalten die mittleren Tasten Pumpe und Heizung nach Bestätigung. Einstellungen und Rezepte bearbeitest du direkt am Gerät. Die linke Taste führt zurück.
+
+[![Rückfrage vor dem Einschalten der Heizung mit Solltemperatur und Countdown](docs/braumeister-20l-confirm-de.png)](docs/braumeister-20l-confirm-de.png)
+
+Pumpe, Heizung, Sollwertübernahme, Rezeptauswahl und Programmschritte erfordern eine zweite Berührung. Prüfe das Gerät vor Ort. **Abbrechen**, ein Seiten- oder Quellenwechsel und das Zeitlimit von rund 7,5 Sekunden verwerfen die offene Rückfrage. Bei **Nicht bestätigt** zuerst am Braumeister prüfen, ob der Befehl ausgeführt wurde. Der Zwischenstecker bleibt eine reine Anzeige.
 
 ### Emulator und Screenshots
 
@@ -104,11 +120,12 @@ Home-Assistant-Konfigurationsverzeichnis/
     ├── crowpanel-haus.yaml          oder crowpanel-home.yaml
     ├── crowpanel/
     │   ├── dashboard.yaml
-    │   ├── braumeister/             kompletter Ordner
+    │   ├── braumeister/             inklusive softkeys.h und aller YAML-Dateien
     │   └── mara-x/                  YAML-Dateien, C++-Header und beide Zifferblätter
     └── crowpanel-privat/            privat
         ├── api.key
-        └── ota.key
+        ├── ota.key
+        └── braumeister.key          optional für die Bedienung des 20L Plus
 ```
 
 1. In der zentralen `secrets.yaml` müssen `wifi_ssid` und `wifi_password` für ein 2,4-GHz-Netz stehen, in dem Home Assistant das Panel erreichen kann. Die [WLAN-Datei](crowpanel-wlan.yaml) liest diese Einträge aus dem gleichen Verzeichnis. Eine getrennte `esphome/secrets.yaml` kann bestehen bleiben.
@@ -145,7 +162,7 @@ Die WLAN-Einrichtung über USB ändert die Zugangsdaten. Die feste IP bleibt erh
 1. Prüfe das Profil im ESPHome Device Builder. Beim ersten Erstellen werden Roboto und Material Design Icons heruntergeladen.
 2. Schließe das Panel mit einem USB-Datenkabel an. Wähle **Install → Plug into this computer → Open USB flasher → Connect & install** und dann den CH340-Anschluss. Lass den Tab bis zur Erfolgsmeldung sichtbar. Für den Betrieb ist eine Versorgung mit 5 V und 2 A vorgesehen.
 3. Richte das erkannte Panel in Home Assistant unter **Einstellungen → Geräte & Dienste → ESPHome** mit dem Wert aus `api.key` ein. Bei Bedarf kannst du es über seine IP-Adresse hinzufügen.
-4. Erlaube dem vertrauenswürdigen Gerät, Home-Assistant-Aktionen auszuführen. Diese Freigabe umfasst technisch weitere Aktionen. Die Hausübersicht verwendet `light.toggle` für die vier konfigurierten Lichter. Die Mara-X-Seite verwendet nach Bestätigung `switch.turn_on` oder `switch.turn_off` für die Kaffeemaschine.
+4. Erlaube dem vertrauenswürdigen Gerät, Home-Assistant-Aktionen auszuführen. Diese Freigabe umfasst technisch weitere Aktionen. Die Hausübersicht verwendet `light.toggle` für die vier konfigurierten Lichter. Die Mara-X-Seite verwendet nach Bestätigung `switch.turn_on` oder `switch.turn_off` für die Kaffeemaschine. Bei gekoppeltem 20L Plus kommt `braumeister_menu.crowpanel_key` hinzu.
 5. Prüfe Uhrzeit, Wettersymbol und alle drei Messwerte. Wechsle die Ansicht. Tippe zweimal auf eine Lichttaste und warte jeweils auf die Rückmeldung, damit die Lampe danach wieder im Ausgangszustand ist.
 
 Sobald Home Assistant „An“ meldet, wird die Raumkachel gelb und der Schalter wandert nach rechts. Fehlt ein Wert, zeigt das Panel `--` an. Bei fehlender Verbindung oder unbekanntem Lichtzustand sendet ein Tipp keinen Schaltbefehl.
@@ -170,6 +187,8 @@ Für den getesteten Mischbetrieb am Access Point nutzt das Panel WPA2 mit deakti
 
 Die Gerätetests auf dem DIS08070H V3.0 mit ESPHome 2026.11.3 liefen mit der deutschen Installation. Beim Test der Mara-X-Seite wurden die Werte mit der Originalkarte verglichen. Navigation und Abbrechen wurden am Touchscreen geprüft. Die Bezugserkennung und die Schaltlogik wurden mit simulierten Eingaben getestet. Der Schalter in Home Assistant folgte jedem Wechsel. Nach einem WLAN-Update erschien wieder die gespeicherte helle Ansicht. Frühere Tests umfassten WLAN-Start, Uhrzeit, Messwerte, Flurlicht und Helligkeit. Die öffentlichen Profile enthalten Beispiel-Entitäten. Die englische Variante wurde bisher in Software geprüft.
 
+Am echten 20L Plus wurden **Manuell**, die Heizungsrückfrage, **Abbrechen** und die Rückkehr zum Hauptmenü getestet. Die Aufnahmen stammen direkt vom deutschsprachigen Panel. Die [Softwaretests des Menüadapters](homeassistant/README.md#offline-tests) nutzen simulierte Bridge-Antworten.
+
 Die folgenden Befehle in einer virtuellen Python-Umgebung mit Internetzugang prüfen beide Profile mit DHCP und fester IPv4-Adresse. Sie erzeugen den C++-Quellcode mit temporären Testdaten. Dabei wird keine Firmware kompiliert oder installiert.
 
 ```sh
@@ -181,4 +200,4 @@ python tools/check.py
 
 [Elecrow-Handbuch](https://media-cdn.elecrow.com/wiki/esp32-display-702727-intelligent-touch-screen-wi-fi26ble-800480-hmi-display.html) · [Pinbelegung und Timing für V3.0](https://github.com/esphome/devices.esphome.io/pull/1494/files) · [ESPHome-LVGL-Zeichenpuffer](https://esphome.io/components/lvgl/#choosing-a-buffer-size)
 
-Für den Projektcode und die Dokumentation gilt die [MIT-Lizenz](LICENSE). Die Zifferblätter stammen aus der [Mara-X-Karte](https://github.com/DanielP-1337/lelit-mara-x-firehd). Die [MIT-Lizenzhinweise](esphome/crowpanel/mara-x/mara_x.h) liegen im Paket. ESPHome, LVGL und die beim Erstellen geladenen Schriftarten behalten ihre jeweiligen Lizenzen.
+Für den Projektcode und die Dokumentation gilt die [MIT-Lizenz](LICENSE). Der mitgelieferte Menüadapter enthält die [MIT-Lizenz des Ausgangsprojekts](homeassistant/custom_components/braumeister_menu/LICENSE). Die Zifferblätter stammen aus der [Mara-X-Karte](https://github.com/DanielP-1337/lelit-mara-x-firehd). Die [MIT-Lizenzhinweise](esphome/crowpanel/mara-x/mara_x.h) liegen im Paket. ESPHome, LVGL und die beim Erstellen geladenen Schriftarten behalten ihre jeweiligen Lizenzen.

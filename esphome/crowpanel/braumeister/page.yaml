@@ -35,7 +35,7 @@ widgets:
   - obj: {id: bm_linie, x: 19, y: 65, width: 762, height: 6, radius: 0, bg_color: 0x090909, clickable: false}
   - obj: {id: bm_balken, x: 19, y: 65, width: 1, height: 6, radius: 0, bg_color: 0xFFE000, clickable: false, hidden: true}
   - label: {id: bm_titel, x: 39, y: 80, width: 395, height: 39, long_mode: DOT, text: "Speidels Braumeister", text_font: bm_fett, text_color: 0x101010, text_align: LEFT, clickable: false}
-  - label: {id: bm_readonly, x: 436, y: 90, width: 116, height: 21, long_mode: DOT, text: "${brew_view_only}", text_font: bm_klein, text_color: 0x555555, text_align: CENTER, clickable: false}
+  - label: {id: bm_readonly, x: 407, y: 90, width: 145, height: 21, long_mode: DOT, text: "${brew_view_only}", text_font: bm_klein, text_color: 0x555555, text_align: CENTER, clickable: false}
   - button:
       id: bm_geraet
       x: 557
@@ -165,7 +165,9 @@ widgets:
         bg_opa: 20%
         bg_color: 0xFFA300
       on_press:
-        - lambda: id(bm_finger)=id(bm_shown);
+        - lambda: |-
+            id(bm_finger)=id(bm_shown);
+            if (!id(bm_quelle).state) brau::physical.touch(millis());
       on_click:
         - script.execute: {id: bm_druecken, nummer: 1}
   - button:
@@ -180,7 +182,9 @@ widgets:
         bg_opa: 20%
         bg_color: 0xFFA300
       on_press:
-        - lambda: id(bm_finger)=id(bm_shown);
+        - lambda: |-
+            id(bm_finger)=id(bm_shown);
+            if (!id(bm_quelle).state) brau::physical.touch(millis());
       on_click:
         - script.execute: {id: bm_druecken, nummer: 2}
   - button:
@@ -195,7 +199,9 @@ widgets:
         bg_opa: 20%
         bg_color: 0xFFA300
       on_press:
-        - lambda: id(bm_finger)=id(bm_shown);
+        - lambda: |-
+            id(bm_finger)=id(bm_shown);
+            if (!id(bm_quelle).state) brau::physical.touch(millis());
       on_click:
         - script.execute: {id: bm_druecken, nummer: 3}
   - button:
@@ -210,6 +216,56 @@ widgets:
         bg_opa: 20%
         bg_color: 0xFFA300
       on_press:
-        - lambda: id(bm_finger)=id(bm_shown);
+        - lambda: |-
+            id(bm_finger)=id(bm_shown);
+            if (!id(bm_quelle).state) brau::physical.touch(millis());
       on_click:
         - script.execute: {id: bm_druecken, nummer: 4}
+
+  # The modal covers all four keys. Only a separate press can confirm.
+  - obj:
+      id: bm_dialog
+      x: 20
+      y: 73
+      width: 760
+      height: 293
+      radius: 4
+      bg_color: 0xF5F5F5
+      hidden: true
+      clickable: true
+      scrollable: false
+      widgets:
+        - label: {id: bm_dialog_device, x: 26, y: 15, width: 708, height: 24, text_font: klein, text: "${brew_device_warning}", text_color: 0x8B280A, clickable: false}
+        - label: {id: bm_dialog_title, x: 25, y: 43, width: 710, height: 40, text_font: bm_fett, text: "", text_color: 0x121212, clickable: false}
+        - label: {id: bm_dialog_hint, x: 26, y: 84, width: 709, height: 46, text_font: klein, text: "", text_color: 0x2F3639, clickable: false}
+        - button:
+            id: bm_dialog_cancel
+            x: 26
+            y: 131
+            width: 251
+            height: 64
+            radius: 9
+            bg_color: 0xDCE5E7
+            on_click:
+              - lambda: brau::physical.cancel();
+              - script.execute: bm_zeichnen
+            widgets:
+              - label: {x: 0, y: 17, width: 251, height: 32, text_font: bm_mittel, text: "${brew_dismiss}", text_color: 0x142C30, text_align: CENTER, clickable: false}
+        - button:
+            id: bm_dialog_ok
+            x: 450
+            y: 131
+            width: 282
+            height: 64
+            radius: 9
+            bg_color: 0xB52B10
+            on_press:
+              - lambda: brau::physical.arm(millis());
+            on_click:
+              - script.execute: bm_zeichnen
+              - script.execute:
+                  id: bm_anfordern
+                  taste: !lambda return brau::physical.accept(millis());
+            widgets:
+              - label: {x: 0, y: 17, width: 282, height: 32, text_font: bm_mittel, text: "${brew_accept}", text_color: 0xFFFFFF, text_align: CENTER, clickable: false}
+        - label: {id: bm_dialog_timeout, x: 26, y: 244, width: 704, height: 24, text_font: klein, text: "", text_color: 0x494949, text_align: CENTER, clickable: false}

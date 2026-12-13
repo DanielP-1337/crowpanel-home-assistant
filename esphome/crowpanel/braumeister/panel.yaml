@@ -1,6 +1,15 @@
 # Shared by both device profiles. The home page and Wi-Fi settings live in dashboard.yaml.
 
+esphome:
+  includes:
+    - crowpanel/braumeister/softkeys.h
+
+hmac_sha256:
+
 api:
+  on_client_disconnected:
+    - lambda: |-
+        if (client_info.find("Home Assistant") == 0) brau::physical.leave();
   actions:
     # Only the requesting client receives the response.
     # At most one virtual key is returned per matching emulator frame.
@@ -183,7 +192,7 @@ font:
     glyphs: ["\U000F0379", "\U000F0279", "\U000F0425", "\U000F02FD", "\U000F02DC", "\U000F04E1", "\U000F0156", "\U000F0E79", "\U000F0493", "\U000F040A", "\U000F05A9", "\U000F05AA", "\U000F02D7", "\U000F084D", "\U000F0159", "\U000F0140", "\U000F0143", "\U000F012C", "\U000F0741"]
 
 text_sensor:
-  # Home Assistant is read-only here. Only the local virtual device accepts keys.
+  # The paired service verifies these attributes against the live bridge before acting.
   - platform: homeassistant
     id: bm_real_temperature
     entity_id: ${bm_real_temperature_entity}
@@ -246,6 +255,16 @@ text_sensor:
     id: bm_real_code
     entity_id: ${bm_real_step_entity}
     attribute: display_state_code
+    internal: true
+  - platform: homeassistant
+    id: bm_real_buttons
+    entity_id: ${bm_real_step_entity}
+    attribute: display_button_labels
+    internal: true
+  - platform: homeassistant
+    id: bm_real_editor
+    entity_id: ${bm_real_step_entity}
+    attribute: display_editor_flags
     internal: true
   - platform: homeassistant
     id: bm_real_pf
@@ -467,6 +486,7 @@ switch:
     on_state:
       then:
         - lambda: |-
+            brau::physical.leave();
             id(bm_finger)=0;
             id(bm_key)=0;
         - script.execute: bm_zeichnen
@@ -484,6 +504,7 @@ select:
     on_value:
       then:
         - lambda: |-
+            brau::physical.leave();
             id(bm_finger)=0;
             id(bm_key)=0;
             mara::power.leave();

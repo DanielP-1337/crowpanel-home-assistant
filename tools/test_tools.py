@@ -21,6 +21,40 @@ def report(screen=101, layout="EMSR", flags="ph", device=VIRTUAL):
     return f"bm_stat=1.1.27;{device};1;" + "X".join(map(str, fields)) + ";0;0"
 
 
+class ProfileTests(unittest.TestCase):
+    def test_substitutions_and_physical_opt_in(self):
+        root = Path(__file__).resolve().parents[1] / "esphome"
+        for path in sorted(root.rglob("*.yaml")):
+            # Traverse literal values without resolving private !include or !secret files.
+            config = yaml.compose(path.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+            if not isinstance(config, yaml.MappingNode):
+                continue
+            for key, block in config.value:
+                if key.value != "substitutions":
+                    continue
+                for field, value in block.value:
+                    with self.subTest(path=path.name, key=field.value):
+                        self.assertEqual(value.value, value.value.strip())
+                        if field.value == "us_format":
+                            self.assertIn(value.value, ("true", "false"))
+        for profile in ("crowpanel-haus", "crowpanel-home"):
+            config = yaml.load((root / (profile + ".yaml")).read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+            self.assertEqual(config["substitutions"]["brewer_pairing_key"], "")
+            self.assertEqual(config["substitutions"]["node_name"], profile)
+
+    def test_confirmation_is_separate_from_softkeys(self):
+        path = Path(__file__).resolve().parents[1] / "esphome/crowpanel/braumeister/page.yaml"
+        page = yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+        keys = [w["button"] for w in page["widgets"] if w.get("button", {}).get("id", "").startswith("bm_touch")]
+        self.assertEqual(len(keys), 4)
+        dialog = next(w["obj"] for w in page["widgets"] if w.get("obj", {}).get("id") == "bm_dialog")
+        confirm = next(w["button"] for w in dialog["widgets"] if w.get("button", {}).get("id") == "bm_dialog_ok")
+        self.assertLess(int(dialog["y"]) + int(confirm["y"]) + int(confirm["height"]),
+                        min(int(k["y"]) for k in keys))
+        self.assertIn("physical.arm", str(confirm["on_press"]))
+        self.assertIn("physical.accept", str(confirm["on_click"]))
+
+
 class FrameTests(unittest.TestCase):
     def test_virtual_display(self):
         for screen, layout, name in [(101, "EMSR", "Main menu"), (4006, "APHT", "Manual mode"),
