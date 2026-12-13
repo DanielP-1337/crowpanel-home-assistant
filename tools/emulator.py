@@ -109,6 +109,14 @@ class Relay:
         return await reply(*await self.handle(body))
 
 
+def has_brewer_pages(options):
+    # The first five positions are stable on firmware with or without the coffee page.
+    return tuple(options[:5]) in (
+        ("Home", "Braumeister", "Recipe", "Power", "Status"),
+        ("Haus", "Braumeister", "Rezept", "Strom", "Status"),
+    )
+
+
 async def serve(args):
     client = panel_client(args)
     disconnected = asyncio.Event()
@@ -120,8 +128,7 @@ async def serve(args):
         emulator, = [e for e in entities if isinstance(e, api.SwitchInfo)
                      and e.name.endswith("Braumeister Emulator")]
         page, = [e for e in entities if isinstance(e, api.SelectInfo)
-                 and tuple(e.options) in (("Home", "Braumeister", "Recipe", "Power", "Status"),
-                                          ("Haus", "Braumeister", "Rezept", "Strom", "Status"))]
+                 and has_brewer_pages(e.options)]
 
         async def exchange(frame):
             result = await request(client, action, {"session": session, "frame": frame}, timeout=1.8)

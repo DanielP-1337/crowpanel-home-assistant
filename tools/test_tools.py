@@ -1,12 +1,17 @@
 """Offline checks. No panel, Home Assistant connection, or firmware file required."""
 
+import argparse
 import contextlib
 import io
+from pathlib import Path
 import unittest
 
+import yaml
+
 from brew_status import decode_status
-from emulator import ACK, HOST, ORIGIN, Relay
-from screenshot import HEIGHT, WIDTH, encode_png, unpack_block
+from emulator import ACK, HOST, ORIGIN, Relay, has_brewer_pages
+from restore_shot import tenths
+from screenshot import HEIGHT, WIDTH, encode_png, page_name, unpack_block
 
 VIRTUAL = "0200000000000001"
 
@@ -41,6 +46,60 @@ class FrameTests(unittest.TestCase):
                 unpack_block(bad, True)
         with self.assertRaises(ValueError):
             encode_png(red_blue)
+
+
+class MaraXTests(unittest.TestCase):
+    def test_screenshot_names(self):
+        for emu in (True, False):
+            self.assertEqual(page_name(0, emu), "home")
+            self.assertEqual(page_name(3, emu), "power-emulator" if emu else "power-20l")
+            for i, tab in enumerate(("overview", "shot", "water", "power"), 5):
+                self.assertEqual(page_name(i, emu), "mara-x-" + tab)
+        for bad in (-1, 9, True, "5"):
+            with self.assertRaises(ValueError):
+                page_name(bad, False)
+
+    def test_legacy_and_current_selectors(self):
+        for prefix, extra in (
+            (["Home", "Braumeister", "Recipe", "Power", "Status"], ["Shot", "Water", "Power"]),
+            (["Haus", "Braumeister", "Rezept", "Strom", "Status"], ["Bezug", "Wasser", "Strom"]),
+        ):
+            self.assertTrue(has_brewer_pages(prefix))
+            self.assertTrue(has_brewer_pages(prefix + ["Mara X"] + ["Mara X " + t for t in extra]))
+            self.assertFalse(has_brewer_pages(prefix[1:]))
+
+    def test_page_navigation_in_each_language(self):
+        packages = Path(__file__).resolve().parents[1] / "esphome" / "crowpanel"
+
+        def config(path):
+            return yaml.safe_load((packages / path).read_text(encoding="utf-8"))
+
+        page = config("mara-x/page.yaml")
+        buttons = {w["button"]["id"]: w["button"]["on_click"]
+                   for w in page["widgets"] if "button" in w}
+        for lang in ("de", "en"):
+            with self.subTest(lang=lang):
+                labels = config(f"braumeister/{lang}.yaml")["substitutions"]
+                labels.update(config(f"mara-x/{lang}.yaml")["substitutions"])
+
+                def resolve(value):
+                    return labels[value[2:-1]] if value.startswith("$" + "{") else value
+
+                def destination(button):
+                    return resolve(buttons[button][0]["select.set"]["option"])
+
+                self.assertEqual(destination("mx_haus"), labels["brew_home"])
+                self.assertEqual([destination(f"mx_tab{i}") for i in range(4)],
+                                 ["Mara X", labels["mx_page_shot"], labels["mx_page_water"],
+                                  labels["mx_page_power"]])
+                self.assertTrue((packages / "mara-x" / labels["mx_dial_file"]).is_file())
+
+    def test_volume_input(self):
+        self.assertEqual(tenths("36.2"), 362)
+        self.assertEqual(tenths("36"), 360)
+        for value in ("0", "-1", "unknown", "nan", "7.53", "5000.1"):
+            with self.assertRaises(argparse.ArgumentTypeError):
+                tenths(value)
 
 
 class RelayTests(unittest.IsolatedAsyncioTestCase):

@@ -158,7 +158,7 @@ font:
     size: 18
     bpp: 4
     glyphsets: []
-    glyphs: " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:/-%äöüßÄÖÜ°·–—!?+()&'´#=…"
+    glyphs: " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:/-%äöüßÄÖÜ°·–—!?+()&'´#=…Ø"
   - file: "gfonts://Roboto@500"
     id: messwert
     size: 43
@@ -274,36 +274,54 @@ lvgl:
       scrollable: false
       widgets:
         - label: {id: zeit, x: 20, y: 12, text: "--:--", text_font: uhr, text_color: 0xF7FBFF}
-        - label: {id: wochentag, x: 209, y: 23, text: "${title_home}", text_color: 0xF7FBFF}
-        - label: {id: datum, x: 209, y: 53, text: "", text_font: klein, text_color: 0xB9C9E8}
+        - label: {id: wochentag, x: 204, y: 23, text: "${title_home}", text_color: 0xF7FBFF}
+        - label: {id: datum, x: 204, y: 53, text: "", text_font: klein, text_color: 0xB9C9E8}
         - button:
             id: taste_brauen
-            x: 349
+            x: 332
             y: 20
-            width: 139
+            width: 116
             height: 68
             on_click:
               - select.set: {id: panel_seite, option: "Braumeister"}
             widgets:
-              - label: {id: netz_icon, x: 10, y: 5, width: 33, text_align: CENTER, text: "\U000F05AA", text_font: bm_mdi, text_color: 0xFFBD28, clickable: false}
-              - label: {id: brauen_text, x: 45, y: 6, text: "${brew_brew}", text_color: 0xF7FBFF, clickable: false}
-              - label: {id: verbindung, x: 0, y: 38, width: 139, text_align: CENTER, text: "${status_connecting}", text_font: bm_klein, text_color: 0xB9C9E8, clickable: false}
+              - label: {id: netz_icon, x: 5, y: 5, width: 30, text_align: CENTER, text: "\U000F05AA", text_font: bm_mdi, text_color: 0xFFBD28, clickable: false}
+              - label: {id: brauen_text, x: 38, y: 6, text: "${brew_brew}", text_color: 0xF7FBFF, clickable: false}
+              - label: {id: verbindung, x: 0, y: 38, width: 116, text_align: CENTER, text: "${status_connecting}", text_font: bm_klein, text_color: 0xB9C9E8, clickable: false}
+        - button:
+            id: taste_mara
+            x: 456
+            y: 20
+            width: 112
+            height: 68
+            on_click:
+              - if:
+                  condition:
+                    lambda: return mara::tracker.running && mara::power.plug != 0 && mara::received;
+                  then:
+                    - select.set: {id: panel_seite, option: "${mx_page_shot}"}
+                  else:
+                    - select.set: {id: panel_seite, option: "Mara X"}
+            widgets:
+              - label: {id: haus_mx_icon, x: 5, y: 7, width: 29, text_align: CENTER, text: "\U000F109F", text_font: mx_symbol, text_color: 0xFF6264, clickable: false}
+              - label: {id: haus_mx_text, x: 34, y: 6, text: "Mara X", text_color: 0xF7FBFF, clickable: false}
+              - label: {id: haus_mx_status, x: 0, y: 38, width: 112, height: 24, long_mode: DOT, text_align: CENTER, text: "—", text_font: bm_klein, text_color: 0xB9C9E8, clickable: false}
         - button:
             id: taste_modus
-            x: 500
+            x: 576
             y: 20
-            width: 134
+            width: 98
             height: 68
             on_click:
               - switch.toggle: heller_modus
             widgets:
-              - label: {id: modus_icon, x: 12, y: 17, text_font: zeichen, text: "\U000F0599", text_color: 0xFFBD28, clickable: false}
-              - label: {id: modus_text, x: 49, y: 21, width: 78, text_align: CENTER, text: "${label_light}", text_color: 0xF7FBFF, clickable: false}
+              - label: {id: modus_icon, x: 0, y: 3, width: 98, text_align: CENTER, text_font: zeichen, text: "\U000F0599", text_color: 0xFFBD28, clickable: false}
+              - label: {id: modus_text, x: 0, y: 39, width: 98, text_align: CENTER, text_font: klein, text: "${label_light}", text_color: 0xF7FBFF, clickable: false}
         - button:
             id: taste_helligkeit
-            x: 646
+            x: 682
             y: 20
-            width: 134
+            width: 98
             height: 68
             on_click:
               - lambda: |-
@@ -313,8 +331,8 @@ lvgl:
                   call.set_brightness(b < .10f ? .75f : b < .30f ? 1.f : b < .60f ? .18f : b < .88f ? .42f : .75f);
                   call.perform();
             widgets:
-              - label: {id: dimmer_icon, x: 13, y: 17, text_font: zeichen, text: "\U000F00DF", text_color: 0xFFBD28, clickable: false}
-              - label: {id: helligkeit, x: 49, y: 21, width: 75, text_align: CENTER, text: "75 %", text_color: 0xF7FBFF, clickable: false}
+              - label: {id: dimmer_icon, x: 0, y: 3, width: 98, text_align: CENTER, text_font: zeichen, text: "\U000F00DF", text_color: 0xFFBD28, clickable: false}
+              - label: {id: helligkeit, x: 0, y: 39, width: 98, text_font: klein, text_align: CENTER, text: "75 %", text_color: 0xF7FBFF, clickable: false}
         - obj:
             id: karte_aussen
             x: 20
@@ -484,6 +502,7 @@ lvgl:
                     - obj: {id: punkt_flur, x: 16, y: 4, width: 22, height: 22, radius: 11, clickable: false, bg_color: 0xFFFFFF}
 
     - !include braumeister/page.yaml
+    - !include mara-x/page.yaml
 
 interval:
   - interval: 500ms
@@ -560,6 +579,11 @@ script:
             farbe(id(datum), text2);
             farbe(id(modus_text), tinte);
             farbe(id(brauen_text), tinte);
+            farbe(id(haus_mx_text), tinte);
+            farbe(id(haus_mx_status), text2);
+            farbe(id(haus_mx_icon), hell ? 0xCC2330 : 0xFF6668);
+            grund(id(taste_mara), hell ? 0xFFFFFF : 0x253555);
+            lv_obj_set_style_radius(id(taste_mara), hell ? 17 : 11, 0);
             grund(id(taste_brauen), hell ? 0xFFFFFF : 0x253555);
             lv_obj_set_style_radius(id(taste_brauen), hell ? 17 : 11, 0);
             farbe(id(helligkeit), tinte);
@@ -600,6 +624,15 @@ script:
             farbe(id(verbindung), hell ? 0x445C77 : 0xB9C9E8);
           }
           char buf[64];
+          const char *mx_text = "—";
+          if (ha && mara::received) {
+            if (mara::power.plug==0) mx_text="${mx_off}";
+            else if (!std::isfinite(mara::number(id(mx_in_hx).state.c_str()))) mx_text="${mx_no_data}";
+            else if (mara::tracker.running) mx_text="${mx_shot}";
+            else if (id(mx_in_ready).state=="on") mx_text="${mx_ready}";
+            else if (id(mx_in_heater).state=="on" || id(mx_in_ready).state=="off") mx_text="${mx_heating}";
+          }
+          schreibe(id(haus_mx_status), mx_text);
           auto jetzt = id(hauszeit).now();
           if (jetzt.is_valid()) {
             if (${us_format}) {

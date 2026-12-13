@@ -42,5 +42,8 @@ packages:
   brewing_inputs: !include crowpanel/braumeister/entities.yaml
   brewing: !include crowpanel/braumeister/panel.yaml
   brewing_labels: !include crowpanel/braumeister/en.yaml
+  coffee_inputs: !include crowpanel/mara-x/entities.yaml
+  coffee: !include crowpanel/mara-x/panel.yaml
+  coffee_labels: !include crowpanel/mara-x/en.yaml
   # Optional static IPv4. Reserve the address and create the private file first.
   # network: !include crowpanel-privat/crowpanel-home-network.yaml

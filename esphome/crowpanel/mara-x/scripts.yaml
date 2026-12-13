@@ -1,0 +1,252 @@
+- id: mx_zeichnen
+  then:
+    - lambda: |-
+        if (id(mx_nav0)==nullptr) return;
+        auto description=[](mara::Kind kind) -> const char * {
+          return kind==mara::Kind::Steam ? "${mx_steam}" : kind==mara::Kind::HotWater ? "${mx_hot_water}" : nullptr;
+        };
+        const int page=int(id(panel_seite).active_index().value_or(0));
+        if (page<mara::OVERVIEW || page>mara::POWER) return;
+        const auto now=millis();
+        const bool ha=mara::received && id(ha_api).is_connected_with_state_subscription();
+        auto &p=mara::power;
+        auto &t=mara::tracker;
+        p.tick(ha,page,now);
+        const bool pump=ha && p.plug!=0 && t.running;
+        const double hx=(ha && p.plug!=0)?mara::number(id(mx_in_hx).state.c_str()):NAN;
+        const bool machine=std::isfinite(hx);
+        const double level=ha?mara::number(id(mx_in_tank_level).state.c_str()):NAN;
+        const bool valid=level>=0 && level<=100;
+        const bool low=valid && level<=25;
+        auto visible=[](lv_obj_t *o,bool show) {
+          if(lv_obj_is_hidden(o)==show) lv_obj_set_hidden(o,!show);
+        };
+        auto label=[](lv_obj_t *o,const char *s) {
+          if(strcmp(lv_label_get_text(o),s)) lv_label_set_text(o,s);
+        };
+        auto bg=[](lv_obj_t *o,uint32_t c){lv_obj_set_style_bg_color(o,lv_color_hex(c),0);};
+        auto fg=[](lv_obj_t *o,uint32_t c){lv_obj_set_style_text_color(o,lv_color_hex(c),0);};
+        auto rim=[](lv_obj_t *o,uint32_t c){lv_obj_set_style_border_color(o,lv_color_hex(c),0);};
+        auto number=[&](lv_obj_t *o,double v,const char *unit,int precision=0) {
+          if(!std::isfinite(v)) {label(o,"—");return;}
+          char s[44];snprintf(s,sizeof s,"%.*f %s",precision,v,unit);
+          if (!${us_format}) { if(auto *dot=strchr(s,'.')) *dot=','; }
+          label(o,s);
+        };
+        static int last=-1;
+        if(last<0) {
+          // Match the Fire HD radial gradient. One RGB565 background in external RAM,
+          // with subpixel color quantization to prevent visible bands on the panel.
+          static lv_image_dsc_t backing{};
+          constexpr int w=800,h=392;
+          auto *data=static_cast<uint16_t *>(heap_caps_malloc(w*h*2,MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
+          if(data) {
+            // Precompute the distance curve. R/G/B use a shared pseudo-random threshold
+            // so the dither looks neutral instead of producing red and green stripes.
+            static uint8_t shade[1024];
+            for(int k=0;k<1024;++k) {
+              const float r=sqrtf(float(k)/1024.f);
+              shade[k]=uint8_t(r<.46f?52.f-23.f*r/.46f:r<.85f?29.f-9.f*(r-.46f)/.39f:20.f);
+            }
+            uint32_t rng=0x8173c4dbu;
+            for(int y=0;y<h;++y) {
+              int dy=(y-106)*62;
+              int dy2=(dy*dy)>>20;
+              for(int x=0;x<w;++x) {
+                const int dx=(x-688)*34;
+                const int index=((dx*dx)>>20)+dy2;
+                const int v=shade[index<1024?index:1023];
+                rng^=rng<<13; rng^=rng>>17; rng^=rng<<5;
+                int n=(rng>>29);
+                data[y*w+x]=uint16_t((((v+n)>>3)<<11) | (((v+1+(n>>1))>>2)<<5) | ((v+4+(v>30)+n)>>3));
+              }
+            }
+            backing.header.magic=LV_IMAGE_HEADER_MAGIC;
+            backing.header.cf=LV_COLOR_FORMAT_RGB565;
+            backing.header.w=w;backing.header.h=h;backing.header.stride=w*2;
+            backing.data_size=w*h*2;
+            backing.data=reinterpret_cast<const uint8_t *>(data);
+            auto *background=lv_image_create(id(mx_ground));
+            ::lv_image_set_src(background,&backing);
+            lv_obj_set_pos(background,0,0);
+          }
+          // The face is generated from flowGaugeMarkup in the installed Mara X card.
+          // Keep the hands and range marks live on top of it in LVGL.
+          lv_obj_add_event_cb(id(mx_needles),[](lv_event_t *ev) {
+            auto *layer=lv_event_get_layer(ev);
+            auto *obj=static_cast<lv_obj_t *>(lv_event_get_target(ev));
+            lv_area_t a; lv_obj_get_coords(obj,&a);
+            lv_draw_triangle_dsc_t d; lv_draw_triangle_dsc_init(&d);
+            struct Point {float x,y;};
+            auto tri=[&](Point b,Point c,Point e,uint32_t col) {
+              auto point=[&](int i,Point q) {
+                d.p[i].x=a.x1+int(lroundf(q.x*0.85f));
+                d.p[i].y=a.y1+int(lroundf(q.y*0.85f));
+              };
+              point(0,b); point(1,c); point(2,e);
+              d.color=lv_color_hex(col); lv_draw_triangle(layer,&d);
+            };
+            constexpr float pi=3.14159265f;
+            for(int i=0;i<2;++i) {
+              const Point pivot{160.f,i==0?144.f:176.f};
+              auto polar=[&](float v,float r,float w=0.f) -> Point {
+                const float angle=pi*(1.f+(i==0?1.f:-1.f)*v/mara::SCALE);
+                const float co=cosf(angle),si=sinf(angle);
+                return {pivot.x+r*co-w*si,pivot.y+r*si+w*co};
+              };
+              if(mara::rated) {
+                const float lo=mara::MIN_FLOW,hi=mara::MAX_FLOW;
+                tri(polar(lo,118),polar(lo,124),polar(hi,124),0x548364);
+                tri(polar(lo,118),polar(hi,118),polar(hi,124),0x548364);
+              }
+              float v=i==0?mara::live_hand:mara::avg_hand;
+              if(std::isfinite(v)) {
+                v=fminf(mara::SCALE,fmaxf(0.f,v));
+                tri(polar(v,-13,3),polar(v,-13,-3),polar(v,114),0x282621);
+                tri(polar(v,42,2),polar(v,42,-2),polar(v,114),0x282621);
+              }
+            }
+          },LV_EVENT_DRAW_MAIN,nullptr);
+        }
+        if(page!=last) {
+          last=page;
+          lv_obj_t *b[]={id(mx_body0),id(mx_body1),id(mx_body2),id(mx_body3)};
+          lv_obj_t *tabs[]={id(mx_nav0),id(mx_nav1),id(mx_nav2),id(mx_nav3)};
+          lv_obj_t *names[]={id(mx_tabtext0),id(mx_tabtext1),id(mx_tabtext2),id(mx_tabtext3)};
+          for(int j=0;j<4;++j) {
+            bool active=page==mara::OVERVIEW+j;
+            visible(b[j],active); bg(tabs[j],active?0xE72D30:0x17181B);
+            rim(tabs[j],active?0xE72D30:0x797A80);fg(names[j],active?0xFFFFFF:0xBBBCC0);
+          }
+        }
+        auto lamp=[&](lv_obj_t *circle,lv_obj_t *glyph,int v,int &prev) {
+          if(!machine)v=-1;
+          if(prev==v)return;
+          prev=v;
+          bg(circle,v==1?0xE8E7E4:0x24252A);
+          rim(circle,v==1?0xE8E7E4:v==0?0x797A80:0x525358);
+          fg(glyph,v==1?0x17181B:v==0?0xBBBCC0:0x85868A);
+        };
+        static int old_pump=-2,old_heater=-2;
+        const int heater=mara::bit(id(mx_in_heater).state.c_str());
+        lamp(id(mx_lamp_P),id(mx_lamptext_P),t.pump,old_pump);
+        lamp(id(mx_lamp_H),id(mx_lamptext_H),heater,old_heater);
+        const char *missing=!ha?"${mx_ha_lost}":
+            p.plug!=0 && !machine?"${mx_no_machine}":"";
+        char warn[100];snprintf(warn,sizeof warn,"%s%s%s",low?"${mx_refill}":"",low && *missing?" · ":"",missing);
+        visible(id(mx_warnbar),*warn!=0);label(id(mx_warn),warn);
+        char buf[96];
+        if(page==mara::OVERVIEW || page==mara::WATER) {
+          const char *part=id(mx_in_tank_status).state.c_str();
+          int n=0,m=0;char tail=0;
+          bool fraction=valid && sscanf(part,"%1d / %1d %c",&n,&m,&tail)==2 && m>0 && n<=m;
+          if(!valid)snprintf(buf,sizeof buf,"—");
+          else if(fraction && page==mara::OVERVIEW)snprintf(buf,sizeof buf,"%d/%d",n,m);
+          else if(fraction)snprintf(buf,sizeof buf,"%d/%d · %.0f %%",n,m,level);
+          else snprintf(buf,sizeof buf,"%.0f %%",level);
+          if(page==mara::OVERVIEW) {
+            const char *status=nullptr;
+            auto mode=description(t.mode);
+            if(!ha)status="${mx_offline}";
+            else if(p.plug==0)status="${mx_off}";
+            else if(!machine)status="${mx_no_machine}";
+            else if(mode)status=mode;
+            else if(pump) {
+              status=description(t.run);
+              if(!status)status=t.run==mara::Kind::Flow && now-t.start>=mara::MIN_SHOT?"Espresso":"${mx_pump_running}";
+            } else if(id(mx_in_ready).state=="on")status="${mx_ready}";
+            else if(heater==1 || id(mx_in_ready).state=="off")status="${mx_heating}";
+            else status="${mx_waiting}";
+            const bool ready=!strcmp(status,"${mx_ready}");
+            visible(id(mx_green),ready);
+            if(lv_obj_get_x(id(mx_status))!=(ready?59:30))lv_obj_set_x(id(mx_status),ready?59:30);
+            label(id(mx_status),strlen(status)>13?"":status);
+            label(id(mx_long),strlen(status)>13?status:"");
+            const char *unit=id(mx_in_hx_unit).state=="°F"?"°F":"°C";
+            number(id(mx_hx),hx,unit,std::isfinite(hx) && fabs(round(hx*10)-10*round(hx))>0.1?1:0);
+            label(id(mx_level),buf);
+          } else {
+            label(id(mx_tank),buf);
+            const double tds=ha?mara::number(id(mx_in_tds).state.c_str()):NAN;
+            if(std::isfinite(tds))snprintf(buf,sizeof buf,"TDS: %.0f ppm",tds);else buf[0]=0;
+            label(id(mx_quality),buf);
+            lv_obj_t *slots[]={id(mx_empty0),id(mx_empty1),id(mx_empty2),id(mx_empty3)};
+            lv_obj_t *fill[]={id(mx_fill0),id(mx_fill1),id(mx_fill2),id(mx_fill3)};
+            static int prior=-2;
+            int pct=valid?int(lround(level*100)):-1;
+            if(pct!=prior) {
+              prior=pct;
+              for(int j=0;j<4;++j) {
+                const int px=valid?int(lround(fmax(0.,fmin(1.,level/25.-j))*159)) : 0;
+                visible(slots[j],valid); visible(fill[j],px>0);
+                if(px)lv_obj_set_width(fill[j],px);
+                bg(fill[j],low?0xF0C565:0x9AC8FF);
+              }
+            }
+          }
+        } else if(page==mara::SHOT) {
+          const uint64_t saved=id(mx_last);
+          const uint32_t elapsed=pump ? now-t.start : uint32_t(saved>>32);
+          const double ml=pump ? t.counter-t.base : saved ? uint32_t(saved)/10.0 : NAN;
+          const float avg=elapsed>0?float(ml*1000./elapsed):NAN;
+          const float live=pump?t.flow.mean(now):ha && (t.pump==0 || p.plug==0)?0.f:NAN;
+          float rate=roundf((pump?live:avg)*10.f)/10.f;
+          const bool can_rate=!pump || t.run==mara::Kind::Flow;
+          const char *kind=pump?description(t.run):nullptr;
+          const bool starting=pump && !kind && std::isfinite(rate) && elapsed<mara::MIN_SHOT;
+          if(!kind && pump && can_rate && elapsed>=mara::MIN_SHOT)kind="Espresso";
+          if(pump)snprintf(buf,sizeof buf,"%s%s${mx_live_caption}",kind?kind:"",kind?" · ":"");
+          else snprintf(buf,sizeof buf,"%s",saved?"${mx_last}":"${mx_flow}");
+          label(id(mx_caption),buf);
+          number(id(mx_flow),rate,"${mx_rate_unit}",1);
+          const char *band="";
+          uint32_t color=0xF6F5F3;
+          if(starting)band="${mx_pump_start}";
+          else if(can_rate && std::isfinite(rate)) {
+            if(rate<mara::MIN_FLOW) {band="${mx_slow}";color=0x9AC8FF;}
+            else if(rate>mara::MAX_FLOW) {band="${mx_fast}";color=0xFF8585;}
+            else {band="${mx_target}";color=0x91E2AC;}
+          }
+          static uint32_t old_color=0;
+          if(color!=old_color) {
+            old_color=color;fg(id(mx_flow),color);fg(id(mx_band),color);rim(id(mx_badge),color);
+          }
+          label(id(mx_band),band);visible(id(mx_badge),*band!=0);visible(id(mx_range),can_rate);
+          float second=pump?avg:live;
+          char small[35];
+          if(std::isfinite(second))snprintf(small,sizeof small,"%.1f ${mx_rate_unit}",second);else snprintf(small,sizeof small,"—");
+          if (!${us_format}) { if(auto *dot=strchr(small,'.')) *dot=','; }
+          snprintf(buf,sizeof buf,"%s · %s",pump?"${mx_avg}":"Live",small);label(id(mx_secondary),buf);
+          if(pump || saved) snprintf(buf,sizeof buf,"%02u:%02u",unsigned(elapsed/60000),unsigned((elapsed/1000)%60));
+          else snprintf(buf,sizeof buf,"—");
+          label(id(mx_time),buf);number(id(mx_volume),ml,"${mx_volume_unit}");
+          visible(id(mx_empty),!pump && !saved);
+          auto changed=[](float a,float b){return std::isfinite(a)!=std::isfinite(b) || fabsf(a-b)>.005f;};
+          if(changed(live,mara::live_hand) || changed(avg,mara::avg_hand) || can_rate!=mara::rated) {
+            mara::live_hand=live;mara::avg_hand=avg;mara::rated=can_rate;
+            lv_obj_invalidate(id(mx_needles));
+          }
+        } else {
+          number(id(mx_watts),ha?mara::number(id(mx_in_power).state.c_str()):NAN,"W");
+          const bool ask=p.target!=-1;
+          visible(id(mx_plug),!ask);visible(id(mx_reply),!ask);
+          visible(id(mx_question),ask);visible(id(mx_cancel),ask);visible(id(mx_confirm),ask);
+          if(ask) {
+            label(id(mx_question),p.target?"${mx_confirm_on}":"${mx_confirm_off}");
+            label(id(mx_confirm_text),p.target?"${mx_turn_on}":"${mx_turn_off}");
+          } else {
+            const int value=ha?p.plug:-1;
+            const bool enabled=value>=0 && p.pending<0;
+            static int prev=-3;
+            int state=enabled?value:value+4;
+            if(prev!=state) {
+              prev=state;
+              bg(id(mx_track),value==1?0x38744C:0x5E6066);
+              lv_obj_set_x(id(mx_knob),value==1?37:17);
+              fg(id(mx_plug_label),enabled?0xF6F5F3:0x999A9E);
+              lv_obj_set_clickable(id(mx_plug),enabled);
+            }
+            label(id(mx_plug_label),value<0?"${mx_plug_missing}":value?"${mx_plug_on}":"${mx_plug_off}");
+            label(id(mx_reply),p.pending>=0?"${mx_pending}":p.error?"${mx_error}":"");
+          }
+        }

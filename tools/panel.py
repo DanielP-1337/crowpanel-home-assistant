@@ -1,4 +1,4 @@
-"""Shared encrypted ESPHome client for the two CrowPanel utilities."""
+"""Shared encrypted ESPHome client for the CrowPanel utilities."""
 
 import argparse
 import asyncio

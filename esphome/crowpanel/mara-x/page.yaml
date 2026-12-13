@@ -1,0 +1,240 @@
+id: mara_x
+bg_color: 0x17181C
+scrollable: false
+widgets:
+  - obj: {id: mx_ground, x: 0, y: 0, width: 800, height: 392, radius: 0, bg_color: 0x1D1E22, clickable: false}
+  - label: {id: mx_brand_icon, x: 26, y: 15, width: 28, height: 26, long_mode: DOT, text: "\U000F109F", text_font: mx_symbol, text_color: 0xFF6264, text_align: CENTER, clickable: false}
+  - label: {id: mx_brand, x: 62, y: 12, width: 322, height: 35, long_mode: DOT, text: "LELIT MARA X", text_font: bm_mittel, text_color: 0xF6F5F3, text_align: LEFT, clickable: false}
+  - obj: {id: mx_lamp_P, x: 585, y: 12, width: 30, height: 30, radius: 15, bg_color: 0x24252A, clickable: false, border_width: 1, border_color: 0x797A80}
+  - label: {id: mx_lamptext_P, x: 585, y: 17, width: 30, height: 22, long_mode: DOT, text: "P", text_font: mx_bold, text_color: 0xBBBCC0, text_align: CENTER, clickable: false}
+  - obj: {id: mx_lamp_H, x: 625, y: 12, width: 30, height: 30, radius: 15, bg_color: 0x24252A, clickable: false, border_width: 1, border_color: 0x797A80}
+  - label: {id: mx_lamptext_H, x: 625, y: 17, width: 30, height: 22, long_mode: DOT, text: "H", text_font: mx_bold, text_color: 0xBBBCC0, text_align: CENTER, clickable: false}
+  - button:
+      id: mx_haus
+      x: 669
+      y: 5
+      width: 109
+      height: 44
+      radius: 8
+      bg_opa: TRANSP
+      on_click:
+        - select.set: {id: panel_seite, option: "${brew_home}"}
+      widgets:
+        - label: {id: mx_home_icon, x: 9, y: 10, width: 26, height: 26, long_mode: DOT, text: "\U000F02DC", text_font: mx_symbol, text_color: 0xF6F5F3, text_align: CENTER, clickable: false}
+        - label: {id: mx_home, x: 42, y: 11, width: 65, height: 27, long_mode: DOT, text: "${brew_home}", text_font: klein, text_color: 0xF6F5F3, text_align: LEFT, clickable: false}
+  - obj: {id: mx_top_line, x: 30, y: 53, width: 740, height: 1, radius: 0, bg_color: 0x424347, clickable: false}
+  - obj:
+      id: mx_body0
+      x: 0
+      y: 54
+      width: 800
+      height: 338
+      radius: 0
+      bg_opa: TRANSP
+      clickable: false
+      hidden: true
+      widgets:
+        - label: {id: mx_title0, x: 30, y: 72, width: 724, height: 24, long_mode: DOT, text: "${mx_title_overview}", text_font: mx_bold, text_color: 0xBBBCC0, text_align: LEFT, clickable: false}
+        - obj: {id: mx_green, x: 30, y: 130, width: 12, height: 12, radius: 6, bg_color: 0x8DE5AD, clickable: false}
+        - label: {id: mx_status, x: 30, y: 93, width: 704, height: 88, long_mode: DOT, text: "—", text_font: mx_primary, text_color: 0xF6F5F3, text_align: LEFT, clickable: false}
+        - label: {id: mx_long, x: 30, y: 115, width: 737, height: 53, long_mode: DOT, text: "", text_font: bm_fett, text_color: 0xF6F5F3, text_align: LEFT, clickable: false}
+        - obj: {id: mx_line_hx, x: 30, y: 192, width: 358, height: 1, radius: 0, bg_color: 0x424347, clickable: false}
+        - label: {id: mx_name_hx, x: 30, y: 201, width: 353, height: 24, long_mode: DOT, text: "${mx_hx}", text_font: bm_klein, text_color: 0xBBBCC0, text_align: LEFT, clickable: false}
+        - label: {id: mx_hx, x: 30, y: 225, width: 356, height: 45, long_mode: DOT, text: "—", text_font: bm_fett, text_color: 0xF6F5F3, text_align: LEFT, clickable: false}
+        - obj: {id: mx_line_level, x: 412, y: 192, width: 358, height: 1, radius: 0, bg_color: 0x424347, clickable: false}
+        - label: {id: mx_name_level, x: 412, y: 201, width: 353, height: 24, long_mode: DOT, text: "${mx_tank}", text_font: bm_klein, text_color: 0xBBBCC0, text_align: LEFT, clickable: false}
+        - label: {id: mx_level, x: 412, y: 225, width: 356, height: 45, long_mode: DOT, text: "—", text_font: bm_fett, text_color: 0xF6F5F3, text_align: LEFT, clickable: false}
+  - obj:
+      id: mx_body1
+      x: 0
+      y: 54
+      width: 800
+      height: 338
+      radius: 0
+      bg_opa: TRANSP
+      clickable: false
+      hidden: true
+      widgets:
+        - label: {id: mx_title1, x: 30, y: 32, width: 260, height: 25, long_mode: DOT, text: "${mx_title_shot}", text_font: mx_bold, text_color: 0xBBBCC0, text_align: LEFT, clickable: false}
+        - image: {id: mx_face, x: 27, y: 58, src: mx_zifferblatt, clickable: false}
+        - obj: {id: mx_needles, x: 27, y: 58, width: 272, height: 272, radius: 0, bg_opa: TRANSP, clickable: false}
+        - obj: {id: mx_center0, x: 155, y: 172, width: 16, height: 16, radius: 8, bg_color: 0x2B2924, clickable: false, border_width: 1, border_color: 0x49453E}
+        - obj: {id: mx_pin0, x: 161, y: 178, width: 4, height: 4, radius: 2, bg_color: 0xA99B76, clickable: false}
+        - obj: {id: mx_center1, x: 155, y: 200, width: 16, height: 16, radius: 8, bg_color: 0x2B2924, clickable: false, border_width: 1, border_color: 0x49453E}
+        - obj: {id: mx_pin1, x: 161, y: 206, width: 4, height: 4, radius: 2, bg_color: 0xA99B76, clickable: false}
+        - label: {id: mx_caption, x: 321, y: 57, width: 450, height: 27, long_mode: DOT, text: "${mx_flow}", text_font: bm_klein, text_color: 0xBBBCC0, text_align: LEFT, clickable: false}
+        - label: {id: mx_flow, x: 320, y: 83, width: 264, height: 63, long_mode: DOT, text: "—", text_font: mx_rate, text_color: 0xF6F5F3, text_align: LEFT, clickable: false}
+        - obj: {id: mx_badge, x: 588, y: 99, width: 181, height: 33, radius: 16, bg_opa: TRANSP, clickable: false, border_width: 1, border_color: 0xBBBCC0}
+        - label: {id: mx_band, x: 588, y: 105, width: 181, height: 25, long_mode: DOT, text: "", text_font: mx_bold, text_color: 0xBBBCC0, text_align: CENTER, clickable: false}
+        - label: {id: mx_secondary, x: 322, y: 145, width: 446, height: 26, long_mode: DOT, text: "", text_font: klein, text_color: 0xF6F5F3, text_align: LEFT, clickable: false}
+        - label: {id: mx_range, x: 322, y: 174, width: 446, height: 24, long_mode: DOT, text: "${mx_range}", text_font: bm_klein, text_color: 0xBBBCC0, text_align: LEFT, clickable: false}
+        - obj: {id: mx_line_time, x: 322, y: 209, width: 216, height: 1, radius: 0, bg_color: 0x424347, clickable: false}
+        - label: {id: mx_name_time, x: 322, y: 219, width: 215, height: 22, long_mode: DOT, text: "${mx_time}", text_font: bm_klein, text_color: 0xBBBCC0, text_align: LEFT, clickable: false}
+        - label: {id: mx_time, x: 322, y: 241, width: 216, height: 43, long_mode: DOT, text: "—", text_font: bm_fett, text_color: 0xF6F5F3, text_align: LEFT, clickable: false}
+        - obj: {id: mx_line_volume, x: 554, y: 209, width: 216, height: 1, radius: 0, bg_color: 0x424347, clickable: false}
+        - label: {id: mx_name_volume, x: 554, y: 219, width: 215, height: 22, long_mode: DOT, text: "${mx_volume}", text_font: bm_klein, text_color: 0xBBBCC0, text_align: LEFT, clickable: false}
+        - label: {id: mx_volume, x: 554, y: 241, width: 216, height: 43, long_mode: DOT, text: "—", text_font: bm_fett, text_color: 0xF6F5F3, text_align: LEFT, clickable: false}
+        - label: {id: mx_empty, x: 322, y: 293, width: 445, height: 24, long_mode: DOT, text: "${mx_no_shot}", text_font: bm_klein, text_color: 0xBBBCC0, text_align: LEFT, clickable: false}
+  - obj:
+      id: mx_body2
+      x: 0
+      y: 54
+      width: 800
+      height: 338
+      radius: 0
+      bg_opa: TRANSP
+      clickable: false
+      hidden: true
+      widgets:
+        - label: {id: mx_title2, x: 30, y: 79, width: 730, height: 26, long_mode: DOT, text: "${mx_title_water}", text_font: mx_bold, text_color: 0xBBBCC0, text_align: LEFT, clickable: false}
+        - label: {id: mx_tank, x: 30, y: 101, width: 729, height: 89, long_mode: DOT, text: "—", text_font: mx_primary, text_color: 0xF6F5F3, text_align: LEFT, clickable: false}
+        - obj: {id: mx_empty0, x: 30, y: 203, width: 159, height: 18, radius: 4, bg_color: 0x44464A, clickable: false}
+        - obj: {id: mx_fill0, x: 30, y: 203, width: 159, height: 18, radius: 4, bg_color: 0x9AC8FF, clickable: false}
+        - obj: {id: mx_empty1, x: 194, y: 203, width: 159, height: 18, radius: 4, bg_color: 0x44464A, clickable: false}
+        - obj: {id: mx_fill1, x: 194, y: 203, width: 159, height: 18, radius: 4, bg_color: 0x9AC8FF, clickable: false}
+        - obj: {id: mx_empty2, x: 358, y: 203, width: 159, height: 18, radius: 4, bg_color: 0x44464A, clickable: false}
+        - obj: {id: mx_fill2, x: 358, y: 203, width: 159, height: 18, radius: 4, bg_color: 0x9AC8FF, clickable: false}
+        - obj: {id: mx_empty3, x: 522, y: 203, width: 159, height: 18, radius: 4, bg_color: 0x44464A, clickable: false}
+        - obj: {id: mx_fill3, x: 522, y: 203, width: 159, height: 18, radius: 4, bg_color: 0x9AC8FF, clickable: false}
+        - label: {id: mx_quality, x: 30, y: 242, width: 719, height: 31, long_mode: DOT, text: "", text_font: klein, text_color: 0xBBBCC0, text_align: LEFT, clickable: false}
+  - obj:
+      id: mx_body3
+      x: 0
+      y: 54
+      width: 800
+      height: 338
+      radius: 0
+      bg_opa: TRANSP
+      clickable: false
+      hidden: true
+      widgets:
+        - label: {id: mx_title3, x: 30, y: 67, width: 710, height: 24, long_mode: DOT, text: "${mx_title_power}", text_font: mx_bold, text_color: 0xBBBCC0, text_align: LEFT, clickable: false}
+        - label: {id: mx_watts, x: 30, y: 90, width: 722, height: 87, long_mode: DOT, text: "—", text_font: mx_primary, text_color: 0xF6F5F3, text_align: LEFT, clickable: false}
+        - button:
+            id: mx_plug
+            x: 30
+            y: 195
+            width: 329
+            height: 56
+            radius: 7
+            bg_color: 0x2B2C31
+            border_width: 1
+            border_color: 0x797A80
+            on_click:
+              - lambda: |-
+                  mara::power.ask(mara::received && id(ha_api).is_connected_with_state_subscription(),
+                      int(id(panel_seite).active_index().value_or(0)), millis());
+              - script.execute: mx_zeichnen
+            widgets:
+              - obj: {id: mx_track, x: 14, y: 14, width: 46, height: 26, radius: 13, bg_color: 0x5E6066, clickable: false}
+              - obj: {id: mx_knob, x: 17, y: 17, width: 20, height: 20, radius: 10, bg_color: 0xFFFFFF, clickable: false}
+              - label: {id: mx_plug_label, x: 75, y: 15, width: 247, height: 28, long_mode: DOT, text: "${mx_plug_missing}", text_font: klein, text_color: 0xF6F5F3, text_align: LEFT, clickable: false}
+        - label: {id: mx_reply, x: 30, y: 265, width: 736, height: 32, long_mode: DOT, text: "", text_font: klein, text_color: 0xFF9A91, text_align: LEFT, clickable: false}
+        - label: {id: mx_question, x: 30, y: 178, width: 731, height: 36, long_mode: DOT, text: "", text_font: bm_mittel, text_color: 0xF6F5F3, text_align: LEFT, clickable: false}
+        - button:
+            id: mx_cancel
+            x: 30
+            y: 233
+            width: 217
+            height: 61
+            radius: 10
+            bg_color: 0x35363B
+            border_width: 1
+            border_color: 0x797A80
+            on_click:
+              - lambda: mara::power.leave();
+              - script.execute: mx_zeichnen
+            widgets:
+              - label: {id: mx_cancel_text, x: 0, y: 16, width: 215, height: 32, long_mode: DOT, text: "${mx_cancel}", text_font: schrift, text_color: 0xF6F5F3, text_align: CENTER, clickable: false}
+        - button:
+            id: mx_confirm
+            x: 374
+            y: 233
+            width: 223
+            height: 61
+            radius: 10
+            bg_color: 0xBA242B
+            on_click:
+              - lambda: |-
+                  mara::press_result=mara::power.confirm(mara::received && id(ha_api).is_connected_with_state_subscription(),
+                      int(id(panel_seite).active_index().value_or(0)), millis());
+              - if:
+                  condition:
+                    lambda: return mara::press_result == 1;
+                  then:
+                    - homeassistant.action:
+                        action: switch.turn_on
+                        data:
+                          entity_id: ${mx_plug_entity}
+              - if:
+                  condition:
+                    lambda: return mara::press_result == 0;
+                  then:
+                    - homeassistant.action:
+                        action: switch.turn_off
+                        data:
+                          entity_id: ${mx_plug_entity}
+              - lambda: mara::press_result=-1;
+              - script.execute: mx_zeichnen
+            widgets:
+              - label: {id: mx_confirm_text, x: 0, y: 17, width: 223, height: 33, long_mode: DOT, text: "", text_font: schrift, text_color: 0xF6F5F3, text_align: CENTER, clickable: false}
+  - obj: {id: mx_warnbar, x: 30, y: 57, width: 740, height: 29, radius: 5, bg_color: 0xF0C565, clickable: false, hidden: true}
+  - label: {id: mx_warn, x: 42, y: 61, width: 718, height: 23, long_mode: DOT, text: "", text_font: mx_bold, text_color: 0x201704, text_align: LEFT, clickable: false}
+  - obj: {id: mx_bottom, x: 0, y: 392, width: 800, height: 88, radius: 0, bg_color: 0x151619, clickable: false}
+  - obj: {id: mx_bottom_line, x: 30, y: 392, width: 740, height: 1, radius: 0, bg_color: 0x424347, clickable: false}
+  - button:
+      id: mx_tab0
+      x: 30
+      y: 394
+      width: 185
+      height: 85
+      radius: 8
+      bg_opa: TRANSP
+      on_click:
+        - select.set: {id: panel_seite, option: "Mara X"}
+      widgets:
+        - obj: {id: mx_nav0, x: 69, y: 6, width: 46, height: 46, radius: 23, bg_color: 0x17181B, clickable: false, border_width: 1, border_color: 0x797A80}
+        - label: {id: mx_ico0, x: 69, y: 17, width: 46, height: 26, long_mode: DOT, text: "\U000F0379", text_font: mx_symbol, text_color: 0xF6F5F3, text_align: CENTER, clickable: false}
+        - label: {id: mx_tabtext0, x: 0, y: 58, width: 185, height: 21, long_mode: DOT, text: "${mx_nav_overview}", text_font: mx_nav_font, text_color: 0xBBBCC0, text_align: CENTER, clickable: false}
+  - button:
+      id: mx_tab1
+      x: 215
+      y: 394
+      width: 185
+      height: 85
+      radius: 8
+      bg_opa: TRANSP
+      on_click:
+        - select.set: {id: panel_seite, option: "${mx_page_shot}"}
+      widgets:
+        - obj: {id: mx_nav1, x: 69, y: 6, width: 46, height: 46, radius: 23, bg_color: 0x17181B, clickable: false, border_width: 1, border_color: 0x797A80}
+        - label: {id: mx_ico1, x: 69, y: 17, width: 46, height: 26, long_mode: DOT, text: "\U000F051B", text_font: mx_symbol, text_color: 0xF6F5F3, text_align: CENTER, clickable: false}
+        - label: {id: mx_tabtext1, x: 0, y: 58, width: 185, height: 21, long_mode: DOT, text: "${mx_nav_shot}", text_font: mx_nav_font, text_color: 0xBBBCC0, text_align: CENTER, clickable: false}
+  - button:
+      id: mx_tab2
+      x: 400
+      y: 394
+      width: 185
+      height: 85
+      radius: 8
+      bg_opa: TRANSP
+      on_click:
+        - select.set: {id: panel_seite, option: "${mx_page_water}"}
+      widgets:
+        - obj: {id: mx_nav2, x: 69, y: 6, width: 46, height: 46, radius: 23, bg_color: 0x17181B, clickable: false, border_width: 1, border_color: 0x797A80}
+        - label: {id: mx_ico2, x: 69, y: 17, width: 46, height: 26, long_mode: DOT, text: "\U000F0E0A", text_font: mx_symbol, text_color: 0xF6F5F3, text_align: CENTER, clickable: false}
+        - label: {id: mx_tabtext2, x: 0, y: 58, width: 185, height: 21, long_mode: DOT, text: "${mx_nav_water}", text_font: mx_nav_font, text_color: 0xBBBCC0, text_align: CENTER, clickable: false}
+  - button:
+      id: mx_tab3
+      x: 585
+      y: 394
+      width: 185
+      height: 85
+      radius: 8
+      bg_opa: TRANSP
+      on_click:
+        - select.set: {id: panel_seite, option: "${mx_page_power}"}
+      widgets:
+        - obj: {id: mx_nav3, x: 69, y: 6, width: 46, height: 46, radius: 23, bg_color: 0x17181B, clickable: false, border_width: 1, border_color: 0x797A80}
+        - label: {id: mx_ico3, x: 69, y: 17, width: 46, height: 26, long_mode: DOT, text: "\U000F0425", text_font: mx_symbol, text_color: 0xF6F5F3, text_align: CENTER, clickable: false}
+        - label: {id: mx_tabtext3, x: 0, y: 58, width: 185, height: 21, long_mode: DOT, text: "${mx_nav_power}", text_font: mx_nav_font, text_color: 0xBBBCC0, text_align: CENTER, clickable: false}

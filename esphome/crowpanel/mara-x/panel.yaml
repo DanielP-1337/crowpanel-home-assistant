@@ -1,0 +1,187 @@
+# The third LVGL page shares the panel's existing encrypted API.
+esphome:
+  includes:
+    - crowpanel/mara-x/mara_x.h
+
+api:
+  on_client_disconnected:
+    - lambda: |-
+        if (client_info.find("Home Assistant") == 0) mara::disconnected();
+  actions:
+    # Optional one-time import into an empty display history. Never operates the machine.
+    - action: mara_x_restore_shot
+      supports_response: only
+      variables:
+        seconds: int
+        tenths_ml: int
+      then:
+        - api.respond:
+            data: |-
+              root["ok"]=false;
+              if (id(mx_last)!=0 || mara::tracker.running || mara::tracker.pump!=0 ||
+                  !mara::received || !id(ha_api).is_connected_with_state_subscription() ||
+                  seconds<3 || seconds>3600 || tenths_ml<=0 || tenths_ml>50000) return;
+              const double recorded=mara::number(id(mx_in_history).state.c_str());
+              if (!std::isfinite(recorded) || lround(recorded*10)!=tenths_ml) return;
+              id(mx_last)=(uint64_t(seconds*1000)<<32) | uint32_t(tenths_ml);
+              root["ok"]=true;
+
+globals:
+  - id: mx_last
+    type: uint64_t
+    restore_value: true
+    initial_value: '0'
+
+font:
+  - file: "gfonts://Roboto@700"
+    id: mx_primary
+    size: 66
+    bpp: 4
+    glyphsets: []
+    glyphs: " %/0123456789ABDEHOPRSVWabcdefghilmnoprstuwyz·ßä—"
+  - file: "gfonts://Roboto@700"
+    id: mx_rate
+    size: 44
+    bpp: 4
+    glyphsets: []
+    glyphs: " 0123456789,.mLl/s—"
+  - file: "gfonts://Roboto@700"
+    id: mx_bold
+    size: 16
+    bpp: 4
+    glyphsets: []
+    glyphs: " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:/-%äöüßÄÖÜ°·–—!?+()&'´#=…Ø"
+  - file: "gfonts://Roboto@700"
+    id: mx_nav_font
+    size: 13
+    bpp: 4
+    glyphsets: []
+    glyphs: " ABCDEFGHIJKLMNOPQRSTUVWXYZÜ"
+  - file: "https://cdnjs.cloudflare.com/ajax/libs/MaterialDesign-Webfont/7.4.47/fonts/materialdesignicons-webfont.ttf"
+    id: mx_symbol
+    size: 24
+    bpp: 4
+    glyphsets: []
+    glyphs: ["\U000F109F", "\U000F0379", "\U000F051B", "\U000F0E0A", "\U000F0425", "\U000F02DC"]
+
+image:
+  - platform: file
+    file: crowpanel/mara-x/${mx_dial_file}
+    id: mx_zifferblatt
+    type: RGB565
+    byte_order: LITTLE_ENDIAN
+    transparency: alpha_channel
+
+text_sensor:
+  - platform: homeassistant
+    id: mx_in_ready
+    entity_id: ${mx_ready_entity}
+    internal: true
+  - platform: homeassistant
+    id: mx_in_heater
+    entity_id: ${mx_heater_entity}
+    internal: true
+  - platform: homeassistant
+    id: mx_in_pump
+    entity_id: ${mx_pump_entity}
+    internal: true
+    on_value:
+      - lambda: |-
+          mara::tracker.set_pump(mara::power.plug==0?-1:mara::bit(x.c_str()),millis(),id(mx_last),int(id(panel_seite).active_index().value_or(0)));
+  - platform: homeassistant
+    id: mx_in_hx
+    entity_id: ${mx_hx_entity}
+    internal: true
+  - platform: homeassistant
+    id: mx_in_flow
+    entity_id: ${mx_flow_entity}
+    internal: true
+    on_value:
+      - lambda: |-
+          mara::tracker.set_flow(millis(),mara::number(x.c_str()));
+  - platform: homeassistant
+    id: mx_in_total
+    entity_id: ${mx_total_entity}
+    internal: true
+    on_value:
+      - lambda: |-
+          mara::tracker.set_total(mara::number(x.c_str()));
+  - platform: homeassistant
+    id: mx_in_tank_status
+    entity_id: ${mx_tank_status_entity}
+    internal: true
+  - platform: homeassistant
+    id: mx_in_tank_level
+    entity_id: ${mx_tank_level_entity}
+    internal: true
+    on_value:
+      - lambda: |-
+          mara::received=true;
+  - platform: homeassistant
+    id: mx_in_tds
+    entity_id: ${mx_tds_entity}
+    internal: true
+  - platform: homeassistant
+    id: mx_in_plug
+    entity_id: ${mx_plug_entity}
+    internal: true
+    on_value:
+      - lambda: |-
+          mara::received=true;
+          mara::power.observe(mara::bit(x.c_str()));
+          if (mara::power.plug==0) mara::tracker.disconnect();
+          else if (mara::power.plug==1 && mara::tracker.pump<0 && id(mx_in_pump).state=="off") {
+            mara::tracker.set_total(mara::number(id(mx_in_total).state.c_str()));
+            mara::tracker.set_pump(0,millis(),id(mx_last),0);
+          }
+  - platform: homeassistant
+    id: mx_in_power
+    entity_id: ${mx_power_entity}
+    internal: true
+  - platform: homeassistant
+    id: mx_in_activity
+    entity_id: ${mx_activity_entity}
+    internal: true
+    on_value:
+      - lambda: |-
+          mara::tracker.set_mode(mara::activity(x.c_str()));
+  - platform: homeassistant
+    id: mx_in_history
+    entity_id: ${mx_history_entity}
+    internal: true
+  - platform: homeassistant
+    id: mx_in_unit
+    entity_id: ${mx_flow_entity}
+    internal: true
+    attribute: unit_of_measurement
+    on_value:
+      - lambda: |-
+          mara::tracker.set_unit(x.c_str());
+
+  - platform: homeassistant
+    id: mx_in_hx_unit
+    entity_id: ${mx_hx_entity}
+    attribute: unit_of_measurement
+    internal: true
+
+interval:
+  - interval: 200ms
+    then:
+      - lambda: |-
+          const int page=int(id(panel_seite).active_index().value_or(0));
+          const bool ha=id(ha_api).is_connected_with_state_subscription();
+          if (!ha && mara::received) mara::disconnected();
+          mara::power.tick(ha && mara::received,page,millis());
+          const int target=mara::tracker.navigation(page,millis());
+          if(target) {
+            auto change=id(panel_seite).make_call();
+            change.set_option(target==mara::SHOT?"${mx_page_shot}":"Mara X");
+            change.perform();
+          }
+      - if:
+          condition:
+            lambda: return id(panel_seite).active_index().value_or(0)>=mara::OVERVIEW;
+          then:
+            - script.execute: mx_zeichnen
+
+script: !include scripts.yaml

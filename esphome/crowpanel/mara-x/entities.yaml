@@ -1,0 +1,16 @@
+# Replace these examples in your private deployment. Keep the two machines on
+# separate plugs. Only the Mara X plug below can accept a confirmed power change.
+substitutions:
+  mx_ready_entity: binary_sensor.example_mara_x_ready
+  mx_heater_entity: binary_sensor.example_mara_x_heating
+  mx_pump_entity: binary_sensor.example_mara_x_pump
+  mx_hx_entity: sensor.example_mara_x_heat_exchanger
+  mx_flow_entity: sensor.example_mara_x_water_flow
+  mx_total_entity: sensor.example_mara_x_water_total
+  mx_activity_entity: sensor.example_mara_x_activity
+  mx_history_entity: sensor.example_mara_x_last_shot_volume
+  mx_tank_status_entity: sensor.example_mara_x_tank_status
+  mx_tank_level_entity: sensor.example_mara_x_tank_level
+  mx_tds_entity: sensor.example_mara_x_tds
+  mx_plug_entity: switch.example_mara_x_plug
+  mx_power_entity: sensor.example_mara_x_power

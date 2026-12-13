@@ -12,6 +12,17 @@ from panel import arguments, find_action, panel_client, request, run
 WIDTH, HEIGHT = 800, 480
 
 
+def page_name(index, emulator):
+    pages = ("home", "display", "recipe", "power", "status",
+             "mara-x-overview", "mara-x-shot", "mara-x-water", "mara-x-power")
+    if type(index) is not int or not 0 <= index < len(pages):
+        raise ValueError("Unknown panel page")
+    name = pages[index]
+    if 1 <= index <= 4:
+        name += "-emulator" if emulator else "-20l"
+    return name
+
+
 def encode_png(data):
     def chunk(tag, body):
         return struct.pack(">I", len(body)) + tag + body + struct.pack(">I", zlib.crc32(tag + body))
@@ -59,9 +70,7 @@ async def capture(args):
                 obj = await read(position)
                 if position == 0:
                     swapped = obj["swapped"]
-                    page = ["home", "display", "recipe", "power", "status"][obj["page"]]
-                    if obj["page"]:
-                        page += "-emulator" if obj["emulator"] else "-20l"
+                    page = page_name(obj["page"], obj["emulator"])
                 rgb.extend(unpack_block(obj["rle"], swapped))
                 if not position < obj["next"] <= WIDTH * HEIGHT or len(rgb) != 3 * obj["next"]:
                     raise ValueError("Invalid offsets")

@@ -8,9 +8,25 @@ Diese Hausübersicht läuft mit ESPHome und LVGL auf dem **Elecrow CrowPanel 7�
 | :---: | :---: |
 | [![Dunkle Ansicht mit vier Raumkacheln nebeneinander](docs/dashboard-dark-de.png)](docs/dashboard-dark-de.png) | [![Helle Ansicht mit zwei Reihen à zwei Raumtasten](docs/dashboard-light-de.png)](docs/dashboard-light-de.png) |
 
-*Frühere Vorschauen mit Beispielwerten. Die Verbindungsanzeige öffnet jetzt auch die Seite „Brauen“.*
+*Frühere Vorschauen mit Beispielwerten. In der Kopfzeile gibt es jetzt eigene Tasten für **Brauen** und **Mara X**.*
 
 Die [gemeinsame Konfiguration](esphome/crowpanel/dashboard.yaml) ist für das klassische ESP32-S3-Modell mit 800 × 480 Pixeln, 4 MB Flash, 8 MB Octal-PSRAM und GT911-Touchcontroller ausgelegt. Prüfe vor dem Installieren die Version der Platine.
+
+## Lelit Mara X auf Seite 3
+
+**Mara X** in der Kopfzeile öffnet die Kaffeemaschine. **Haus** oben rechts führt zurück. Die vier Aufnahmen stammen direkt aus dem Bildspeicher des deutschen Panels und lassen sich in voller Größe öffnen.
+
+| Übersicht | Bezug |
+| :---: | :---: |
+| [![Bereit, 92 °C, Tank halb voll](docs/mara-x-overview-de.png)](docs/mara-x-overview-de.png) | [![Doppelzeiger, letzter Espresso mit 99 ml in 31 Sekunden](docs/mara-x-shot-de.png)](docs/mara-x-shot-de.png) |
+| **Wasser** | **Strom** |
+| [![Halber Tank und 18 ppm TDS](docs/mara-x-water-de.png)](docs/mara-x-water-de.png) | [![Leistung und eingeschaltete Steckdose](docs/mara-x-power-de.png)](docs/mara-x-power-de.png) |
+
+Die Übersicht zeigt Betriebszustand, Wärmetauscher, Wasserstand, Pumpe und Heizung. Beim Pumpenstart wechselt die Mara-X-Seite zu **Bezug**. Wer gerade das Haus oder den Braumeister betrachtet, bleibt auf dieser Seite. Der obere Zeiger zeigt den Durchfluss über die letzten zwei Sekunden, der untere den Durchschnitt seit Pumpenstart. Der grüne Bereich reicht von 1,0 bis 1,4 ml/s. Nach einem Espresso bleibt das Ergebnis acht Sekunden sichtbar. Eine manuelle Auswahl hat Vorrang.
+
+Das Panel speichert einen vollständig beobachteten Espresso ab drei Sekunden mit Wasserfluss und gestiegenem Wasserzähler. Dampf, Heißwasser, kurze Spülungen und ein Zählerrücksprung überschreiben ihn nicht. **Wasser** zeigt Tankstand und TDS. Bei höchstens 25 % erscheint eine Warnung.
+
+Passe [mara-x/entities.yaml](esphome/crowpanel/mara-x/entities.yaml) in deiner privaten Kopie an. [Die englische Anleitung](README.md#connect-the-mara-x-sensors) erklärt die Sensoren, Einheiten und den optionalen Import des letzten Espressos. **Strom** zeigt die Leistung und den Zustand der Mara-X-Steckdose. Prüfe die Zuordnung vor dem ersten Schalten. Nur **Einschalten** oder **Ausschalten** in der Rückfrage sendet den Befehl. **Abbrechen**, ein Seitenwechsel, Verbindungsverlust oder zwölf Sekunden Wartezeit verwerfen die Anfrage. Der echte Braumeister bleibt schreibgeschützt.
 
 ## Braumeister auf Seite 2
 
@@ -88,7 +104,8 @@ Home-Assistant-Konfigurationsverzeichnis/
     ├── crowpanel-haus.yaml          oder crowpanel-home.yaml
     ├── crowpanel/
     │   ├── dashboard.yaml
-    │   └── braumeister/             alle sechs YAML-Dateien
+    │   ├── braumeister/             kompletter Ordner
+    │   └── mara-x/                  YAML-Dateien, C++-Header und beide Zifferblätter
     └── crowpanel-privat/            privat
         ├── api.key
         └── ota.key
@@ -128,7 +145,7 @@ Die WLAN-Einrichtung über USB ändert die Zugangsdaten. Die feste IP bleibt erh
 1. Prüfe das Profil im ESPHome Device Builder. Beim ersten Erstellen werden Roboto und Material Design Icons heruntergeladen.
 2. Schließe das Panel mit einem USB-Datenkabel an. Wähle **Install → Plug into this computer → Open USB flasher → Connect & install** und dann den CH340-Anschluss. Lass den Tab bis zur Erfolgsmeldung sichtbar. Für den Betrieb ist eine Versorgung mit 5 V und 2 A vorgesehen.
 3. Richte das erkannte Panel in Home Assistant unter **Einstellungen → Geräte & Dienste → ESPHome** mit dem Wert aus `api.key` ein. Bei Bedarf kannst du es über seine IP-Adresse hinzufügen.
-4. Erlaube dem vertrauenswürdigen Gerät, Home-Assistant-Aktionen auszuführen. Diese Freigabe umfasst technisch weitere Aktionen. Die Hausübersicht verwendet ausschließlich `light.toggle` für die vier konfigurierten Lichter.
+4. Erlaube dem vertrauenswürdigen Gerät, Home-Assistant-Aktionen auszuführen. Diese Freigabe umfasst technisch weitere Aktionen. Die Hausübersicht verwendet `light.toggle` für die vier konfigurierten Lichter. Die Mara-X-Seite verwendet nach Bestätigung `switch.turn_on` oder `switch.turn_off` für die Kaffeemaschine.
 5. Prüfe Uhrzeit, Wettersymbol und alle drei Messwerte. Wechsle die Ansicht. Tippe zweimal auf eine Lichttaste und warte jeweils auf die Rückmeldung, damit die Lampe danach wieder im Ausgangszustand ist.
 
 Sobald Home Assistant „An“ meldet, wird die Raumkachel gelb und der Schalter wandert nach rechts. Fehlt ein Wert, zeigt das Panel `--` an. Bei fehlender Verbindung oder unbekanntem Lichtzustand sendet ein Tipp keinen Schaltbefehl.
@@ -151,7 +168,7 @@ Für den getesteten Mischbetrieb am Access Point nutzt das Panel WPA2 mit deakti
 
 ## Geprüfter Stand
 
-Die Gerätetests auf dem DIS08070H V3.0 mit ESPHome 2026.11.3 liefen mit der deutschen Installation. Die Touch-Ereignisse bestätigten beide Ansichten. Der Schalter in Home Assistant folgte jedem Wechsel. Nach einem WLAN-Update erschien wieder die gespeicherte helle Ansicht. Frühere Tests umfassten WLAN-Start, Uhrzeit, Messwerte, Flurlicht und Helligkeit. Die öffentlichen Profile enthalten Beispiel-Entitäten. Die englische Variante wurde bisher in Software geprüft.
+Die Gerätetests auf dem DIS08070H V3.0 mit ESPHome 2026.11.3 liefen mit der deutschen Installation. Beim Test der Mara-X-Seite wurden die Werte mit der Originalkarte verglichen. Navigation und Abbrechen wurden am Touchscreen geprüft. Die Bezugserkennung und die Schaltlogik wurden mit simulierten Eingaben getestet. Der Schalter in Home Assistant folgte jedem Wechsel. Nach einem WLAN-Update erschien wieder die gespeicherte helle Ansicht. Frühere Tests umfassten WLAN-Start, Uhrzeit, Messwerte, Flurlicht und Helligkeit. Die öffentlichen Profile enthalten Beispiel-Entitäten. Die englische Variante wurde bisher in Software geprüft.
 
 Die folgenden Befehle in einer virtuellen Python-Umgebung mit Internetzugang prüfen beide Profile mit DHCP und fester IPv4-Adresse. Sie erzeugen den C++-Quellcode mit temporären Testdaten. Dabei wird keine Firmware kompiliert oder installiert.
 
@@ -164,4 +181,4 @@ python tools/check.py
 
 [Elecrow-Handbuch](https://media-cdn.elecrow.com/wiki/esp32-display-702727-intelligent-touch-screen-wi-fi26ble-800480-hmi-display.html) · [Pinbelegung und Timing für V3.0](https://github.com/esphome/devices.esphome.io/pull/1494/files) · [ESPHome-LVGL-Zeichenpuffer](https://esphome.io/components/lvgl/#choosing-a-buffer-size)
 
-Für den Projektcode und die Dokumentation gilt die [MIT-Lizenz](LICENSE). ESPHome, LVGL und die beim Erstellen geladenen Schriftarten behalten ihre jeweiligen Lizenzen.
+Für den Projektcode und die Dokumentation gilt die [MIT-Lizenz](LICENSE). Die Zifferblätter stammen aus der [Mara-X-Karte](https://github.com/DanielP-1337/lelit-mara-x-firehd). Die [MIT-Lizenzhinweise](esphome/crowpanel/mara-x/mara_x.h) liegen im Paket. ESPHome, LVGL und die beim Erstellen geladenen Schriftarten behalten ihre jeweiligen Lizenzen.

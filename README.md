@@ -2,9 +2,30 @@
 
 [English (US)](README.md) · [Deutsch](README.de.md) · [MIT license](LICENSE)
 
-Turn an **Elecrow CrowPanel 7-inch V3.0 (DIS08070H)** into an 800 × 480 landscape touchscreen with ESPHome and LVGL. Check the weather, control four rooms, then tap **Brew** to follow a Braumeister session. The physical brewer is **view only**. You can try the four yellow keys with the [browser emulator](#try-the-four-keys-in-chrome).
+Turn an **Elecrow CrowPanel 7-inch V3.0 (DIS08070H)** into an 800 × 480 landscape touchscreen with ESPHome and LVGL. Use **Home** for weather and lights, **Brew** to follow a Braumeister session, and **Mara X** to watch an espresso shot. All three pages run on the ESP32.
 
-[Installation](#choose-a-profile) · [Wi-Fi startup times](#faster-wi-fi-at-startup) · [Brewer setup](#connect-the-braumeister-sensors) · [Screenshots](#capture-a-screenshot) · [Troubleshooting](#troubleshooting)
+[Installation](#choose-a-profile) · [Wi-Fi startup times](#faster-wi-fi-at-startup) · [Mara X setup](#connect-the-mara-x-sensors) · [Braumeister setup](#connect-the-braumeister-sensors) · [Screenshots](#capture-a-screenshot) · [Troubleshooting](#troubleshooting)
+
+## Lelit Mara X on the third page
+
+Tap **Mara X** in the Home header. The button shows the machine's current status. Use the four tabs along the bottom to switch views and **Home** in the upper right to return to the dashboard.
+
+| Overview | Shot |
+| :---: | :---: |
+| [![Mara X ready at 92 °C with half a tank of water](docs/mara-x-overview-de.png)](docs/mara-x-overview-de.png) | [![Dual-needle gauge showing the last shot at 3.2 mL/s, 31 seconds and 99 mL](docs/mara-x-shot-de.png)](docs/mara-x-shot-de.png) |
+| **Water** | **Power** |
+| [![Two of four water bars filled, 50 percent remaining and TDS at 18 ppm](docs/mara-x-water-de.png)](docs/mara-x-water-de.png) | [![Mara X smart plug on with a current reading of zero watts](docs/mara-x-power-de.png)](docs/mara-x-power-de.png) |
+
+*These four 800 × 480 screenshots came directly from the German CrowPanel display buffer. Click any image for full resolution. The US English profile includes English labels and an English dial face.*
+
+- **Overview** shows readiness, heat exchanger temperature, and tank level. **P** indicates the pump and **H** the heater.
+- **Shot** uses the upper needle for live flow averaged over two seconds and the lower one for the average since the pump started. Both scales run from 0 to 6 mL/s. Green marks the 1.0–1.4 mL/s target range.
+- **Water** shows the tank level in four segments, a percentage, and total dissolved solids (TDS) in ppm when available. A refill warning appears at 25% or below.
+- **Power** shows the power draw in watts and the Mara X plug state. Tap the plug, then **Turn on** or **Turn off** to confirm. **Cancel**, a page change, a lost connection, or 12 seconds without confirmation dismisses the request. The physical Braumeister and its plug remain view only.
+
+When the pump starts, the Mara X page opens **Shot**. Home and Brew stay on screen if you are using them. A completed espresso stays visible for eight seconds before returning to Overview. Selecting a tab cancels the automatic return.
+
+The panel saves the last espresso across restarts. It needs to see the pump start and stop, at least three seconds of runtime, a water-flow status, and a positive change in the water meter. Short rinses, steam, hot water, and meter resets leave the previous result intact. The panel can track shots while you use the other pages. It cannot reconstruct a shot it missed while offline.
 
 ## Braumeister on the second page
 
@@ -33,7 +54,7 @@ Switch between two layouts with a tap. [Fast Connect](#faster-wi-fi-at-startup) 
 | :---: | :---: |
 | [![Dark dashboard with four room tiles in a row](docs/dashboard-dark-en.png)](docs/dashboard-dark-en.png) | [![Light dashboard with four room buttons in a two-by-two grid](docs/dashboard-light-en.png)](docs/dashboard-light-en.png) |
 
-*Earlier 800 × 480 layout previews with sample readings. In the current build the connection indicator also opens the Brew page.*
+*Earlier 800 × 480 layout previews with sample readings. The current Home header has separate Brew and Mara X buttons.*
 
 The [shared dashboard](esphome/crowpanel/dashboard.yaml) targets the classic ESP32-S3 board with **4 MB of flash, 8 MB of octal PSRAM, and a GT911 touch controller**. Check your board revision before flashing.
 
@@ -68,7 +89,7 @@ Both layouts ship in each language profile. Tap **Light** or **Dark** just left 
 
 Install **one** profile per panel. The German profile labels the theme button **Hell** or **Dunkel** and the Home Assistant switch **Heller Modus**.
 
-**Upgrading an existing panel?** Update the profile and the entire `esphome/crowpanel/` folder together. The new page needs the shared packages and language files. Copy your existing node name, entity IDs, time zone, units, and any network override into the new profile. Keep the existing API and OTA keys.
+**Upgrading an existing panel?** Update the profile and the entire `esphome/crowpanel/` folder together. Keep both device packages, the language files, the C++ header, and the two dial images together. Copy your existing node name, entity IDs, time zone, units, and any network override into the new profile. Keep the existing API and OTA keys.
 
 ## Set up the files
 
@@ -82,7 +103,8 @@ Home Assistant configuration directory/
     ├── crowpanel-home.yaml          or crowpanel-haus.yaml
     ├── crowpanel/
     │   ├── dashboard.yaml
-    │   └── braumeister/             copy all six YAML files
+    │   ├── braumeister/             copy the entire folder
+    │   └── mara-x/                  include the YAML, header, and both dial images
     └── crowpanel-privat/            private
         ├── api.key
         └── ota.key
@@ -90,7 +112,7 @@ Home Assistant configuration directory/
 
 1. In your existing Home Assistant `secrets.yaml`, set `wifi_ssid` and `wifi_password` for a 2.4 GHz network that Home Assistant can reach. The [Wi-Fi helper](crowpanel-wlan.yaml) reads those names from the file beside it. Leave any separate ESPHome secrets file in place.
 2. For a new device, generate **two independent values** by running `openssl rand -base64 32` twice locally. Put one value on a single line in `api.key` for API encryption and the other in `ota.key` for OTA updates. For an existing device, reuse its keys. Back them up privately.
-3. Edit `substitutions` in the selected profile. Set your time zone and a unique node name, then replace the seven example entity IDs. Set `temperature_unit` to `"C"` or `"F"` to match both sources. The panel displays the values it receives without converting them.
+3. Edit `substitutions` in the selected profile. Set your time zone and a unique node name, then replace the seven example entity IDs. Set `temperature_unit` to `"C"` or `"F"` to match both sources. The Home dashboard displays the reported values without converting them. Map the [Mara X](#connect-the-mara-x-sensors) and [Braumeister](#connect-the-braumeister-sensors) inputs separately.
 4. Keep credentials, generated firmware, and local configuration changes out of public commits. Edit the deployment copy on your Home Assistant host.
 
 | Input | Home Assistant source |
@@ -122,12 +144,41 @@ USB Wi-Fi setup changes the network credentials but leaves the static address in
 1. In ESPHome Device Builder, validate the selected profile. The first build downloads Roboto and Material Design Icons.
 2. Connect the panel with a USB data cable. Select **Install → Plug into this computer → Open USB flasher → Connect & install** and choose the CH340 serial port. Keep the flasher tab visible until it finishes. The board uses a 5 V, 2 A supply.
 3. In Home Assistant, open **Settings → Devices & services → ESPHome** and configure the discovered device using the value in `api.key`. If discovery fails, enter the panel's IP address.
-4. Enable **Allow the device to perform Home Assistant actions** for this trusted panel to use the light buttons. The permission covers more actions than the four `light.toggle` calls in this dashboard.
+4. Enable **Allow the device to perform Home Assistant actions** for this trusted panel to use the light buttons or the Mara X plug. This grants broader access than the firmware uses. The only configured commands are `light.toggle` for the four lights and `switch.turn_on` and `switch.turn_off` for the confirmed coffee plug.
 5. Check the clock, weather icon, and all three readings. Switch layouts. Tap a room button twice, waiting for each response, to verify both transitions and return the light to its previous state.
 
 Home Assistant confirms when a light turns on. Its tile turns yellow and the switch moves to the right. The panel shows `--` for missing readings or unknown light states. It ignores light taps while disconnected or while that light's state is unknown.
 
 For updates, choose **Install → On the network**. Keep the panel powered until the log shows **Boot seems successful**, usually about a minute after restart. A hardware reset or power loss before confirmation can trigger [ESPHome's firmware rollback](https://esphome.io/components/safe_mode/).
+
+## Connect the Mara X sensors
+
+The [Mara X package](esphome/crowpanel/mara-x/) draws a native LVGL version of the [Lelit Mara X Fire HD display card](https://github.com/DanielP-1337/lelit-mara-x-firehd). The panel subscribes to Home Assistant entities directly. You can use Home and Brew without a coffee machine.
+
+Edit [mara-x/entities.yaml](esphome/crowpanel/mara-x/entities.yaml) in your **private deployment copy**. Start with readiness, temperature, pump, and heater. The IDs in the repository are examples.
+
+| Substitutions | Expected Home Assistant data |
+| --- | --- |
+| `mx_ready_entity`, `mx_heater_entity`, `mx_pump_entity` | Binary sensors reporting `on` or `off` |
+| `mx_hx_entity` | Heat exchanger temperature in °C or °F. The panel uses the sensor's unit, defaulting to °C. |
+| `mx_flow_entity`, `mx_total_entity` | Live water flow in mL/min or mL/s and a cumulative water counter in mL. Without a flow unit the panel assumes mL/min. |
+| `mx_activity_entity` | Machine state containing `Water Flow`, `Steam`, or `Hot Water`. Both language profiles recognize the same status strings, including an optional emoji prefix. |
+| `mx_tank_level_entity`, `mx_tank_status_entity` | Tank level from 0 to 100 and an optional fraction such as `1/2` |
+| `mx_tds_entity` | Optional compensated TDS reading in ppm |
+| `mx_power_entity`, `mx_plug_entity` | Power in watts and the switch for the **Mara X only**. Leave the switch example unmapped to disable switching. |
+| `mx_history_entity` | Optional last espresso volume in mL for a one-time history restore |
+
+**Check the plug mapping before enabling control.** The same switch ID supplies the state and receives the confirmed command. To test safely, open **Power**, tap the plug, then choose **Cancel**. The panel waits up to eight seconds for a confirmed state change after a command and does not retry automatically.
+
+### Restore a previous espresso
+
+If the panel's history is empty, you can import a shot already recorded by the Fire HD card. Install the [Python dependencies](tools/requirements.txt) with `python -m pip install -r tools/requirements.txt`. Replace the example duration and volume below with the values for the same shot. Use whole seconds and up to one decimal place in mL.
+
+```sh
+python tools/restore_shot.py --host crowpanel-home.local --key-file esphome/crowpanel-privat/api.key --seconds 30 --ml 36.2
+```
+
+The [restore tool](tools/restore_shot.py) uses the encrypted panel API. The panel accepts an import only when Home Assistant is connected, the pump is off, the local record is empty, and the volume matches `mx_history_entity` to a tenth of a milliliter. It updates the display history without operating the machine.
 
 ## Connect the Braumeister sensors
 
@@ -186,6 +237,8 @@ Keep the API key private. Anyone with authorized access to the panel API can req
 
 | Symptom | What to check |
 | --- | --- |
+| Shot view shows no saved espresso | Check the pump, cumulative counter, and activity sensor. A valid run must include `Water Flow`. Use the [optional restore](#restore-a-previous-espresso) for an empty history. |
+| Mara X plug is unavailable | Check that the mapped switch reports `on` or `off` and the panel has a live Home Assistant connection. |
 | Brew page says **View only** | Expected for a physical device. To use the yellow keys, select **Display → Emulator** and verify that Chrome is sending status to the local relay. |
 | Capture or emulator action missing | Update all profile and package files together and install the new firmware. Check the hostname and the private API key file. |
 | **Set up Wi-Fi over USB** | After 30 seconds offline, this prompt appears while retries continue. Connect through [ESPHome Web](https://web.esphome.io/) and use [Improv Serial](https://esphome.io/components/improv_serial/) to configure Wi-Fi. USB provisioning leaves the YAML files unchanged. No fallback hotspot is enabled. |
@@ -200,6 +253,8 @@ The tested build uses WPA2 with WPA3-SAE disabled on the panel for compatibility
 
 ## Verification
 
+The German Mara X build matched the Fire HD card for readiness, temperature, tank level, TDS, power, and the imported shot. Navigation and canceling a plug change were tested on the touchscreen. Pump timing and the confirmation logic were tested with simulated inputs. No live extraction or power switching was performed during this check.
+
 The German deployment passed a six-tap test with the Chrome emulator and BrewControl 1.1.27. Manual, Recipe and Brew start each opened and closed once. The test stopped at recipe selection. The panel confirmed each screen change. Both Braumeister screenshots contain 384,000 pixels read back from the device.
 
 Hardware tests on a DIS08070H V3.0 with ESPHome 2026.11.3 used the German deployment. Touch events confirmed both layouts, and the Home Assistant switch tracked each change. The saved light layout returned after an OTA update. Earlier hardware checks covered Wi-Fi startup, time synchronization, sensor readings, hallway light control, and brightness. The public profiles use example entities. The US English layout has been checked in software only.
@@ -213,10 +268,17 @@ python -m pip install -r tools/requirements.txt
 python tools/test_tools.py
 ```
 
-The check uses a temporary copy of the public configuration. It stops before firmware compilation and flashing. The offline Python tests cover virtual key delivery, invalid requests, status decoding and screenshot pixels.
+The check uses a temporary copy of the public configuration. It stops before firmware compilation and flashing. The offline Python tests cover virtual keys, status decoding, page selection, screenshot naming and pixels, and restore input.
+
+To test shot tracking and plug confirmation without a panel, build and run the [standalone C++17 test](tools/test_mara_x.cpp) with assertions enabled.
+
+```sh
+c++ -std=c++17 tools/test_mara_x.cpp -o test_mara_x
+./test_mara_x
+```
 
 ## Hardware references and license
 
 [Elecrow board guide](https://media-cdn.elecrow.com/wiki/esp32-display-702727-intelligent-touch-screen-wi-fi26ble-800480-hmi-display.html) · [DIS08070H V3.0 pin and timing reference](https://github.com/esphome/devices.esphome.io/pull/1494/files) · [ESPHome LVGL draw buffers](https://esphome.io/components/lvgl/#choosing-a-buffer-size)
 
-Project code and documentation are available under the [MIT License](LICENSE). ESPHome, LVGL, and the fonts downloaded at build time retain their respective licenses.
+Project code and documentation are available under the [MIT License](LICENSE). The dial faces use the [original card artwork](https://github.com/DanielP-1337/lelit-mara-x-firehd) under MIT. Its [copyright and license notices](esphome/crowpanel/mara-x/mara_x.h) are included with the package. ESPHome, LVGL, and the fonts downloaded at build time retain their respective licenses.

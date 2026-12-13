@@ -174,7 +174,7 @@ font:
     size: 16
     bpp: 4
     glyphsets: []
-    glyphs: " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:/-%äöüßÄÖÜ°·–—!?+()&'´#=…"
+    glyphs: " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:/-%äöüßÄÖÜ°·–—!?+()&'´#=…Ø"
   - file: "https://cdnjs.cloudflare.com/ajax/libs/MaterialDesign-Webfont/7.4.47/fonts/materialdesignicons-webfont.ttf"
     id: bm_mdi
     size: 28
@@ -478,7 +478,7 @@ select:
     name: "${brew_page}"
     icon: mdi:view-dashboard
     optimistic: true
-    options: ["${brew_home}", "Braumeister", "${brew_recipe}", "${brew_power}", "Status"]
+    options: ["${brew_home}", "Braumeister", "${brew_recipe}", "${brew_power}", "Status", "Mara X", "${mx_page_shot}", "${mx_page_water}", "${mx_page_power}"]
     initial_option: "${brew_home}"
     restore_value: false
     on_value:
@@ -486,9 +486,11 @@ select:
         - lambda: |-
             id(bm_finger)=0;
             id(bm_key)=0;
+            mara::power.leave();
+            mara::tracker.manual();
         - if:
             condition:
-              lambda: return id(bm_lcd) != nullptr;
+              lambda: return id(bm_lcd) != nullptr && id(mx_nav0) != nullptr;
             then:
               - if:
                   condition:
@@ -497,13 +499,25 @@ select:
                     - script.execute: anzeige_aktualisieren
                     - lvgl.page.show: haus
                   else:
-                    - script.execute: bm_zeichnen
                     - if:
                         condition:
-                          not:
-                            lvgl.page.is_showing: braumeister
+                          lambda: return i <= 4;
                         then:
-                          - lvgl.page.show: braumeister
+                          - script.execute: bm_zeichnen
+                          - if:
+                              condition:
+                                not:
+                                  lvgl.page.is_showing: braumeister
+                              then:
+                                - lvgl.page.show: braumeister
+                        else:
+                          - script.execute: mx_zeichnen
+                          - if:
+                              condition:
+                                not:
+                                  lvgl.page.is_showing: mara_x
+                              then:
+                                - lvgl.page.show: mara_x
 
 json:
 
