@@ -1,0 +1,160 @@
+# Elecrow DHE03921D with ST7701S, CST816 and a rotary encoder.
+# LCD registers and signals follow Elecrow's Lesson05 / 21-touch.yaml.
+# https://github.com/Elecrow-RD/CrowPanel-2.1inch-HMI-ESP32-Rotary-Display-480-480-IPS-Round-Touch-Knob-Screen/blob/master/example/esphome/Lesson05/21-touch.yaml
+
+esphome:
+  on_boot:
+    - priority: 700
+      then:
+        - lambda: |-
+            id(touch_int).turn_on();
+            id(power_lcd).turn_on();
+            delay(50);
+            id(reset_lcd).turn_off();
+            delay(100);
+            id(reset_lcd).turn_on();
+            delay(100);
+
+esp32:
+  board: esp32-s3-devkitc-1
+  flash_size: 16MB
+  cpu_frequency: 240MHz
+  framework:
+    type: esp-idf
+    advanced:
+      execute_from_psram: true
+    sdkconfig_options:
+      CONFIG_ESP32S3_DATA_CACHE_64KB: "y"
+      CONFIG_ESP_WIFI_ENABLE_WPA3_SAE: "n"
+
+psram:
+  mode: octal
+  speed: 80MHz
+  ignore_not_found: false
+
+logger:
+  hardware_uart: USB_SERIAL_JTAG
+  level: INFO
+
+i2c:
+  sda: 38
+  scl: 39
+  frequency: 400kHz
+  scan: true
+pcf8574:
+  - id: expander
+    address: 0x21
+output:
+  - platform: ledc
+    pin: 6
+    frequency: 5000Hz
+    id: beleuchtung
+  - platform: gpio
+    id: touch_int
+    pin: {pcf8574: expander, number: 2, mode: OUTPUT}
+  - platform: gpio
+    id: power_lcd
+    pin: {pcf8574: expander, number: 3, mode: OUTPUT}
+  - platform: gpio
+    id: reset_lcd
+    pin: {pcf8574: expander, number: 4, mode: OUTPUT}
+
+# Power-up sequence completed synchronously before the display's setup priority.
+# The push button is the active-low P5 of the same expander.
+binary_sensor:
+  - platform: gpio
+    id: druck
+    internal: true
+    pin: {pcf8574: expander, number: 5, mode: INPUT, inverted: true}
+    filters:
+      - delayed_on: 32ms
+      - delayed_off: 32ms
+
+sensor:
+  - platform: rotary_encoder
+    id: ring
+    pin_a: {number: 4, mode: INPUT_PULLUP}
+    pin_b: {number: 42, mode: INPUT_PULLUP}
+    resolution: 1
+    internal: true
+    restore_mode: ALWAYS_ZERO
+
+spi:
+  clk_pin: 2
+  mosi_pin: 1
+display:
+  - platform: st7701s
+    id: lcd
+    auto_clear_enabled: false
+    update_interval: never
+    spi_mode: MODE3
+    color_order: RGB
+    invert_colors: false
+    dimensions: {width: 480, height: 480}
+    cs_pin: 16
+    de_pin: 40
+    hsync_pin: 15
+    vsync_pin: 7
+    pclk_pin: 41
+    data_pins:
+      red: [46, 3, 8, 18, 17]
+      green: [14, 13, 12, 11, 10, 9]
+      blue: [5, 45, 48, 47, 21]
+    hsync_front_porch: 20
+    hsync_pulse_width: 10
+    hsync_back_porch: 10
+    vsync_front_porch: 8
+    vsync_pulse_width: 10
+    vsync_back_porch: 10
+    pclk_frequency: 18MHz
+    pclk_inverted: true
+    init_sequence:
+      - [0x01]
+      - delay 120ms
+      - [0xFF, 0x77, 0x01, 0x00, 0x00, 0x10]
+      - [0xC0, 0x3B, 0x00]
+      - [0xC1, 0x0B, 0x02]
+      - [0xC2, 0x00, 0x02]
+      - [0xCC, 0x10]
+      - [0xCD, 0x08]
+      - [0xB0, 0x02, 0x13, 0x1B, 0x0D, 0x10, 0x05, 0x08, 0x07, 0x07, 0x24, 0x04, 0x11, 0x0E, 0x2C, 0x33, 0x1D]
+      - [0xB1, 0x05, 0x13, 0x1B, 0x0D, 0x11, 0x05, 0x08, 0x07, 0x07, 0x24, 0x04, 0x11, 0x0E, 0x2C, 0x33, 0x1D]
+      - [0xFF, 0x77, 0x01, 0x00, 0x00, 0x11]
+      - [0xB0, 0x5d]
+      - [0xB1, 0x43]
+      - [0xB2, 0x81]
+      - [0xB3, 0x80]
+      - [0xB5, 0x43]
+      - [0xB7, 0x85]
+      - [0xB8, 0x20]
+      - [0xC1, 0x78]
+      - [0xC2, 0x78]
+      - [0xD0, 0x88]
+      - [0xE0, 0x00, 0x00, 0x02]
+      - [0xE1, 0x03, 0xA0, 0x00, 0x00, 0x04, 0xA0, 0x00, 0x00, 0x00, 0x20, 0x20]
+      - [0xE2, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
+      - [0xE3, 0x00, 0x00, 0x11, 0x00]
+      - [0xE4, 0x22, 0x00]
+      - [0xE5, 0x05, 0xEC, 0xA0, 0xA0, 0x07, 0xEE, 0xA0, 0xA0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
+      - [0xE6, 0x00, 0x00, 0x11, 0x00]
+      - [0xE7, 0x22, 0x00]
+      - [0xE8, 0x06, 0xED, 0xA0, 0xA0, 0x08, 0xEF, 0xA0, 0xA0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
+      - [0xEB, 0x00, 0x00, 0x40, 0x40, 0x00, 0x00, 0x00]
+      - [0xEd, 0xFF, 0xFF, 0xFF, 0xBA, 0x0A, 0xBF, 0x45, 0xFF, 0xFF, 0x54, 0xFB, 0xA0, 0xAB, 0xFF, 0xFF, 0xFF]
+      - [0xEF, 0x10, 0x0D, 0x04, 0x08, 0x3F, 0x1F]
+      - [0xFF, 0x77, 0x01, 0x00, 0x00, 0x13]
+      - [0xEF, 0x08]
+      - [0xFF, 0x77, 0x01, 0x00, 0x00, 0x00]
+      - [0x36, 0x08]
+      - [0x3A, 0x60]
+      - [0x11]
+      - delay 100ms
+      - [0x29]
+      - delay 50ms
+
+touchscreen:
+  - platform: cst816
+    id: touch_panel
+    display: lcd
+    reset_pin: {pcf8574: expander, number: 0, mode: OUTPUT}
+    update_interval: 30ms

@@ -41,5 +41,8 @@ screenshots/
 /test_braumeister
 /test_braumeister.exe
 /test_braumeister.pdb
+/test_rotary
+/test_rotary.exe
+/test_rotary.pdb
 /test_mara_x.pdb
 .pytest_cache/

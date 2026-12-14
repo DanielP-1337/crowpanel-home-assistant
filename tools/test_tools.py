@@ -37,7 +37,7 @@ class ProfileTests(unittest.TestCase):
                         self.assertEqual(value.value, value.value.strip())
                         if field.value == "us_format":
                             self.assertIn(value.value, ("true", "false"))
-        for profile in ("crowpanel-haus", "crowpanel-home"):
+        for profile in ("crowpanel-haus", "crowpanel-home", "braumeister-rund"):
             config = yaml.load((root / (profile + ".yaml")).read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
             self.assertEqual(config["substitutions"]["brewer_pairing_key"], "")
             self.assertEqual(config["substitutions"]["node_name"], profile)

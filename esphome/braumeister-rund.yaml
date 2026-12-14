@@ -1,0 +1,39 @@
+# Elecrow DHE03921D, 2.1-inch rotary display. German UI, physical 20L Plus only.
+substitutions:
+  node_name: "braumeister-rund"
+  panel_name: "Braumeister Rund"
+  time_zone: "Europe/Berlin"
+  # To enable control, replace "" below with !include crowpanel-privat/braumeister.key
+  brewer_pairing_key: ""
+
+packages:
+  hardware: !include crowpanel/dhe03921d.yaml
+  brewing_inputs: !include crowpanel/braumeister/entities.yaml
+  brewing: !include crowpanel/braumeister/rotary.yaml
+  # Optional static IPv4. Reserve the address and create the private file first.
+  # network: !include crowpanel-privat/braumeister-rund-network.yaml
+
+esphome:
+  name: ${node_name}
+  friendly_name: ${panel_name}
+
+wifi:
+  <<: !include ../crowpanel-wlan.yaml
+  min_auth_mode: WPA2
+  power_save_mode: none
+  reboot_timeout: 0s
+
+api:
+  id: ha_api
+  encryption:
+    key: !include crowpanel-privat/rund-api.key
+  reboot_timeout: 0s
+
+ota:
+  - platform: esphome
+    password: !include crowpanel-privat/rund-ota.key
+
+time:
+  - platform: homeassistant
+    id: hauszeit
+    timezone: ${time_zone}

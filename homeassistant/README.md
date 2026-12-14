@@ -2,7 +2,7 @@
 
 [Back to the panel and screenshots](../README.md#braumeister-on-the-second-page)
 
-Use this optional Home Assistant adapter to control the physical brewer from the **Display** tab. Both public ESPHome profiles default to **View only**. The Home dashboard, Mara X page, brewer readings, and [Chrome emulator](../README.md#try-the-four-keys-in-chrome) work without this adapter.
+Use this optional Home Assistant adapter to control the physical brewer from the 7-inch **Display** tab or the [2.1-inch rotary display](../docs/rotary.md). All public ESPHome profiles default to **View only**. The Home dashboard, Mara X page, brewer readings, and [Chrome emulator](../README.md#try-the-four-keys-in-chrome) work without this adapter.
 
 ## What you need
 
@@ -60,7 +60,7 @@ Check the configuration and restart **Home Assistant Core** at a convenient time
 
 ### 4. Configure ESPHome
 
-In the existing `substitutions` block of your private [US English](../esphome/crowpanel-home.yaml) or [German](../esphome/crowpanel-haus.yaml) profile, replace the empty `brewer_pairing_key` line. Keep the rest of the block.
+In the existing `substitutions` block of your private [US English](../esphome/crowpanel-home.yaml), [German](../esphome/crowpanel-haus.yaml) or [rotary](../esphome/braumeister-rund.yaml) profile, replace the empty `brewer_pairing_key` line. Keep the rest of the block. When adding a second panel for the same brewer, reuse the menu key and give each panel separate API and OTA keys.
 
 ```yaml
 substitutions:
@@ -71,7 +71,9 @@ Install the profile and the **entire** shared `esphome/crowpanel/` directory tog
 
 ### 5. Check navigation
 
-With the brewer idle, compare **Brew → Display → 20L Plus** with the controller. Wait for **Keys active**. Open **Manual**, compare the two screens, and press the left key to return with both actuators off. You can check the menu path without switching the pump or heater or selecting a recipe.
+On the rotary display, start with the brewer idle. Select **Einstellungen** (settings), press once, then select **Zurück** (back) and press again. Verify the main menu on both the dial and the brewer.
+
+On the 7-inch panel, compare **Brew → Display → 20L Plus** with the idle controller. Wait for **Keys active**. Open **Manual**, compare the two screens, and press the left key to return with both actuators off. You can check the menu path without switching the pump or heater or selecting a recipe.
 
 ## What happens when you tap
 

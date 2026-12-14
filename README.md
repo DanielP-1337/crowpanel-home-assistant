@@ -2,6 +2,15 @@
 
 [English (US)](README.md) · [Deutsch](README.de.md) · [MIT license](LICENSE)
 
+Choose the ESPHome profile for your board. Both Elecrow displays can monitor the same physical Braumeister 20L Plus through Home Assistant and share its menu controls once paired.
+
+| Elecrow display | Resolution | ESPHome profile | Setup |
+| --- | --- | --- | --- |
+| CrowPanel 7″ V3.0 · DIS08070H | 800 × 480 | [English (US)](esphome/crowpanel-home.yaml) · [Deutsch](esphome/crowpanel-haus.yaml) | [Home, Brew and Mara X](#choose-a-profile) |
+| Rotary 2.1″ · DHE03921D | 480 × 480 | [Braumeister Rund](esphome/braumeister-rund.yaml) · German | [Rotary control and touch](docs/rotary.md) |
+
+## CrowPanel 7″
+
 Turn an **Elecrow CrowPanel 7-inch V3.0 (DIS08070H)** into an 800 × 480 landscape touchscreen with ESPHome and LVGL. Use **Home** for weather and lights, **Brew** to monitor or control a Braumeister 20L Plus, and **Mara X** to watch an espresso shot. All three pages run on the ESP32.
 
 [Installation](#choose-a-profile) · [Wi-Fi startup times](#faster-wi-fi-at-startup) · [20L Plus controls](#braumeister-on-the-second-page) · [Pair the brewer](#enable-the-four-keys-on-a-20l-plus) · [Mara X setup](#connect-the-mara-x-sensors) · [Screenshots](#capture-a-screenshot) · [Troubleshooting](#troubleshooting)
@@ -110,7 +119,7 @@ Both layouts ship in each language profile. Tap **Light** or **Dark** just left 
 
 Install **one** profile per panel. The German profile labels the theme button **Hell** or **Dunkel** and the Home Assistant switch **Heller Modus**.
 
-**Upgrading an existing panel?** Update the profile and the entire `esphome/crowpanel/` folder together. Keep both device packages, the language files, both C++ headers, and the two dial images together. Copy your existing node name, entity IDs, time zone, units, and any network override into the new profile. Keep the existing API and OTA keys.
+**Upgrading an existing panel?** Update the profile and the entire `esphome/crowpanel/` folder together. Keep the device packages, language files, C++ headers, and both dial images together. Copy your existing node name, entity IDs, time zone, units, and any network override into the new profile. Keep the existing API and OTA keys.
 
 ## Set up the files
 
@@ -302,7 +311,7 @@ The German deployment passed a six-tap test with the Chrome emulator and BrewCon
 
 Hardware tests on a DIS08070H V3.0 with ESPHome 2026.11.3 used the German deployment. Touch events confirmed both layouts, and the Home Assistant switch tracked each change. The saved light layout returned after an OTA update. Earlier hardware checks covered Wi-Fi startup, time synchronization, sensor readings, hallway light control, and brightness. The public profiles use example entities. The US English layout has been checked in software only.
 
-Use a Python virtual environment with internet access. The ESPHome check generates C++ for both languages in three configurations each. It checks the default DHCP profile, DHCP with paired softkeys, and static IPv4 with paired softkeys.
+Use a Python virtual environment with internet access. The ESPHome check generates C++ for all three profiles, each with default DHCP, DHCP with paired softkeys, and static IPv4 with paired softkeys.
 
 ```sh
 python -m pip install esphome==2026.11.3
@@ -313,11 +322,13 @@ python tools/test_tools.py
 
 The check uses a temporary copy of the public configuration. It stops before firmware compilation and flashing. The offline Python tests cover profile values, confirmation button placement, virtual keys, status decoding, page selection, screenshots, and restore input. Run the [menu adapter tests](homeassistant/README.md#offline-tests) separately.
 
-To test the [brewer touch logic](tools/test_braumeister.cpp), [shot tracking and plug confirmation](tools/test_mara_x.cpp) without a panel, build the C++17 tests with assertions enabled.
+To test the [brewer touch logic](tools/test_braumeister.cpp), [rotary controls](tools/test_rotary.cpp) and [shot tracking and plug confirmation](tools/test_mara_x.cpp) without a panel, build the C++17 tests with assertions enabled.
 
 ```sh
 c++ -std=c++17 tools/test_braumeister.cpp -o test_braumeister
 ./test_braumeister
+c++ -std=c++17 tools/test_rotary.cpp -o test_rotary
+./test_rotary
 c++ -std=c++17 tools/test_mara_x.cpp -o test_mara_x
 ./test_mara_x
 ```

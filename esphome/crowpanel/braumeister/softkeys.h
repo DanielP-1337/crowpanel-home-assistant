@@ -7,7 +7,7 @@
 #endif
 
 namespace brau {
-// Both public profiles ship with an empty value. Pairing requires a Base64-encoded 32-byte key.
+// Public profiles ship with an empty value. Pairing requires a Base64-encoded 32-byte key.
 constexpr bool paired(const char *key) {
   for (int i=0; i<43; ++i) {
     const char c=key[i];

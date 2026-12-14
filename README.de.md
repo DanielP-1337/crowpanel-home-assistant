@@ -2,6 +2,15 @@
 
 [English (US)](README.md) · [Deutsch](README.de.md) · [MIT-Lizenz](LICENSE)
 
+Wähle das ESPHome-Profil passend zur Platine. Beide Elecrow-Displays können über Home Assistant denselben Braumeister 20L Plus anzeigen und nach der Kopplung bedienen.
+
+| Elecrow-Display | Auflösung | ESPHome-Profil | Einrichtung |
+| --- | --- | --- | --- |
+| CrowPanel 7″ V3.0 · DIS08070H | 800 × 480 | [Deutsch](esphome/crowpanel-haus.yaml) · [Englisch](esphome/crowpanel-home.yaml) | [Haus, Braumeister und Mara X](#sprache-auswählen) |
+| Rotary 2,1″ · DHE03921D | 480 × 480 | [Braumeister Rund](esphome/braumeister-rund.yaml) · Deutsch | [Drehregler und Touch](docs/rotary.de.md) |
+
+## CrowPanel 7″
+
 Diese Hausübersicht läuft mit ESPHome und LVGL auf dem **Elecrow CrowPanel 7″ V3.0 (DIS08070H)**. Wechsle per Fingertipp die Ansicht, lies Wetter und Raumklima ab und schalte das Licht in vier Räumen. Mit dem [WLAN-Schnellstart](#schnellerer-wlan-start) lagen im Test nach rund sieben Sekunden alle vier Lichtzustände vor.
 
 | Dunkel · vier hohe Kacheln | Hell · zwei Reihen mit breiten Tasten |
@@ -195,11 +204,18 @@ Die Gerätetests auf dem DIS08070H V3.0 mit ESPHome 2026.11.3 liefen mit der deu
 
 Am echten 20L Plus wurden **Manuell**, die Heizungsrückfrage, **Abbrechen** und die Rückkehr zum Hauptmenü getestet. Die Aufnahmen stammen direkt vom deutschsprachigen Panel. Die [Softwaretests des Menüadapters](homeassistant/README.md#offline-tests) nutzen simulierte Bridge-Antworten.
 
-Die folgenden Befehle in einer virtuellen Python-Umgebung mit Internetzugang prüfen beide Profile mit DHCP und fester IPv4-Adresse. Sie erzeugen den C++-Quellcode mit temporären Testdaten. Dabei wird keine Firmware kompiliert oder installiert.
+Die folgenden Befehle prüfen in einer virtuellen Python-Umgebung mit Internetzugang alle drei Profile. ESPHome erzeugt C++ mit temporären Testdaten für DHCP ohne Kopplung sowie für DHCP und feste IPv4 mit Kopplung. Dabei wird keine Firmware kompiliert oder installiert.
 
 ```sh
 python -m pip install esphome==2026.11.3
 python tools/check.py
+```
+
+Den Drehregler kannst du mit einem C++17-Compiler ohne Hardware testen.
+
+```sh
+c++ -std=c++17 tools/test_rotary.cpp -o test_rotary
+./test_rotary
 ```
 
 ## Quellen und Lizenz

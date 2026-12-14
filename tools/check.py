@@ -1,4 +1,4 @@
-"""Generate both profiles with DHCP, paired softkeys, and optional static IPv4."""
+"""Generate all display profiles with DHCP, paired softkeys, and optional static IPv4."""
 
 import base64
 from pathlib import Path
@@ -9,11 +9,11 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-PROFILES = ("crowpanel-home.yaml", "crowpanel-haus.yaml")
+PROFILES = ("crowpanel-home.yaml", "crowpanel-haus.yaml", "braumeister-rund.yaml")
 
 
 def generate(devices, network):
-    print(f"Checking both profiles with {network}", flush=True)
+    print(f"Checking {len(PROFILES)} profiles with {network}", flush=True)
     subprocess.run(
         [sys.executable, "-m", "esphome", "compile", "--only-generate", *PROFILES],
         cwd=devices,
@@ -36,7 +36,7 @@ def main():
             f'wifi_ssid: "test-network"\nwifi_password: "{secrets.token_hex(16)}"\n',
             encoding="utf-8",
         )
-        for name in ("api.key", "ota.key"):
+        for name in ("api.key", "ota.key", "rund-api.key", "rund-ota.key"):
             key = base64.b64encode(secrets.token_bytes(32)).decode("ascii")
             (private / name).write_text(key + "\n", encoding="utf-8")
 

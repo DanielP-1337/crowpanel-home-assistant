@@ -1,0 +1,388 @@
+# Rotary interface for the physical Braumeister. Bind to the inputs on the DHE03921D.
+esphome:
+  includes:
+    - crowpanel/braumeister/softkeys.h
+    - crowpanel/braumeister/rotary.h
+  on_boot:
+    - priority: -100
+      then:
+        - output.set_level: {id: beleuchtung, level: 75%}
+        - script.execute: refresh_dial
+
+hmac_sha256:
+
+api:
+  on_client_disconnected:
+    - lambda: |-
+        if (!id(ha_api).is_connected_with_state_subscription()) {
+          rund::dial.drop();
+          brau::physical.leave();
+        }
+
+binary_sensor:
+  - id: !extend druck
+    on_press:
+      - script.execute: refresh_dial
+      - lambda: rund::dial.down(rund::Dial::Knob,millis());
+    on_release:
+      - script.execute: refresh_dial
+      - script.execute:
+          id: request_key
+          key_number: !lambda return rund::dial.up(rund::Dial::Knob,millis());
+      - script.execute: refresh_dial
+
+sensor:
+  - id: !extend ring
+    on_clockwise:
+      - lambda: rund::dial.turn(1);
+      - script.execute: refresh_dial
+    on_anticlockwise:
+      - lambda: rund::dial.turn(-1);
+      - script.execute: refresh_dial
+
+touchscreen:
+  - id: !extend touch_panel
+    on_touch:
+      - script.execute: refresh_dial
+      - lambda: rund::dial.down(rund::Dial::Finger,millis(),touch.x,touch.y);
+    on_release:
+      - script.execute: refresh_dial
+      - script.execute:
+          id: request_key
+          key_number: !lambda return rund::dial.up(rund::Dial::Finger,millis());
+      - script.execute: refresh_dial
+
+text_sensor:
+  - platform: homeassistant
+    id: k_temp
+    entity_id: ${bm_real_temperature_entity}
+    internal: true
+  - platform: homeassistant
+    id: k_soll
+    entity_id: ${bm_real_target_entity}
+    internal: true
+  - platform: homeassistant
+    id: k_unit
+    entity_id: ${bm_real_temperature_entity}
+    attribute: unit_of_measurement
+    internal: true
+  - platform: homeassistant
+    id: k_setunit
+    entity_id: ${bm_real_target_entity}
+    attribute: unit_of_measurement
+    internal: true
+  - platform: homeassistant
+    id: k_step
+    entity_id: ${bm_real_step_entity}
+    internal: true
+  - platform: homeassistant
+    id: k_recipe
+    entity_id: ${bm_real_recipe_entity}
+    internal: true
+  - platform: homeassistant
+    id: k_connected
+    entity_id: ${bm_real_connection_entity}
+    internal: true
+  - platform: homeassistant
+    id: k_warning
+    entity_id: ${bm_real_connection_warning_entity}
+    internal: true
+  - platform: homeassistant
+    id: k_alarm
+    entity_id: ${bm_real_alarm_entity}
+    internal: true
+  - platform: homeassistant
+    id: k_plug
+    entity_id: ${bm_plug_entity}
+    internal: true
+  - platform: homeassistant
+    id: k_phase
+    entity_id: ${bm_real_step_entity}
+    attribute: display_phase
+    internal: true
+  - platform: homeassistant
+    id: k_code
+    entity_id: ${bm_real_step_entity}
+    attribute: display_state_code
+    internal: true
+  - platform: homeassistant
+    id: k_keys
+    entity_id: ${bm_real_step_entity}
+    attribute: display_button_labels
+    internal: true
+  - platform: homeassistant
+    id: k_edit
+    entity_id: ${bm_real_step_entity}
+    attribute: display_editor_flags
+    internal: true
+  - platform: homeassistant
+    id: k_pump
+    entity_id: ${bm_real_step_entity}
+    attribute: display_pump_flag
+    internal: true
+  - platform: homeassistant
+    id: k_heat
+    entity_id: ${bm_real_step_entity}
+    attribute: display_heater_flag
+    internal: true
+
+font:
+  - file: "gfonts://Roboto@500"
+    id: klein
+    size: 18
+    bpp: 4
+    glyphsets: []
+    glyphs: " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:/-%äöüßÄÖÜ°·–—!?+()&'´#=…<>−"
+  - file: "gfonts://Roboto@500"
+    id: normaltext
+    size: 22
+    bpp: 4
+    glyphsets: []
+    glyphs: " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:/-%äöüßÄÖÜ°·–—!?+()&'´#=…<>−"
+  - file: "gfonts://Roboto@700"
+    id: betont
+    size: 26
+    bpp: 4
+    glyphsets: []
+    glyphs: " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:/-%äöüßÄÖÜ°·–—!?+()&'´#=…<>−"
+  - file: "gfonts://Roboto@700"
+    id: grosszahl
+    size: 72
+    bpp: 4
+    glyphsets: []
+    glyphs: " 0123456789.,-%—°CF"
+
+lvgl:
+  displays: [lcd]
+  touchscreens: [touch_panel]
+  buffer_size: 100%
+  default_font: normaltext
+  bg_color: 0x091622
+  theme:
+    obj:
+      pad_all: 0
+      border_width: 0
+      radius: 0
+      scrollable: false
+      clickable: false
+      bg_color: 0x091622
+    label:
+      text_color: 0xF5F7FF
+      text_align: CENTER
+      clickable: false
+  pages:
+    - id: brauen
+      bg_color: 0x091622
+      scrollable: false
+      widgets:
+        - arc:
+            id: skala
+            x: 11
+            y: 11
+            width: 458
+            height: 458
+            start_angle: 124
+            end_angle: 56
+            min_value: 0
+            max_value: 100
+            value: 0
+            adjustable: false
+            arc_width: 10
+            arc_color: 0x20384B
+            indicator:
+              arc_color: 0x4EE0C1
+              arc_width: 10
+        - label: {id: titel, x: 113, y: 44, width: 254, text: "BRAUMEISTER  ·  20L PLUS", text_font: klein, text_color: 0xFFBD55}
+        - label: {id: zustand, x: 80, y: 79, width: 320, text: "Verbinden …", text_font: betont, long_mode: DOT}
+        - label: {id: wert, x: 45, y: 110, width: 390, text: "—", text_font: grosszahl}
+        - label: {id: ziel, x: 58, y: 198, width: 364, text: "", text_color: 0x5EE2CC}
+        - obj: {id: pumpe_bg, x: 64, y: 244, width: 171, height: 44, radius: 22, bg_color: 0x192F40}
+        - obj: {id: heizung_bg, x: 245, y: 244, width: 171, height: 44, radius: 22, bg_color: 0x192F40}
+        - label: {id: pumpe, x: 64, y: 254, width: 171, text: "Pumpe  —", text_font: klein}
+        - label: {id: heizung, x: 245, y: 254, width: 171, text: "Heizung  —", text_font: klein}
+        - label: {id: rezept, x: 58, y: 301, width: 364, text: "", text_font: klein, text_color: 0xBED1E1, long_mode: DOT}
+        - obj: {id: taste_bg, x: 122, y: 344, width: 236, height: 60, radius: 30, bg_color: 0xFFBB55}
+        - label: {id: taste, x: 128, y: 358, width: 224, text: "Status", text_font: betont, text_color: 0x091622, long_mode: DOT}
+        - label: {id: links, x: 69, y: 357, width: 46, text: "<", text_font: betont, text_color: 0xFFBB55}
+        - label: {id: rechts, x: 365, y: 357, width: 46, text: ">", text_font: betont, text_color: 0xFFBB55}
+        - label: {id: hinweis, x: 130, y: 418, width: 220, text: "Drehen · Drücken", text_font: klein, text_color: 0xA4C0D2}
+        - obj:
+            id: rueckfrage
+            hidden: true
+            width: 480
+            height: 480
+            x: 0
+            y: 0
+            bg_color: 0x141C28
+            widgets:
+              - label: {x: 100, y: 54, width: 280, text: "20L PLUS  ·  BESTÄTIGUNG", text_font: klein, text_color: 0xFFBD55}
+              - label: {id: frage, x: 69, y: 100, width: 342, height: 78, text: "", text_font: betont, long_mode: WRAP}
+              - label: {id: details, x: 54, y: 184, width: 372, height: 110, text: "", text_color: 0xE2E9F1, long_mode: WRAP}
+              - obj: {id: nein_bg, x: 72, y: 305, width: 160, height: 70, radius: 35, bg_color: 0x5EE2CC}
+              - obj: {id: ja_bg, x: 248, y: 305, width: 160, height: 70, radius: 35, bg_color: 0x26374A}
+              - label: {id: nein, x: 72, y: 326, width: 160, text: "Abbrechen"}
+              - label: {id: ja, x: 248, y: 326, width: 160, text: "Bestätigen"}
+              - label: {id: zeit, x: 117, y: 397, width: 246, text: "", text_font: klein, text_color: 0xFFBD55}
+
+interval:
+  - interval: 200ms
+    then:
+      - script.execute: refresh_dial
+
+script:
+  - id: request_key
+    parameters:
+      key_number: int
+    then:
+      - if:
+          condition:
+            lambda: |-
+              auto &k=brau::physical;
+              const auto clock=id(hauszeit).now();
+              if (!brau::paired("${brewer_pairing_key}") || key_number<0 ||
+                  (key_number==0 && !rund::dial.poll_due(millis())) ||
+                  !clock.is_valid() || !id(ha_api).is_connected_with_state_subscription() ||
+                  rund::dial.info || rund::dial.frame.screen()!=k.screen ||
+                  !k.begin(key_number,millis())) return false;
+              k.sign("${brewer_pairing_key}",false,clock.timestamp,esphome::random_uint32(),esphome::random_uint32());
+              return true;
+          then:
+            - script.execute:
+                id: ha_request
+                auftrag: !lambda return brau::physical.in_flight;
+
+  - id: ha_request
+    mode: parallel
+    max_runs: 2
+    parameters:
+      auftrag: int
+    then:
+      - homeassistant.action:
+          action: braumeister_menu.crowpanel_key
+          data:
+            packet: !lambda return brau::physical.packet;
+          capture_response: true
+          on_success:
+            - lambda: |-
+                const auto data=response["response"].as<JsonObjectConst>();
+                const char *result=data["result"] | "error";
+                auto &k=brau::physical;
+                if (k.finish(auftrag,millis(),result, data["view"] | "",data["title"] | "",
+                             data["hint"] | "",data["label"] | "",data["mask"] | 0)) {
+                  for(int i=0;i<4;i++) k.captions[i]=data["captions"][i] | "";
+                }
+                ESP_LOGI("braurad","20L Plus %s, Maske %d",result,k.mask);
+          on_error:
+            - lambda: |-
+                brau::physical.finish(auftrag,millis(),"error","","","","");
+                ESP_LOGW("braurad","Keine Antwort auf Menüdienst");
+
+  - id: refresh_dial
+    then:
+      - lambda: |-
+          if (!id(titel)) return;
+          using rund::clean;
+          using std::string;
+          auto &d=rund::dial;
+          auto &k=brau::physical;
+          const uint32_t now=millis();
+          rund::Frame f;
+          f.wifi=wifi::global_wifi_component->is_connected();
+          f.ha=id(ha_api).is_connected_with_state_subscription();
+          f.clock=id(hauszeit).now().is_valid();
+          f.paired=brau::paired("${brewer_pairing_key}");
+          f.off=clean(id(k_plug).state.c_str())=="off";
+          f.online=clean(id(k_connected).state.c_str())=="online" && clean(id(k_warning).state.c_str())=="off";
+          f.alarm=clean(id(k_alarm).state.c_str())=="on";
+          f.step=clean(id(k_step).state.c_str());
+          f.code=clean(id(k_code).state.c_str());
+          f.phase=clean(id(k_phase).state.c_str());
+          f.recipe=clean(id(k_recipe).state.c_str());
+          f.keys=clean(id(k_keys).state.c_str());
+          f.flags=clean(id(k_edit).state.c_str());
+          f.pump=clean(id(k_pump).state.c_str());
+          f.heat=clean(id(k_heat).state.c_str());
+          f.unit=clean(id(k_unit).state.c_str());
+          f.set_unit=clean(id(k_setunit).state.c_str());
+          f.temp=rund::number(clean(id(k_temp).state.c_str()));
+          f.target=rund::number(clean(id(k_soll).state.c_str()));
+          d.update(f,now);
+          const bool live=f.live();
+          const bool dialog=k.dialog() && !k.busy();
+          const bool usable=k.enabled(now) && d.ready(d.selected);
+          auto label=[](lv_obj_t *o,const string &s){
+            if(strcmp(lv_label_get_text(o),s.c_str())) lv_label_set_text(o,s.c_str());
+          };
+          auto bg=[](lv_obj_t *o,uint32_t c){
+            const auto v=lv_color_hex(c);
+            if(!lv_color_eq(lv_obj_get_style_bg_color(o,LV_PART_MAIN),v)) lv_obj_set_style_bg_color(o,v,0);
+          };
+          auto fg=[](lv_obj_t *o,uint32_t c){
+            const auto v=lv_color_hex(c);
+            if(!lv_color_eq(lv_obj_get_style_text_color(o,LV_PART_MAIN),v)) lv_obj_set_style_text_color(o,v,0);
+          };
+          auto show=[](lv_obj_t *o,bool visible){
+            if(lv_obj_is_hidden(o)==visible) lv_obj_set_hidden(o,!visible);
+          };
+          static int old_light=-1;
+          if(old_light!=d.brightness) {
+            old_light=d.brightness;
+            id(beleuchtung).set_level(d.brightness/100.0f);
+            ESP_LOGI("braurad","Helligkeit %d %%",old_light);
+          }
+          static string last;
+          const string state=(f.wifi?string("WLAN "):string("Suche "))+ (f.ha?"HA ":"") + f.status() + " / " + d.status();
+          if(last!=state) {
+            last=state;
+            ESP_LOGI("braurad","%s",last.c_str());
+          }
+          show(id(rueckfrage),dialog);
+          if(dialog) {
+            label(id(frage),k.question);
+            label(id(details),k.hint);
+            bg(id(nein_bg),d.yes?0x26374A:0x5EE2CC);
+            bg(id(ja_bg),d.yes?0xFFBB55:0x26374A);
+            fg(id(nein),d.yes?0xFFFFFF:0x091622);
+            fg(id(ja),d.yes?0x091622:0xFFFFFF);
+            label(id(zeit),"Abbruch in "+std::to_string((7500U-(now-k.asked)+999U)/1000U)+" s");
+            return;
+          }
+          const float celsius=(f.unit=="°F" || f.unit=="F")?(f.temp-32.0f)/1.8f:f.temp;
+          int level=d.info?d.brightness:(live && std::isfinite(celsius)?int(std::max(0.0f,std::min(celsius,100.0f))+0.5f):0);
+          static int old_level=-1;
+          if (level!=old_level) { lv_arc_set_value(id(skala),level); old_level=level; }
+          label(id(zustand),d.info?"Helligkeit":f.status());
+          fg(id(zustand),!d.info && live && f.alarm ? 0xFF816B:0xF5F7FF);
+          label(id(wert),d.info?std::to_string(d.brightness)+" %":live?rund::degrees(f.temp,f.unit):"—");
+          label(id(ziel),d.info?"Am Ring einstellen":live?"Soll  "+rund::degrees(f.target,f.set_unit.empty()?f.unit:f.set_unit):
+            !f.wifi?"WLAN wird gesucht":!f.ha?"Home Assistant koppeln":"Home Assistant verbunden");
+          auto actuator=[&](lv_obj_t *o,lv_obj_t *box,const string &name,const string &flag,char on,uint32_t color){
+            const bool active=live && flag.size()==1 && flag[0]==on;
+            const bool inactive=live && (flag=="q" || flag=="i");
+            const bool off=live && (flag=="p" || flag=="h");
+            label(o,name+(active?"  EIN":inactive?"  Pause":off?"  Aus":"  —"));
+            bg(box,active?color:0x192F40); fg(o,active?0x091622:0xBED1E1);
+          };
+          if(d.info) {
+            label(id(pumpe),f.wifi?"WLAN  OK":"WLAN  —");
+            label(id(heizung),f.ha?"HA  OK":"HA  —");
+            bg(id(pumpe_bg),0x192F40); bg(id(heizung_bg),0x192F40);
+            fg(id(pumpe),0xBED1E1); fg(id(heizung),0xBED1E1);
+          } else {
+            actuator(id(pumpe),id(pumpe_bg),"Pumpe",f.pump,'P',0x5EE2CC);
+            actuator(id(heizung),id(heizung_bg),"Heizung",f.heat,'H',0xFF9A5E);
+          }
+          const string extra=!k.detail.empty()?k.detail:!f.recipe.empty()?f.recipe:f.phase;
+          label(id(rezept),d.info?f.status():!live?"":k.error?"Keine Bestätigung · Gerät prüfen":extra);
+          label(id(taste),d.info?"Zurück":usable?f.caption(d.selected,k):
+            k.busy()||(!k.screen.empty() && k.refresh)?d.status():k.mask?"Bitte warten":"Status");
+          bg(id(taste_bg),d.info || usable ? 0xFFBB55:0x28455D);
+          fg(id(taste),d.info || usable ? 0x091622:0xE2E9F1);
+          const bool arrows=d.info || (usable && (k.mask & (k.mask-1)));
+          label(id(links),arrows?"<":""); label(id(rechts),arrows?">":"");
+          label(id(hinweis),d.info?"Drücken":usable?"Drehen · Drücken":live?d.status():"Zum Öffnen drücken");
+      - if:
+          condition:
+            lambda: return rund::dial.poll_due(millis());
+          then:
+            - script.execute: {id: request_key, key_number: 0}

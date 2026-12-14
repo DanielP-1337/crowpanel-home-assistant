@@ -1,0 +1,24 @@
+# Braumeister dial · Elecrow DHE03921D
+
+[Deutsch](rotary.de.md) · [Back to display profiles](../README.md)
+
+The 2.1-inch rotary display shows actual and target temperatures, the current step, recipe, pump and heater for a physical Braumeister 20L Plus. The interface is in German and starts in **Nur Anzeige** (view only). It needs Wi-Fi and Home Assistant.
+
+## Setup
+
+1. Check for **DHE03921D** with 16 MB of flash and back up the factory firmware before the first installation. Copy [braumeister-rund.yaml](../esphome/braumeister-rund.yaml) and [crowpanel/](../esphome/crowpanel/) into `esphome/`. Place [crowpanel-wlan.yaml](../crowpanel-wlan.yaml) next to the main `secrets.yaml` containing `wifi_ssid` and `wifi_password`. Preserve any existing private entity mappings.
+2. In your copy of [entities.yaml](../esphome/crowpanel/braumeister/entities.yaml), map the `bm_real_*` entries to a single 20L Plus. The connection must report `online` and the connection warning must report `off`. The current step supplies the menu and button attributes. The optional smart plug `bm_plug_entity` is read-only.
+3. For a new device, run `openssl rand -base64 32` twice. Save one line in `esphome/crowpanel-privat/rund-api.key` and the other in `esphome/crowpanel-privat/rund-ota.key`. Install **braumeister-rund** over USB from ESPHome Device Builder. Pair it in Home Assistant with the key in `rund-api.key`.
+4. **Optional controls** – Follow the [20L Plus pairing guide](../homeassistant/README.md#pair-the-panel). If your 7-inch panel is already paired with this brewer, keep the same menu key. Set `brewer_pairing_key: !include crowpanel-privat/braumeister.key` in your private rotary profile, install it, and enable **Allow the device to perform Home Assistant actions** for the dial. This permission covers other actions too. The profile only calls `braumeister_menu.crowpanel_key`.
+
+## Controls
+
+| Input | Result |
+| --- | --- |
+| Turn the ring or tap the arrows | Browse the enabled keys. Press briefly or tap the bottom button to request the selected action. |
+| Respond to a prompt | **Abbrechen** (cancel) is preselected. Turn clockwise and press, or tap **Bestätigen** (confirm). Confirmation opens after 0.6 seconds and expires after 7.5 seconds. |
+| Tap the temperature or hold the knob for about one second and release | Turn to adjust brightness from 10% to 100%. Tap or press to return. |
+
+## Tested behavior
+
+On a physical 20L Plus with the display running ESPHome 2026.11.3, the hardware test covered rotation, push, touch, brightness and **Hauptmenü → Einstellungen → Zurück** (main menu → settings → back). The [offline tests](../tools/test_rotary.cpp) also simulate confirmation prompts and connection loss.
