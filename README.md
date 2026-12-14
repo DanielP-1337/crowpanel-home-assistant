@@ -15,6 +15,15 @@ Choose the ESPHome profile for your board. Both Elecrow displays can monitor the
 
 ## Rotary 2.1″
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/3d/rotary-en.webp">
+  <img src="docs/3d/rotary-en.gif" alt="Turn the ring to Einstellungen, press briefly, tap the temperature display, turn the ring to adjust brightness, then press twice to return to the main menu.">
+</picture>
+
+[Open GIF](docs/3d/rotary-en.gif) · [View the step-by-step stills](docs/3d/README.md#rotary-dial)
+
+The animation uses three original screenshots. The “Manuell” selection and the 80–90% brightness steps are simulated using the firmware’s behavior.
+
 Turn the ring to select a key, press to request it, or tap the temperature to adjust the backlight. The [gallery of five 480 × 480 screenshots](docs/rotary.md#screenshots) shows the German display paired with a physical 20L Plus. The 2.0 °C reading comes from a test with a 1 kΩ resistor.
 
 | Main menu | Test reading | Manual mode | Brightness |

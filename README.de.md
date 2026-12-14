@@ -15,6 +15,15 @@ Wähle das ESPHome-Profil passend zur Platine. Beide Elecrow-Displays können ü
 
 ## Rotary 2,1″
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/3d/rotary-de.webp">
+  <img src="docs/3d/rotary-de.gif" alt="Am Ring Einstellungen wählen, kurz drücken, die Temperaturanzeige antippen, die Helligkeit am Ring ändern und zweimal kurz drücken, um ins Hauptmenü zurückzukehren.">
+</picture>
+
+[GIF öffnen](docs/3d/rotary-de.gif) · [Anleitung mit Standbildern](docs/3d/README.de.md#drehregler)
+
+Die Animation nutzt drei Originalaufnahmen. Die Auswahl „Manuell“ und die Helligkeitsstufen von 80 bis 90 % sind nach dem Verhalten der Firmware nachgebildet.
+
 Am Ring eine Taste auswählen und kurz drücken. Ein Tipp auf die Temperatur öffnet die Helligkeitseinstellung. Die [Galerie mit fünf Originalaufnahmen](docs/rotary.de.md#screenshots) zeigt das runde Display am echten 20L Plus. Die 2,0 °C stammen aus einem Test mit einem 1-kΩ-Widerstand.
 
 | Hauptmenü | Testwert | Manuell | Helligkeit |
