@@ -133,6 +133,15 @@ The panel saves the last espresso across restarts. It needs to see the pump star
 
 Switch between two layouts with a tap. [Fast Connect](#faster-wi-fi-at-startup) brought all four light states back in about seven seconds on the test network.
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/3d/dashboard-en.webp">
+  <img src="docs/3d/dashboard-en.gif" alt="Check the indoor climate, tap Dining room to turn the light on, switch to Light mode and tap Dining room again to turn it off. Tap the percentage to cycle from 75% through 42%, 18% and 100% back to 75%. Tap Dark to restore the original layout.">
+</picture>
+
+[Open GIF](docs/3d/dashboard-en.gif) · [View the controls in a still image](docs/3d/dashboard-en.webp) · [Adjust the layout and brightness](#switch-between-light-and-dark-mode)
+
+*The animation uses sample readings from the two previews below. It shows the current header and simulates switching the dining room light and dimming the screen.*
+
 | Dark mode · four tall tiles | Light mode · two rows of wide buttons |
 | :---: | :---: |
 | [![Dark dashboard with four room tiles in a row](docs/dashboard-dark-en.png)](docs/dashboard-dark-en.png) | [![Light dashboard with four room buttons in a two-by-two grid](docs/dashboard-light-en.png)](docs/dashboard-light-en.png) |

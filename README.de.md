@@ -43,7 +43,18 @@ Mit **Abbrechen** schließt du die Rückfrage, und die Heizung bleibt aus. **Abb
 
 *Das GIF zeigt die Seite **Brauen** und kombiniert fünf Originalaufnahmen. Kopfzeile und Countdown sind der aktuellen Firmware nachempfunden.*
 
+## Hausübersicht
+
 Diese Hausübersicht läuft mit ESPHome und LVGL auf dem **Elecrow CrowPanel 7″ V3.0 (DIS08070H)**. Wechsle per Fingertipp die Ansicht, lies Wetter und Raumklima ab und schalte das Licht in vier Räumen. Mit dem [WLAN-Schnellstart](#schnellerer-wlan-start) lagen im Test nach rund sieben Sekunden alle vier Lichtzustände vor.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/3d/dashboard-de.webp">
+  <img src="docs/3d/dashboard-de.gif" alt="Raumklima ablesen, auf „Esszimmer“ tippen, mit „Hell“ die Ansicht wechseln und das Licht wieder ausschalten. Die Prozenttaste schaltet von 75 % über 42 %, 18 % und 100 % zurück auf 75 %. „Dunkel“ stellt die erste Ansicht wieder her.">
+</picture>
+
+[GIF öffnen](docs/3d/dashboard-de.gif) · [Bedienung im Standbild](docs/3d/dashboard-de.webp) · [Ansicht und Helligkeit einstellen](#zwischen-hell-und-dunkel-wechseln)
+
+*Die Animation nutzt die Beispielwerte der beiden Vorschauen unten. Sie zeigt die aktuelle Kopfzeile und simuliert das Schalten des Esszimmerlichts und das Dimmen des Displays.*
 
 | Dunkel · vier hohe Kacheln | Hell · zwei Reihen mit breiten Tasten |
 | :---: | :---: |
