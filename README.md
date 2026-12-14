@@ -2,6 +2,49 @@
 
 [English (US)](README.md) · [Deutsch](README.de.md) · [MIT license](LICENSE)
 
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="#rotary-21">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="docs/3d/rotary-en.webp">
+          <img width="100%" src="docs/3d/rotary-en.gif" alt="Turn the ring to Einstellungen, press briefly, tap the temperature display, turn the ring to adjust brightness, then press twice to return to the main menu.">
+        </picture><br>
+        <strong>Braumeister</strong> · Rotary 2.1″
+      </a>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="#crowpanel-7">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="docs/3d/touch-en.webp">
+          <img width="100%" src="docs/3d/crowpanel-7-en.gif" alt="On the Brew page, switch from the Upgrade Kit to the 20L Plus, open manual mode, cancel the heater prompt, return to the main menu and select the Upgrade Kit again.">
+        </picture><br>
+        <strong>Braumeister</strong> · CrowPanel 7″
+      </a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="#home-dashboard">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="docs/3d/dashboard-en.webp">
+          <img width="100%" src="docs/3d/dashboard-en.gif" alt="Check the indoor climate, tap Dining room to turn the light on, switch to Light mode and tap Dining room again to turn it off. Tap the percentage to cycle from 75% through 42%, 18% and 100% back to 75%. Tap Dark to restore the original layout.">
+        </picture><br>
+        <strong>Home dashboard</strong> · CrowPanel 7″
+      </a>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="#lelit-mara-x-on-the-third-page">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="docs/3d/mara-x-en.webp">
+          <img width="100%" src="docs/3d/mara-x-en.gif" alt="On the 7-inch CrowPanel, switch from the Mara X overview to Shot, Water and Power, open the smart plug prompt, tap Cancel and return to Overview.">
+        </picture><br>
+        <strong>Lelit Mara X</strong> · CrowPanel 7″
+      </a>
+    </td>
+  </tr>
+</table>
+
 Choose the ESPHome profile for your board. Both Elecrow displays can monitor the same physical Braumeister 20L Plus through Home Assistant and share its menu controls once paired.
 
 [![3D view of both Elecrow displays. The panel shows the Upgrade Kit at 21.8 °C and the dial shows 75% brightness.](docs/3d/crowpanels.webp)](docs/3d/README.md)
@@ -15,11 +58,6 @@ Choose the ESPHome profile for your board. Both Elecrow displays can monitor the
 
 ## Rotary 2.1″
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/3d/rotary-en.webp">
-  <img src="docs/3d/rotary-en.gif" alt="Turn the ring to Einstellungen, press briefly, tap the temperature display, turn the ring to adjust brightness, then press twice to return to the main menu.">
-</picture>
-
 [Open GIF](docs/3d/rotary-en.gif) · [View the step-by-step stills](docs/3d/README.md#rotary-dial)
 
 The animation uses three original screenshots. The “Manuell” selection and the 80–90% brightness steps are simulated using the firmware’s behavior.
@@ -31,11 +69,6 @@ Turn the ring to select a key, press to request it, or tap the temperature to ad
 | [![20L Plus main menu with Settings selected](docs/rotary-main-de.png)](docs/rotary-main-de.png) | [![Main menu showing a 2.0 °C test reading in view-only mode](docs/rotary-reading-de.png)](docs/rotary-reading-de.png) | [![Manual mode with a 38.0 °C target, pump and heater off](docs/rotary-manual-de.png)](docs/rotary-manual-de.png) | [![Brightness at 75 percent with Wi-Fi and Home Assistant connected](docs/rotary-brightness-de.png)](docs/rotary-brightness-de.png) |
 
 ## CrowPanel 7″
-
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/3d/touch-en.webp">
-  <img src="docs/3d/crowpanel-7-en.gif" alt="On the Brew page, switch from the Upgrade Kit to the 20L Plus, open manual mode, cancel the heater prompt, return to the main menu and select the Upgrade Kit again.">
-</picture>
 
 [Open GIF](docs/3d/crowpanel-7-en.gif) · [View the step-by-step stills](docs/3d/README.md#touch-controls) · [Pair the 20L Plus](#enable-the-four-keys-on-a-20l-plus)
 
@@ -103,11 +136,6 @@ The screenshots are unedited 800 × 480 captures from the German installation. *
 
 Tap **Mara X** in the Home header. The button shows the machine's current status. Use the four tabs along the bottom to switch views and **Home** in the upper right to return to the dashboard.
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/3d/mara-x-en.webp">
-  <img src="docs/3d/mara-x-en.gif" alt="On the 7-inch CrowPanel, switch from the Mara X overview to Shot, Water and Power, open the smart plug prompt, tap Cancel and return to Overview.">
-</picture>
-
 [Open GIF](docs/3d/mara-x-en.gif) · [View the last shot as a still image](docs/3d/README.md#lelit-mara-x)
 
 *The animation uses the four German screenshots below. The smart plug confirmation prompt is simulated from the firmware. Tapping “Abbrechen” (Cancel) leaves the plug on.*
@@ -132,11 +160,6 @@ The panel saves the last espresso across restarts. It needs to see the pump star
 ## Home dashboard
 
 Switch between two layouts with a tap. [Fast Connect](#faster-wi-fi-at-startup) brought all four light states back in about seven seconds on the test network.
-
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/3d/dashboard-en.webp">
-  <img src="docs/3d/dashboard-en.gif" alt="Check the indoor climate, tap Dining room to turn the light on, switch to Light mode and tap Dining room again to turn it off. Tap the percentage to cycle from 75% through 42%, 18% and 100% back to 75%. Tap Dark to restore the original layout.">
-</picture>
 
 [Open GIF](docs/3d/dashboard-en.gif) · [View the controls in a still image](docs/3d/dashboard-en.webp) · [Adjust the layout and brightness](#switch-between-light-and-dark-mode)
 

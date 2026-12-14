@@ -2,6 +2,49 @@
 
 [English (US)](README.md) · [Deutsch](README.de.md) · [MIT-Lizenz](LICENSE)
 
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="#rotary-21">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="docs/3d/rotary-de.webp">
+          <img width="100%" src="docs/3d/rotary-de.gif" alt="Am Ring Einstellungen wählen, kurz drücken, die Temperaturanzeige antippen, die Helligkeit am Ring ändern und zweimal kurz drücken, um ins Hauptmenü zurückzukehren.">
+        </picture><br>
+        <strong>Braumeister</strong> · Rotary 2,1″
+      </a>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="#crowpanel-7">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="docs/3d/touch-de.webp">
+          <img width="100%" src="docs/3d/crowpanel-7-de.gif" alt="Auf der Seite Brauen vom Upgrade-Kit zum 20L Plus wechseln, Manuell öffnen, die Rückfrage zu „Heizung ein“ abbrechen, mit „Abbruch“ ins Hauptmenü zurückkehren und das Upgrade-Kit wählen.">
+        </picture><br>
+        <strong>Braumeister</strong> · CrowPanel 7″
+      </a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="#hausübersicht">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="docs/3d/dashboard-de.webp">
+          <img width="100%" src="docs/3d/dashboard-de.gif" alt="Raumklima ablesen, auf „Esszimmer“ tippen, mit „Hell“ die Ansicht wechseln und das Licht wieder ausschalten. Die Prozenttaste schaltet von 75 % über 42 %, 18 % und 100 % zurück auf 75 %. „Dunkel“ stellt die erste Ansicht wieder her.">
+        </picture><br>
+        <strong>Hausübersicht</strong> · CrowPanel 7″
+      </a>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="#lelit-mara-x-auf-seite-3">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="docs/3d/mara-x-de.webp">
+          <img width="100%" src="docs/3d/mara-x-de.gif" alt="Auf dem 7-Zoll-CrowPanel von der Mara-X-Übersicht zu Bezug, Wasser und Strom wechseln, die Smartplug-Rückfrage öffnen, Abbrechen antippen und zur Übersicht zurückkehren.">
+        </picture><br>
+        <strong>Lelit Mara X</strong> · CrowPanel 7″
+      </a>
+    </td>
+  </tr>
+</table>
+
 Wähle das ESPHome-Profil passend zur Platine. Beide Elecrow-Displays können über Home Assistant denselben Braumeister 20L Plus anzeigen und nach der Kopplung bedienen.
 
 [![3D-Ansicht beider Elecrow-Displays. Links zeigt das CrowPanel das Upgrade-Kit mit 21,8 °C, rechts zeigt der Drehregler 75 % Helligkeit.](docs/3d/crowpanels.webp)](docs/3d/README.de.md)
@@ -15,11 +58,6 @@ Wähle das ESPHome-Profil passend zur Platine. Beide Elecrow-Displays können ü
 
 ## Rotary 2,1″
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/3d/rotary-de.webp">
-  <img src="docs/3d/rotary-de.gif" alt="Am Ring Einstellungen wählen, kurz drücken, die Temperaturanzeige antippen, die Helligkeit am Ring ändern und zweimal kurz drücken, um ins Hauptmenü zurückzukehren.">
-</picture>
-
 [GIF öffnen](docs/3d/rotary-de.gif) · [Anleitung mit Standbildern](docs/3d/README.de.md#drehregler)
 
 Die Animation nutzt drei Originalaufnahmen. Die Auswahl „Manuell“ und die Helligkeitsstufen von 80 bis 90 % sind nach dem Verhalten der Firmware nachgebildet.
@@ -32,11 +70,6 @@ Am Ring eine Taste auswählen und kurz drücken. Ein Tipp auf die Temperatur öf
 
 ## CrowPanel 7″
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/3d/touch-de.webp">
-  <img src="docs/3d/crowpanel-7-de.gif" alt="Auf der Seite Brauen vom Upgrade-Kit zum 20L Plus wechseln, Manuell öffnen, die Rückfrage zu „Heizung ein“ abbrechen, mit „Abbruch“ ins Hauptmenü zurückkehren und das Upgrade-Kit wählen.">
-</picture>
-
 [GIF öffnen](docs/3d/crowpanel-7-de.gif) · [Anleitung mit Standbildern](docs/3d/README.de.md#touchbedienung) · [20L Plus koppeln](#vier-tasten-am-echten-20l-plus)
 
 Mit **Abbrechen** schließt du die Rückfrage, und die Heizung bleibt aus. **Abbruch** führt dich aus dem manuellen Betrieb zurück ins Hauptmenü.
@@ -46,11 +79,6 @@ Mit **Abbrechen** schließt du die Rückfrage, und die Heizung bleibt aus. **Abb
 ## Hausübersicht
 
 Diese Hausübersicht läuft mit ESPHome und LVGL auf dem **Elecrow CrowPanel 7″ V3.0 (DIS08070H)**. Wechsle per Fingertipp die Ansicht, lies Wetter und Raumklima ab und schalte das Licht in vier Räumen. Mit dem [WLAN-Schnellstart](#schnellerer-wlan-start) lagen im Test nach rund sieben Sekunden alle vier Lichtzustände vor.
-
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/3d/dashboard-de.webp">
-  <img src="docs/3d/dashboard-de.gif" alt="Raumklima ablesen, auf „Esszimmer“ tippen, mit „Hell“ die Ansicht wechseln und das Licht wieder ausschalten. Die Prozenttaste schaltet von 75 % über 42 %, 18 % und 100 % zurück auf 75 %. „Dunkel“ stellt die erste Ansicht wieder her.">
-</picture>
 
 [GIF öffnen](docs/3d/dashboard-de.gif) · [Bedienung im Standbild](docs/3d/dashboard-de.webp) · [Ansicht und Helligkeit einstellen](#zwischen-hell-und-dunkel-wechseln)
 
@@ -67,11 +95,6 @@ Die [gemeinsame Konfiguration](esphome/crowpanel/dashboard.yaml) ist für das kl
 ## Lelit Mara X auf Seite 3
 
 **Mara X** in der Kopfzeile öffnet die Kaffeemaschine. **Haus** oben rechts führt zurück. Die vier Aufnahmen stammen direkt aus dem Bildspeicher des deutschen Panels und lassen sich in voller Größe öffnen.
-
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/3d/mara-x-de.webp">
-  <img src="docs/3d/mara-x-de.gif" alt="Auf dem 7-Zoll-CrowPanel von der Mara-X-Übersicht zu Bezug, Wasser und Strom wechseln, die Smartplug-Rückfrage öffnen, Abbrechen antippen und zur Übersicht zurückkehren.">
-</picture>
 
 [GIF öffnen](docs/3d/mara-x-de.gif) · [Letzten Espresso im Standbild ansehen](docs/3d/README.de.md#lelit-mara-x)
 
