@@ -1,0 +1,97 @@
+# Snapshot of the single 480 x 480 LVGL draw buffer on the DHE03921D.
+# The encrypted ESPHome client requests one frame, then reads bounded RGB565 runs.
+esphome:
+  includes:
+    - <esp_heap_caps.h>
+
+globals:
+  - id: dial_pixels
+    type: "uintptr_t"
+    initial_value: "0"
+  - id: dial_ticket
+    type: "int"
+    initial_value: "0"
+  - id: dial_seen
+    type: "uint32_t"
+    initial_value: "0"
+
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          if (id(dial_pixels) && millis() - id(dial_seen) >= 15000U) {
+            heap_caps_free(reinterpret_cast<void *>(id(dial_pixels)));
+            id(dial_pixels) = 0;
+            id(dial_ticket) = 0;
+          }
+
+api:
+  actions:
+    - action: lcd_capture
+      supports_response: only
+      variables:
+        ticket: int
+        offset: int
+      then:
+        - api.respond:
+            data: |-
+              constexpr int side = 480;
+              constexpr int total = side * side;
+              constexpr size_t bytes = total * sizeof(uint16_t);
+              root["ok"] = false;
+              if (ticket <= 0 || offset < -1 || offset >= total) return;
+              auto *pixels = reinterpret_cast<uint16_t *>(id(dial_pixels));
+              if (offset == -1) {
+                if (ticket == id(dial_ticket) && pixels) {
+                  heap_caps_free(pixels);
+                  id(dial_pixels) = 0;
+                  id(dial_ticket) = 0;
+                }
+                root["ok"] = true;
+                return;
+              }
+              if (offset == 0) {
+                // LVGL normally redraws only changed rectangles. Request one full
+                // refresh and copy the same pixels that were sent to the LCD.
+                auto *disp = lv_display_get_default();
+                if (!disp || lv_display_is_double_buffered(disp) ||
+                    lv_display_get_horizontal_resolution(disp) != side ||
+                    lv_display_get_vertical_resolution(disp) != side) return;
+                auto *screen = lv_display_get_screen_active(disp);
+                if (!screen) return;
+                lv_obj_invalidate(screen);
+                lv_refr_now(disp);
+                const auto *buf = lv_display_get_buf_active(disp);
+                if (!buf || !buf->data || buf->data_size < bytes ||
+                    buf->header.w != side || buf->header.h != side ||
+                    buf->header.stride != side * sizeof(uint16_t) ||
+                    (buf->header.cf != LV_COLOR_FORMAT_RGB565 &&
+                     buf->header.cf != LV_COLOR_FORMAT_RGB565_SWAPPED)) return;
+                if (!pixels) {
+                  pixels = static_cast<uint16_t *>(heap_caps_malloc(bytes, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
+                  if (!pixels) return;
+                }
+                memcpy(pixels, buf->data, bytes);
+                id(dial_pixels) = reinterpret_cast<uintptr_t>(pixels);
+                id(dial_ticket) = ticket;
+                root["width"] = side;
+                root["height"] = side;
+                root["swapped"] = buf->header.cf == LV_COLOR_FORMAT_RGB565_SWAPPED;
+                root["page"] = rund::dial.info ? 1 : brau::physical.dialog() && !brau::physical.busy() ? 2 : 0;
+              }
+              if (!pixels || id(dial_ticket) != ticket) return;
+              static const char digits[] = "0123456789abcdef";
+              std::string out;
+              out.reserve(3600);
+              int pos = offset;
+              while (pos < total && out.size() < 3600) {
+                int start = pos;
+                const uint16_t rgb = pixels[pos++];
+                while (pos < total && pos - start < 255 && pixels[pos] == rgb) ++pos;
+                const uint32_t word = (uint32_t(pos - start) << 16) | rgb;
+                for (int bit = 20; bit >= 0; bit -= 4) out.push_back(digits[(word >> bit) & 15]);
+              }
+              id(dial_seen) = millis();
+              root["next"] = pos;
+              root["rle"] = out;
+              root["ok"] = true;

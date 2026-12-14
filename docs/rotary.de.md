@@ -4,6 +4,18 @@
 
 Das runde Display zeigt Ist- und Solltemperatur, Brauschritt, Rezept, Pumpe und Heizung des echten 20L Plus. Es startet mit **Nur Anzeige**. Für den Betrieb braucht es WLAN und Home Assistant.
 
+## Screenshots
+
+Die vier PNGs zeigen den vollständigen Bildspeicher des Rotary-Displays mit jeweils 480 × 480 Pixeln. Die runde Blende des Geräts verdeckt im Betrieb die Ecken. Ein Klick öffnet die Originalaufnahme.
+
+| Hauptmenü | Manuell |
+| :---: | :---: |
+| [![Hauptmenü des 20L Plus mit ausgewählter Taste Einstellungen](rotary-main-de.png)](rotary-main-de.png) | [![Manueller Betrieb mit 38,0 °C Solltemperatur, Pumpe und Heizung aus](rotary-manual-de.png)](rotary-manual-de.png) |
+| **Einstellungen** | **Helligkeit** |
+| [![Einstellungen mit der Taste Zurück](rotary-settings-de.png)](rotary-settings-de.png) | [![Helligkeit bei 75 Prozent mit verbundenem WLAN und Home Assistant](rotary-brightness-de.png)](rotary-brightness-de.png) |
+
+Der große Strich steht für einen fehlenden Istwert. Die **38,0 °C** im manuellen Betrieb sind der Sollwert. Pumpe und Heizung waren aus. Die **75 %** zeigen die eingestellte Helligkeit der Hintergrundbeleuchtung.
+
 ## Einrichtung
 
 1. Prüfe die Platine **DHE03921D** mit 16 MB Flash und sichere vor der ersten Installation die Werksfirmware. Kopiere [braumeister-rund.yaml](../esphome/braumeister-rund.yaml) und den Ordner [crowpanel/](../esphome/crowpanel/) nach `esphome/`. Lege [crowpanel-wlan.yaml](../crowpanel-wlan.yaml) neben die zentrale `secrets.yaml` mit `wifi_ssid` und `wifi_password`. Behalte vorhandene private Zuordnungen bei.
@@ -18,6 +30,17 @@ Das runde Display zeigt Ist- und Solltemperatur, Brauschritt, Rezept, Pumpe und 
 | Ring drehen oder auf die Pfeile tippen | Durch die freigegebenen Tasten blättern. Erst ein kurzer Druck oder ein Tipp auf die untere Taste fordert die Auswahl an. |
 | Rückfrage beantworten | **Abbrechen** ist vorausgewählt. Zum Bestätigen nach rechts drehen und kurz drücken oder **Bestätigen** antippen. Die Bestätigung ist nach 0,6 Sekunden möglich. Nach 7,5 Sekunden schließt sich die Rückfrage. |
 | Auf die Temperatur tippen oder den Knopf etwa eine Sekunde halten und loslassen | Helligkeit zwischen 10 und 100 % einstellen. Zum Zurückkehren drücken oder tippen. |
+
+## Eigene Screenshots
+
+Installiere das [Rundprofil](../esphome/braumeister-rund.yaml) mit dem [Aufnahmepaket](../esphome/crowpanel/rotary-capture.yaml). Öffne die gewünschte Ansicht am Display und führe im Repository die folgenden Befehle aus. Passe den Gerätenamen und den Pfad zum privaten API-Schlüssel an deine Installation an.
+
+```sh
+python -m pip install -r tools/requirements.txt
+python tools/screenshot.py --host braumeister-rund.local --key-file esphome/crowpanel-privat/rund-api.key
+```
+
+Das [Werkzeug](../tools/screenshot.py) speichert die aktuelle Ansicht als PNG mit 480 × 480 Pixeln in `screenshots/`. Die Aktion `lcd_capture` liest den Bildspeicher des Displays über die verschlüsselte ESPHome-API aus. Sie sendet keinen Tastendruck an den Braumeister. Wer den API-Schlüssel besitzt, kann die Anzeige abrufen. Prüfe vor dem Teilen, ob zum Beispiel ein privater Rezeptname sichtbar ist.
 
 ## Geprüfter Stand
 

@@ -10,6 +10,7 @@ packages:
   hardware: !include crowpanel/dhe03921d.yaml
   brewing_inputs: !include crowpanel/braumeister/entities.yaml
   brewing: !include crowpanel/braumeister/rotary.yaml
+  screenshot: !include crowpanel/rotary-capture.yaml
   # Optional static IPv4. Reserve the address and create the private file first.
   # network: !include crowpanel-privat/braumeister-rund-network.yaml
 

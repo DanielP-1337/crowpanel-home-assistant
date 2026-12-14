@@ -11,7 +11,7 @@ import yaml
 from brew_status import decode_status
 from emulator import ACK, HOST, ORIGIN, Relay, has_brewer_pages
 from restore_shot import tenths
-from screenshot import HEIGHT, WIDTH, encode_png, page_name, unpack_block
+from screenshot import HEIGHT, WIDTH, encode_png, frame_info, page_name, unpack_block
 
 VIRTUAL = "0200000000000001"
 
@@ -113,6 +113,23 @@ class FrameTests(unittest.TestCase):
 
 
 class MaraXTests(unittest.TestCase):
+    def test_rotary_and_legacy_frames(self):
+        old = {"page": 1, "emulator": False, "swapped": False}
+        self.assertEqual(frame_info(old), (800, 480, "display-20l", False))
+        with self.assertRaises(ValueError):
+            frame_info(dict(old, width=480))
+        dial = {"width": 480, "height": 480, "swapped": True, "page": 0}
+        for i, name in enumerate(("rotary-20l", "rotary-brightness", "rotary-confirm")):
+            self.assertEqual(frame_info(dict(dial, page=i)), (480, 480, name, True))
+        raw = unpack_block("0100f8", True) * (480 * 480)
+        self.assertEqual(encode_png(raw, 480, 480)[16:24], (480).to_bytes(4, "big") * 2)
+        with self.assertRaises(ValueError):
+            encode_png(raw[:-3], 480, 480)
+        for bad in ({"page": 3}, {"page": -1}, {"page": True}, {"height": 481},
+                    {"width": "480"}, {"swapped": 1}):
+            with self.assertRaises(ValueError):
+                frame_info({**dial, **bad})
+
     def test_screenshot_names(self):
         for emu in (True, False):
             self.assertEqual(page_name(0, emu), "home")

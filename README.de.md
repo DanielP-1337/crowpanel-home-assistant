@@ -9,6 +9,14 @@ Wähle das ESPHome-Profil passend zur Platine. Beide Elecrow-Displays können ü
 | CrowPanel 7″ V3.0 · DIS08070H | 800 × 480 | [Deutsch](esphome/crowpanel-haus.yaml) · [Englisch](esphome/crowpanel-home.yaml) | [Haus, Braumeister und Mara X](#sprache-auswählen) |
 | Rotary 2,1″ · DHE03921D | 480 × 480 | [Braumeister Rund](esphome/braumeister-rund.yaml) · Deutsch | [Drehregler und Touch](docs/rotary.de.md) |
 
+## Rotary 2,1″
+
+Am Ring eine Taste auswählen und kurz drücken. Ein Tipp auf die Temperatur öffnet die Helligkeitseinstellung. Die [vier Originalaufnahmen](docs/rotary.de.md#screenshots) stammen vom runden Display am echten 20L Plus. Ein Klick öffnet das Bild mit 480 × 480 Pixeln.
+
+| Hauptmenü | Manuell | Einstellungen | Helligkeit |
+| :---: | :---: | :---: | :---: |
+| [![Hauptmenü des 20L Plus mit ausgewählter Taste Einstellungen](docs/rotary-main-de.png)](docs/rotary-main-de.png) | [![Manueller Betrieb mit 38,0 °C Solltemperatur, Pumpe und Heizung aus](docs/rotary-manual-de.png)](docs/rotary-manual-de.png) | [![Einstellungen mit der Taste Zurück](docs/rotary-settings-de.png)](docs/rotary-settings-de.png) | [![Helligkeit bei 75 Prozent mit verbundenem WLAN und Home Assistant](docs/rotary-brightness-de.png)](docs/rotary-brightness-de.png) |
+
 ## CrowPanel 7″
 
 Diese Hausübersicht läuft mit ESPHome und LVGL auf dem **Elecrow CrowPanel 7″ V3.0 (DIS08070H)**. Wechsle per Fingertipp die Ansicht, lies Wetter und Raumklima ab und schalte das Licht in vier Räumen. Mit dem [WLAN-Schnellstart](#schnellerer-wlan-start) lagen im Test nach rund sieben Sekunden alle vier Lichtzustände vor.
@@ -119,7 +127,7 @@ Die Beispiel-ID durch die 16-stellige virtuelle ID aus Chrome ersetzen. Das Prog
 
 Mit **Strg+C** beenden. Ohne neue Daten sperren sich die Tasten nach fünf Sekunden. Nach 20 Sekunden nutzt das Panel wieder die HA-Entitäten des Emulators. Das Programm endet nach 90 Sekunden ohne Statusmeldung, bei Verbindungsabbruch zum Panel oder nach einer Stunde.
 
-Für eine Aufnahme der aktuellen Seite in einem eigenen Terminal das folgende Kommando ausführen. Die PNG-Datei liegt anschließend im Ordner `screenshots/`. Aufnahmen des Kits tragen `upgrade-kit` im Dateinamen. Wer Zugriff auf die Panel-API hat, kann den sichtbaren Inhalt auslesen. Prüfe Bilder vor dem Teilen auf persönliche Angaben.
+Das [Aufnahmewerkzeug](tools/screenshot.py) erkennt die Auflösung automatisch. Für das [runde Display](docs/rotary.de.md#eigene-screenshots) verwende den eigenen Gerätenamen und `rund-api.key`. Für das 7″-Panel führe das folgende Kommando in einem eigenen Terminal aus. Die PNG-Datei liegt anschließend im Ordner `screenshots/`. Aufnahmen des Kits tragen `upgrade-kit` im Dateinamen. Wer Zugriff auf die Panel-API hat, kann den sichtbaren Inhalt auslesen. Prüfe Bilder vor dem Teilen auf persönliche Angaben.
 
 ```sh
 python tools/screenshot.py --host crowpanel-haus.local --key-file esphome/crowpanel-privat/api.key

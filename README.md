@@ -9,6 +9,14 @@ Choose the ESPHome profile for your board. Both Elecrow displays can monitor the
 | CrowPanel 7″ V3.0 · DIS08070H | 800 × 480 | [English (US)](esphome/crowpanel-home.yaml) · [Deutsch](esphome/crowpanel-haus.yaml) | [Home, Brew and Mara X](#choose-a-profile) |
 | Rotary 2.1″ · DHE03921D | 480 × 480 | [Braumeister Rund](esphome/braumeister-rund.yaml) · German | [Rotary control and touch](docs/rotary.md) |
 
+## Rotary 2.1″
+
+Turn the ring to select a key, press to request it, or tap the temperature to adjust the backlight. These [four original 480 × 480 screenshots](docs/rotary.md#screenshots) come from the German display paired with a physical 20L Plus. Click an image for full size.
+
+| Main menu | Manual mode | Settings | Brightness |
+| :---: | :---: | :---: | :---: |
+| [![20L Plus main menu with Settings selected](docs/rotary-main-de.png)](docs/rotary-main-de.png) | [![Manual mode with a 38.0 °C target, pump and heater off](docs/rotary-manual-de.png)](docs/rotary-manual-de.png) | [![Settings with Back selected](docs/rotary-settings-de.png)](docs/rotary-settings-de.png) | [![Brightness at 75 percent with Wi-Fi and Home Assistant connected](docs/rotary-brightness-de.png)](docs/rotary-brightness-de.png) |
+
 ## CrowPanel 7″
 
 Turn an **Elecrow CrowPanel 7-inch V3.0 (DIS08070H)** into an 800 × 480 landscape touchscreen with ESPHome and LVGL. Use **Home** for weather and lights, **Brew** to switch between a Braumeister 20L Plus, an emulator, and the Upgrade Kit, and **Mara X** to watch an espresso shot. All three pages run on the ESP32.
@@ -302,7 +310,7 @@ Keep the terminal open while testing. Press **Ctrl+C** to stop. The relay also s
 
 ## Capture a screenshot
 
-Run the [capture tool](tools/screenshot.py) with the same Python environment and key file. It works independently of the emulator.
+The [capture tool](tools/screenshot.py) detects the display resolution. For the [rotary display](docs/rotary.md#capture-a-screenshot), use its own hostname and `rund-api.key`. For the 7-inch panel, run the following command with the same Python environment and key file as above. It works independently of the emulator.
 
 ```sh
 python tools/screenshot.py --host crowpanel-home.local --key-file esphome/crowpanel-privat/api.key

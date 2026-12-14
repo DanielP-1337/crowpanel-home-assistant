@@ -1,4 +1,4 @@
-"""Save a single 800 x 480 RGB565 frame over the encrypted ESPHome API."""
+"""Save a single CrowPanel or rotary display frame over the encrypted ESPHome API."""
 
 import asyncio
 from datetime import datetime
@@ -10,6 +10,8 @@ import zlib
 from panel import arguments, find_action, panel_client, request, run
 
 WIDTH, HEIGHT = 800, 480
+ROTARY_SIZE = 480
+ROTARY_PAGES = ("rotary-20l", "rotary-brightness", "rotary-confirm")
 
 
 def page_name(index, emulator):
@@ -24,15 +26,35 @@ def page_name(index, emulator):
     return name
 
 
-def encode_png(data):
+def frame_info(reply):
+    # Existing 7-inch firmware reports the page and source without dimensions.
+    if ("width" in reply) != ("height" in reply):
+        raise ValueError("Incomplete display resolution")
+    width = reply.get("width", WIDTH)
+    height = reply.get("height", HEIGHT)
+    if type(width) is not int or type(height) is not int or type(reply["swapped"]) is not bool:
+        raise ValueError("Invalid frame header")
+    page = reply["page"]
+    if (width, height) == (ROTARY_SIZE, ROTARY_SIZE):
+        if type(page) is not int or not 0 <= page < len(ROTARY_PAGES):
+            raise ValueError("Unknown rotary page")
+        name = ROTARY_PAGES[page]
+    elif (width, height) == (WIDTH, HEIGHT):
+        name = page_name(page, reply["emulator"])
+    else:
+        raise ValueError("Unsupported display resolution")
+    return width, height, name, reply["swapped"]
+
+
+def encode_png(data, width=WIDTH, height=HEIGHT):
     def chunk(tag, body):
         return struct.pack(">I", len(body)) + tag + body + struct.pack(">I", zlib.crc32(tag + body))
 
-    if len(data) != WIDTH * HEIGHT * 3:
+    if len(data) != width * height * 3:
         raise ValueError("Incomplete pixel data")
-    stride = WIDTH * 3
+    stride = width * 3
     rows = b"".join(b"\0" + data[pos:pos + stride] for pos in range(0, len(data), stride))
-    header = struct.pack(">IIBBBBB", WIDTH, HEIGHT, 8, 2, 0, 0, 0)
+    header = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
     return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header)
             + chunk(b"IDAT", zlib.compress(rows, 8)) + chunk(b"IEND", b""))
 
@@ -67,15 +89,18 @@ async def capture(args):
         rgb = bytearray()
         position = 0
         try:
-            while position < WIDTH * HEIGHT:
-                obj = await read(position)
-                if position == 0:
-                    swapped = obj["swapped"]
-                    page = page_name(obj["page"], obj["emulator"])
+            obj = await read(0)
+            width, height, page, swapped = frame_info(obj)
+            total = width * height
+            while True:
                 rgb.extend(unpack_block(obj["rle"], swapped))
-                if not position < obj["next"] <= WIDTH * HEIGHT or len(rgb) != 3 * obj["next"]:
+                end = obj["next"]
+                if type(end) is not int or not position < end <= total or len(rgb) != 3 * end:
                     raise ValueError("Invalid offsets")
-                position = obj["next"]
+                position = end
+                if position == total:
+                    break
+                obj = await read(position)
         finally:
             try:
                 await read(-1)
@@ -89,8 +114,8 @@ async def capture(args):
     name = datetime.now().strftime("%Y%m%d-%H%M%S-%f-") + page + ".png"
     path = args.directory / name
     with path.open("xb") as file:
-        file.write(encode_png(bytes(rgb)))
-    print(f"Saved {WIDTH} x {HEIGHT} screenshot to {path}")
+        file.write(encode_png(bytes(rgb), width, height))
+    print(f"Saved {width} x {height} screenshot to {path}")
 
 
 if __name__ == "__main__":
