@@ -6,7 +6,7 @@ The 2.1-inch rotary display shows actual and target temperatures, the current st
 
 ## Screenshots
 
-Each PNG contains the full 480 × 480 frame from the rotary display. The physical bezel covers the corners. Click an image to open the original capture.
+Each of the five PNGs contains the full 480 × 480 frame from the rotary display. The physical bezel covers the corners. Click an image to open the original capture.
 
 | Main menu | Manual mode |
 | :---: | :---: |
@@ -14,7 +14,13 @@ Each PNG contains the full 480 × 480 frame from the rotary display. The physica
 | **Settings** | **Brightness** |
 | [![Settings with Back selected](rotary-settings-de.png)](rotary-settings-de.png) | [![Brightness at 75 percent with Wi-Fi and Home Assistant connected](rotary-brightness-de.png)](rotary-brightness-de.png) |
 
-The large dash indicates that the current temperature was unavailable. **38.0 °C** in manual mode is the target temperature. The pump and heater were off. **75%** is the backlight setting.
+The temperature probe was disconnected for the first captures. The large dash indicates a missing reading. **38.0 °C** in manual mode is the target temperature. The pump and heater were off. **75%** is the backlight setting.
+
+### Temperature display with a test resistor
+
+[![Main menu with a 3.5 °C test reading and a view-only status](rotary-reading-de.png)](rotary-reading-de.png)
+
+For this capture a 1 kΩ resistor was connected to the probe input. **3.5 °C** was the test reading reported by the brewer at that moment. The brewer uses a moving average. This test checks the display and provides no measure of sensor accuracy. **Nur Anzeige** means that no menu keys were available at the time.
 
 ## Setup
 

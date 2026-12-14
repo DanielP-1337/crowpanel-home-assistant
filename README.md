@@ -11,11 +11,11 @@ Choose the ESPHome profile for your board. Both Elecrow displays can monitor the
 
 ## Rotary 2.1″
 
-Turn the ring to select a key, press to request it, or tap the temperature to adjust the backlight. These [four original 480 × 480 screenshots](docs/rotary.md#screenshots) come from the German display paired with a physical 20L Plus. Click an image for full size.
+Turn the ring to select a key, press to request it, or tap the temperature to adjust the backlight. The [gallery of five 480 × 480 screenshots](docs/rotary.md#screenshots) shows the German display paired with a physical 20L Plus. The 3.5 °C reading comes from a test with a 1 kΩ resistor.
 
-| Main menu | Manual mode | Settings | Brightness |
+| Main menu | Test reading | Manual mode | Brightness |
 | :---: | :---: | :---: | :---: |
-| [![20L Plus main menu with Settings selected](docs/rotary-main-de.png)](docs/rotary-main-de.png) | [![Manual mode with a 38.0 °C target, pump and heater off](docs/rotary-manual-de.png)](docs/rotary-manual-de.png) | [![Settings with Back selected](docs/rotary-settings-de.png)](docs/rotary-settings-de.png) | [![Brightness at 75 percent with Wi-Fi and Home Assistant connected](docs/rotary-brightness-de.png)](docs/rotary-brightness-de.png) |
+| [![20L Plus main menu with Settings selected](docs/rotary-main-de.png)](docs/rotary-main-de.png) | [![Main menu showing a 3.5 °C test reading in view-only mode](docs/rotary-reading-de.png)](docs/rotary-reading-de.png) | [![Manual mode with a 38.0 °C target, pump and heater off](docs/rotary-manual-de.png)](docs/rotary-manual-de.png) | [![Brightness at 75 percent with Wi-Fi and Home Assistant connected](docs/rotary-brightness-de.png)](docs/rotary-brightness-de.png) |
 
 ## CrowPanel 7″
 

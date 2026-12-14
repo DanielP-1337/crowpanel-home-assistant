@@ -11,11 +11,11 @@ Wähle das ESPHome-Profil passend zur Platine. Beide Elecrow-Displays können ü
 
 ## Rotary 2,1″
 
-Am Ring eine Taste auswählen und kurz drücken. Ein Tipp auf die Temperatur öffnet die Helligkeitseinstellung. Die [vier Originalaufnahmen](docs/rotary.de.md#screenshots) stammen vom runden Display am echten 20L Plus. Ein Klick öffnet das Bild mit 480 × 480 Pixeln.
+Am Ring eine Taste auswählen und kurz drücken. Ein Tipp auf die Temperatur öffnet die Helligkeitseinstellung. Die [Galerie mit fünf Originalaufnahmen](docs/rotary.de.md#screenshots) zeigt das runde Display am echten 20L Plus. Die 3,5 °C stammen aus einem Test mit einem 1-kΩ-Widerstand.
 
-| Hauptmenü | Manuell | Einstellungen | Helligkeit |
+| Hauptmenü | Testwert | Manuell | Helligkeit |
 | :---: | :---: | :---: | :---: |
-| [![Hauptmenü des 20L Plus mit ausgewählter Taste Einstellungen](docs/rotary-main-de.png)](docs/rotary-main-de.png) | [![Manueller Betrieb mit 38,0 °C Solltemperatur, Pumpe und Heizung aus](docs/rotary-manual-de.png)](docs/rotary-manual-de.png) | [![Einstellungen mit der Taste Zurück](docs/rotary-settings-de.png)](docs/rotary-settings-de.png) | [![Helligkeit bei 75 Prozent mit verbundenem WLAN und Home Assistant](docs/rotary-brightness-de.png)](docs/rotary-brightness-de.png) |
+| [![Hauptmenü des 20L Plus mit ausgewählter Taste Einstellungen](docs/rotary-main-de.png)](docs/rotary-main-de.png) | [![Hauptmenü mit 3,5 °C Testwert und dem Hinweis Nur Anzeige](docs/rotary-reading-de.png)](docs/rotary-reading-de.png) | [![Manueller Betrieb mit 38,0 °C Solltemperatur, Pumpe und Heizung aus](docs/rotary-manual-de.png)](docs/rotary-manual-de.png) | [![Helligkeit bei 75 Prozent mit verbundenem WLAN und Home Assistant](docs/rotary-brightness-de.png)](docs/rotary-brightness-de.png) |
 
 ## CrowPanel 7″
 

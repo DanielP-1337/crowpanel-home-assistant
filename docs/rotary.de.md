@@ -6,7 +6,7 @@ Das runde Display zeigt Ist- und Solltemperatur, Brauschritt, Rezept, Pumpe und 
 
 ## Screenshots
 
-Die vier PNGs zeigen den vollständigen Bildspeicher des Rotary-Displays mit jeweils 480 × 480 Pixeln. Die runde Blende des Geräts verdeckt im Betrieb die Ecken. Ein Klick öffnet die Originalaufnahme.
+Die fünf PNGs zeigen den vollständigen Bildspeicher des Rotary-Displays mit jeweils 480 × 480 Pixeln. Die runde Blende des Geräts verdeckt im Betrieb die Ecken. Ein Klick öffnet die Originalaufnahme.
 
 | Hauptmenü | Manuell |
 | :---: | :---: |
@@ -14,7 +14,13 @@ Die vier PNGs zeigen den vollständigen Bildspeicher des Rotary-Displays mit jew
 | **Einstellungen** | **Helligkeit** |
 | [![Einstellungen mit der Taste Zurück](rotary-settings-de.png)](rotary-settings-de.png) | [![Helligkeit bei 75 Prozent mit verbundenem WLAN und Home Assistant](rotary-brightness-de.png)](rotary-brightness-de.png) |
 
-Der große Strich steht für einen fehlenden Istwert. Die **38,0 °C** im manuellen Betrieb sind der Sollwert. Pumpe und Heizung waren aus. Die **75 %** zeigen die eingestellte Helligkeit der Hintergrundbeleuchtung.
+Bei den ersten Aufnahmen war kein Temperaturfühler angeschlossen. Das Display zeigt deshalb einen Strich für den fehlenden Istwert. Die **38,0 °C** im manuellen Betrieb sind der Sollwert. Pumpe und Heizung waren aus. Die **75 %** zeigen die eingestellte Helligkeit der Hintergrundbeleuchtung.
+
+### Temperaturanzeige mit Testwiderstand
+
+[![Hauptmenü mit einem Testwert von 3,5 °C und dem Hinweis Nur Anzeige](rotary-reading-de.png)](rotary-reading-de.png)
+
+Für diese Aufnahme war ein 1-kΩ-Widerstand am Fühlereingang angeschlossen. Die **3,5 °C** sind der vom Braumeister gemeldete Testwert zum Zeitpunkt der Aufnahme. Der Braumeister bildet einen gleitenden Mittelwert. Das Bild dient der Funktionsprüfung der Anzeige und erlaubt keine Aussage zur Messgenauigkeit. **Nur Anzeige** bedeutet, dass in diesem Moment keine Menütaste freigegeben war.
 
 ## Einrichtung
 
