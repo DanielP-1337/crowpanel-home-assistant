@@ -85,3 +85,14 @@ substitutions:
   brew_checking: "Prüfe …"
   brew_confirming: "Rückfrage"
   brew_not_confirmed: "Nicht bestätigt"
+
+  # Upgrade Kit and source selector
+  kit_source: "Braumeister Quelle"
+  kit_loading: "Livebild wird geladen …"
+  kit_connecting: "Lädt · Nur Anzeige"
+  kit_wait: "Warte auf Home Assistant."
+  kit_no_image: "Bild nicht verfügbar. Kit und Anmeldung in HA prüfen."
+  kit_missing: "Bild fehlt"
+  kit_retry: "Kein aktuelles Bild. Neuer Versuch folgt automatisch."
+  kit_delayed: "Verzögert · Nur Anzeige"
+  kit_live: "Live · Nur Anzeige"

@@ -1,0 +1,61 @@
+id: bm_kit
+bg_color: 0x0C201E
+scrollable: false
+widgets:
+  - obj: {x: 0, y: 0, width: 800, height: 71, radius: 0, bg_color: 0xF5F7F6, clickable: false}
+  - button:
+      id: kt_quelle0
+      x: 27
+      y: 18
+      width: 119
+      height: 44
+      radius: 9
+      bg_color: 0xE2EAEB
+      on_click:
+        - select.set: {id: bm_source, option: "20L Plus"}
+      widgets:
+        - label: {id: kt_name0, align: CENTER, text: "20L Plus", text_font: klein, text_color: 0x15393B, clickable: false}
+  - button:
+      id: kt_quelle1
+      x: 152
+      y: 18
+      width: 121
+      height: 44
+      radius: 9
+      bg_color: 0xE2EAEB
+      on_click:
+        - select.set: {id: bm_source, option: "Emulator"}
+      widgets:
+        - label: {id: kt_name1, align: CENTER, text: "Emulator", text_font: klein, text_color: 0x15393B, clickable: false}
+  - button:
+      id: kt_quelle2
+      x: 279
+      y: 18
+      width: 156
+      height: 44
+      radius: 9
+      bg_color: 0x075C52
+      on_click:
+        - select.set: {id: bm_source, option: "Upgrade-Kit"}
+      widgets:
+        - label: {id: kt_name2, align: CENTER, text: "Upgrade-Kit", text_font: klein, text_color: 0xFFFFFF, clickable: false}
+  - button:
+      id: kt_zurueck
+      x: 640
+      y: 18
+      width: 129
+      height: 44
+      radius: 9
+      bg_color: 0xDFE4E6
+      on_click:
+        - select.set: {id: panel_seite, option: "${brew_home}"}
+      widgets:
+        - label: {id: kt_heim_icon, x: 10, y: 7, width: 33, height: 30, long_mode: DOT, text: "\U000F02DC", text_font: bm_mdi, text_color: 0x15393B, text_align: CENTER, clickable: false}
+        - label: {id: kt_heim, x: 53, y: 9, width: 65, height: 26, long_mode: DOT, text: "${brew_home}", text_font: schrift, text_color: 0x101010, text_align: LEFT, clickable: false}
+  - label: {id: kit_wert, x: 440, y: 9, width: 190, height: 28, text_font: schrift, text: "—", text_color: 0x143B36, text_align: CENTER, clickable: false}
+  - label: {id: kit_status, x: 438, y: 37, width: 194, height: 23, text_font: bm_klein, text: "${brew_view_only}", text_color: 0x455959, text_align: CENTER, clickable: false}
+  - obj: {x: 0, y: 69, width: 800, height: 3, radius: 0, bg_color: 0x37BD9F, clickable: false}
+  - label: {id: kit_info, x: 50, y: 181, width: 700, height: 38, text: "Upgrade-Kit", text_font: bm_fett, text_align: CENTER, text_color: 0xECFAF6, clickable: false}
+  - label: {id: kit_fallback, x: 50, y: 237, width: 700, height: 62, text: "-", text_font: grad_gross, text_align: CENTER, text_color: 0x85E8C7, clickable: false}
+  - label: {id: kit_hinweis, x: 40, y: 326, width: 720, height: 60, text: "${kit_loading}", text_font: klein, text_align: CENTER, text_color: 0xCFDEDB, clickable: false}
+  - image: {id: kit_lcd, x: 60, y: 72, src: kit_frame, clickable: false, hidden: true}

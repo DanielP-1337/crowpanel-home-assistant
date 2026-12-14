@@ -4,16 +4,42 @@ scrollable: false
 widgets:
   - obj: {id: bm_rahmen, x: 0, y: 0, width: 800, height: 480, radius: 0, bg_color: 0x505050, clickable: false, bg_grad_color: 0x060606, bg_grad_dir: VER}
   - obj: {id: bm_lcd, x: 16, y: 12, width: 768, height: 360, radius: 3, bg_color: 0xF4F4F4, clickable: false, border_width: 3, border_color: 0xA3A3A3}
-  - obj: {id: bm_logo, x: 30, y: 22, width: 36, height: 36, radius: 9, bg_color: 0x15393B, clickable: false}
-  - obj: {id: bm_dampf0, x: 42, y: 27, width: 2, height: 6, radius: 1, bg_color: 0xF6AD79, clickable: false}
-  - obj: {id: bm_dampf1, x: 47, y: 27, width: 2, height: 6, radius: 1, bg_color: 0xF6AD79, clickable: false}
-  - obj: {id: bm_dampf2, x: 52, y: 27, width: 2, height: 6, radius: 1, bg_color: 0xF6AD79, clickable: false}
-  - obj: {id: bm_deckel, x: 38, y: 35, width: 20, height: 2, radius: 1, bg_color: 0xFFF3DF, clickable: false}
-  - obj: {id: bm_topf, x: 38, y: 39, width: 20, height: 12, radius: 3, bg_color: 0xFFF3DF, clickable: false}
-  - obj: {id: bm_griff, x: 35, y: 40, width: 26, height: 2, radius: 1, bg_color: 0xFFF3DF, clickable: false}
-  - obj: {id: bm_fenster, x: 42, y: 43, width: 12, height: 5, radius: 1, bg_color: 0x15393B, clickable: false}
-  - obj: {id: bm_spur, x: 44, y: 45, width: 8, height: 1, radius: 0, bg_color: 0xF6AD79, clickable: false}
-  - label: {id: bm_kopf, x: 77, y: 27, width: 365, height: 26, long_mode: DOT, text: "Braumeister", text_font: schrift, text_color: 0x101010, text_align: LEFT, clickable: false}
+  - button:
+      id: bm_quelle0
+      x: 27
+      y: 18
+      width: 119
+      height: 44
+      radius: 9
+      bg_color: 0xE2EAEB
+      on_click:
+        - select.set: {id: bm_source, option: "20L Plus"}
+      widgets:
+        - label: {id: bm_name0, align: CENTER, text: "20L Plus", text_font: klein, text_color: 0x15393B, clickable: false}
+  - button:
+      id: bm_quelle1
+      x: 152
+      y: 18
+      width: 121
+      height: 44
+      radius: 9
+      bg_color: 0xE2EAEB
+      on_click:
+        - select.set: {id: bm_source, option: "Emulator"}
+      widgets:
+        - label: {id: bm_name1, align: CENTER, text: "Emulator", text_font: klein, text_color: 0x15393B, clickable: false}
+  - button:
+      id: bm_quelle2
+      x: 279
+      y: 18
+      width: 156
+      height: 44
+      radius: 9
+      bg_color: 0xE2EAEB
+      on_click:
+        - select.set: {id: bm_source, option: "Upgrade-Kit"}
+      widgets:
+        - label: {id: bm_name2, align: CENTER, text: "Upgrade-Kit", text_font: klein, text_color: 0x15393B, clickable: false}
   - label: {id: bm_uhr, x: 445, y: 27, width: 66, height: 26, long_mode: DOT, text: "", text_font: schrift, text_color: 0x111111, text_align: RIGHT, clickable: false}
   - obj: {id: bm_rahmen_P, x: 525, y: 22, width: 36, height: 36, radius: 1, bg_color: 0xF4F4F4, clickable: false, border_width: 2, border_color: 0x101010}
   - label: {id: bm_zeichen_P, x: 525, y: 27, width: 36, height: 26, long_mode: DOT, text: "P", text_font: schrift, text_color: 0x080808, text_align: CENTER, clickable: false}
@@ -36,19 +62,8 @@ widgets:
   - obj: {id: bm_balken, x: 19, y: 65, width: 1, height: 6, radius: 0, bg_color: 0xFFE000, clickable: false, hidden: true}
   - label: {id: bm_titel, x: 39, y: 80, width: 395, height: 39, long_mode: DOT, text: "Speidels Braumeister", text_font: bm_fett, text_color: 0x101010, text_align: LEFT, clickable: false}
   - label: {id: bm_readonly, x: 407, y: 90, width: 145, height: 21, long_mode: DOT, text: "${brew_view_only}", text_font: bm_klein, text_color: 0x555555, text_align: CENTER, clickable: false}
-  - button:
-      id: bm_geraet
-      x: 557
-      y: 78
-      width: 207
-      height: 44
-      radius: 9
-      bg_color: 0xDDE4E5
-      on_click:
-        - switch.toggle: bm_quelle
-      widgets:
-        - label: {id: bm_quelle_text, x: 7, y: 10, width: 148, height: 23, long_mode: DOT, text: "20L Plus", text_font: klein, text_color: 0x15393B, text_align: CENTER, clickable: false}
-        - label: {id: bm_quelle_icon, x: 158, y: 7, width: 38, height: 30, long_mode: DOT, text: "\U000F04E1", text_font: bm_mdi, text_color: 0x15393B, text_align: CENTER, clickable: false}
+  - obj: {x: 557, y: 78, width: 207, height: 44, radius: 9, bg_color: 0xDDE4E5, clickable: false}
+  - label: {id: bm_kopf, x: 562, y: 89, width: 197, height: 23, long_mode: DOT, text: "Braumeister", text_font: klein, text_color: 0x15393B, text_align: CENTER, clickable: false}
   - label: {id: bm_temperatur, x: 40, y: 124, width: 145, height: 39, long_mode: DOT, text: "Temp", text_font: bm_fett, text_color: 0x101010, text_align: LEFT, clickable: false}
   - label: {id: bm_soll_ist, x: 41, y: 162, width: 200, height: 21, long_mode: DOT, text: "${brew_target}", text_font: bm_klein, text_color: 0x444444, text_align: LEFT, clickable: false}
   - label: {id: bm_grad, x: 205, y: 124, width: 553, height: 39, long_mode: DOT, text: "— / —", text_font: bm_fett, text_color: 0x080808, text_align: RIGHT, clickable: false}
@@ -167,7 +182,7 @@ widgets:
       on_press:
         - lambda: |-
             id(bm_finger)=id(bm_shown);
-            if (!id(bm_quelle).state) brau::physical.touch(millis());
+            if (kitview::view.classic()) brau::physical.touch(millis());
       on_click:
         - script.execute: {id: bm_druecken, nummer: 1}
   - button:
@@ -184,7 +199,7 @@ widgets:
       on_press:
         - lambda: |-
             id(bm_finger)=id(bm_shown);
-            if (!id(bm_quelle).state) brau::physical.touch(millis());
+            if (kitview::view.classic()) brau::physical.touch(millis());
       on_click:
         - script.execute: {id: bm_druecken, nummer: 2}
   - button:
@@ -201,7 +216,7 @@ widgets:
       on_press:
         - lambda: |-
             id(bm_finger)=id(bm_shown);
-            if (!id(bm_quelle).state) brau::physical.touch(millis());
+            if (kitview::view.classic()) brau::physical.touch(millis());
       on_click:
         - script.execute: {id: bm_druecken, nummer: 3}
   - button:
@@ -218,7 +233,7 @@ widgets:
       on_press:
         - lambda: |-
             id(bm_finger)=id(bm_shown);
-            if (!id(bm_quelle).state) brau::physical.touch(millis());
+            if (kitview::view.classic()) brau::physical.touch(millis());
       on_click:
         - script.execute: {id: bm_druecken, nummer: 4}
 

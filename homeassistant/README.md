@@ -2,7 +2,7 @@
 
 [Back to the panel and screenshots](../README.md#braumeister-on-the-second-page)
 
-Use this optional Home Assistant adapter to control the physical brewer from the 7-inch **Display** tab or the [2.1-inch rotary display](../docs/rotary.md). All public ESPHome profiles default to **View only**. The Home dashboard, Mara X page, brewer readings, and [Chrome emulator](../README.md#try-the-four-keys-in-chrome) work without this adapter.
+Use this optional Home Assistant adapter to control the physical brewer from the 7-inch **Display** tab or the [2.1-inch rotary display](../docs/rotary.md). All public ESPHome profiles default to **View only**. The Home dashboard, Mara X page, brewer readings, [Upgrade Kit live view](../README.md#connect-the-upgrade-kit), and [Chrome emulator](../README.md#try-the-four-keys-in-chrome) work without this adapter.
 
 ## What you need
 
@@ -12,21 +12,21 @@ Use this optional Home Assistant adapter to control the physical brewer from the
 
 ## Upgrade an existing pairing
 
-[Braumeister Local Menu v0.1.0-beta.26](https://github.com/DanielP-1337/braumeister-menu-companion/releases/tag/v0.1.0-beta.26) includes the CrowPanel service for German and US English firmware. The copy in this folder is the earlier CrowPanel edition of beta 25. Both use the same `braumeister_menu` domain. Install **one copy** and keep the Companion release when you update the panel.
+[Braumeister Local Menu v1.0.0](https://github.com/DanielP-1337/braumeister-menu-companion/releases/tag/v1.0.0) includes the CrowPanel service for German and US English firmware. The copy in this folder is the earlier CrowPanel edition of beta 25. Both use the same `braumeister_menu` domain. Install **one copy** and keep the Companion release when you update the panel.
 
 1. Back up `configuration.yaml`, the current `custom_components/braumeister_menu/` folder, and the private key file. Keep the existing Bridge ID, `crowpanel_key` include, and any SwitchBot binding.
-2. In HACS, download **Braumeister Local Menu v0.1.0-beta.26**. For a manual update, replace the integration folder with the full `custom_components/braumeister_menu/` directory from the same release. The older `main` branch and stock beta 25 lack the panel service.
+2. In **Settings → Marketplace**, choose **Braumeister Local Menu v1.0.0**. For a manual update, replace the integration folder with the full `custom_components/braumeister_menu/` directory from the same release.
 3. Validate the configuration, restart Home Assistant Core, and check **Brew → Display → 20L Plus** for **Keys active**. You can keep the panel firmware and key. Skip the first-time setup below.
 
-See [the Companion upgrade guide](https://github.com/DanielP-1337/braumeister-menu-companion/tree/v0.1.0-beta.26#upgrade-an-already-paired-panel) for the HACS pre-release setting and rollback instructions.
+See [the Companion upgrade guide](https://github.com/DanielP-1337/braumeister-menu-companion/tree/v1.0.0#upgrade-an-already-paired-panel) for the update steps and rollback instructions.
 
 ## Pair the panel
 
 ### 1. Identify the brewer and install the adapter
 
-Back up `configuration.yaml`, your ESPHome profile, and any existing `custom_components/braumeister_menu/` directory. Add [braumeister-menu-companion](https://github.com/DanielP-1337/braumeister-menu-companion) as a custom **Integration** in HACS and download **v0.1.0-beta.26**.
+Back up `configuration.yaml`, your ESPHome profile, and any existing `custom_components/braumeister_menu/` directory. Add [braumeister-menu-companion](https://github.com/DanielP-1337/braumeister-menu-companion) under **Settings → Marketplace → Add from link** as an **Integration** and install **v1.0.0**.
 
-For a manual installation, copy [the complete integration directory from beta 26](https://github.com/DanielP-1337/braumeister-menu-companion/tree/v0.1.0-beta.26/custom_components/braumeister_menu) into your HA configuration directory under `custom_components/`. Verify that `braumeister_menu/__init__.py` and `braumeister_menu/crowpanel.py` are present. The tests and Python development dependencies stay on your computer.
+For a manual installation, copy [the complete integration directory from v1.0.0](https://github.com/DanielP-1337/braumeister-menu-companion/tree/v1.0.0/custom_components/braumeister_menu) into your HA configuration directory under `custom_components/`. Verify that `braumeister_menu/__init__.py` and `braumeister_menu/crowpanel.py` are present. The tests and Python development dependencies stay on your computer.
 
 From an HA terminal that can reach the local Bridge, list the IDs it knows.
 
@@ -92,7 +92,7 @@ Each request is signed with HMAC-SHA256 and includes a timestamp and nonce. The 
 | **View only** | Verify the pairing key, time sync, the selected source, and the current step’s five display attributes listed in the [panel instructions](../README.md#enable-the-four-keys-on-a-20l-plus). Unknown screens stay read-only. |
 | Some positions are gray | The Bridge allows a subset of actions on that screen. Use the controller for settings or recipe editing. A recent device acknowledgment is required for actuator and program commands. |
 | **Unconfirmed** | Check the actual brewer first. Check the encrypted API connection, HA action permission, clock, matching pairing key, and Bridge status. |
-| German prompts work but English prompts fail | Check that Companion v0.1.0-beta.26 and the matching US English ESPHome profile are installed. The original German-only build accepts only German requests. |
+| German prompts work but English prompts fail | Check that Companion v1.0.0 and the matching US English ESPHome profile are installed. The original German-only build accepts only German requests. |
 
 To disable physical control, remove `crowpanel_key` from the HA block, validate, and restart Core. Restore `brewer_pairing_key: ""` in ESPHome and reinstall the profile. Before downgrading to a stock release without CrowPanel support, remove the option and restore a compatible integration folder. Keep any unrelated HA changes made since the backup.
 

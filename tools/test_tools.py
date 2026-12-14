@@ -42,6 +42,36 @@ class ProfileTests(unittest.TestCase):
             self.assertEqual(config["substitutions"]["brewer_pairing_key"], "")
             self.assertEqual(config["substitutions"]["node_name"], profile)
 
+    def test_brewer_sources_and_read_only_kit(self):
+        path = Path(__file__).resolve().parents[1] / "esphome/crowpanel/braumeister"
+
+        def config(name):
+            return yaml.load((path / name).read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+
+        panel = config("panel.yaml")
+        source = next(s for s in panel["select"] if s["id"] == "bm_source")
+        options = ["20L Plus", "Emulator", "Upgrade-Kit"]
+        self.assertEqual(source["options"], options)
+        self.assertEqual(source["initial_option"], options[0])
+        self.assertEqual(source["restore_value"], "false")
+        def page_buttons(page):
+            return {w["button"]["id"]: w["button"]["on_click"]
+                    for w in config(page)["widgets"] if "button" in w}
+
+        for page, prefix in (("page.yaml", "bm"), ("kit.yaml", "kt")):
+            buttons = page_buttons(page)
+            for i, option in enumerate(options):
+                self.assertEqual(buttons[f"{prefix}_quelle{i}"],
+                                 [{"select.set": {"id": "bm_source", "option": option}}])
+        buttons = page_buttons("kit.yaml")
+        self.assertEqual(set(buttons), {"kt_quelle0", "kt_quelle1", "kt_quelle2", "kt_zurueck"})
+        self.assertEqual(buttons["kt_zurueck"], [{"select.set": {"id": "panel_seite", "option": "${brew_home}"}}])
+        image = next(w["image"] for w in config("kit.yaml")["widgets"] if "image" in w)
+        self.assertEqual(image["clickable"], "false")
+        self.assertEqual(image["src"], "kit_frame")
+        self.assertEqual(panel["http_request"]["follow_redirects"], "false")
+        self.assertEqual(panel["image"][0]["update_interval"], "never")
+
     def test_confirmation_is_separate_from_softkeys(self):
         path = Path(__file__).resolve().parents[1] / "esphome/crowpanel/braumeister/page.yaml"
         page = yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
@@ -89,7 +119,8 @@ class MaraXTests(unittest.TestCase):
             self.assertEqual(page_name(3, emu), "power-emulator" if emu else "power-20l")
             for i, tab in enumerate(("overview", "shot", "water", "power"), 5):
                 self.assertEqual(page_name(i, emu), "mara-x-" + tab)
-        for bad in (-1, 9, True, "5"):
+            self.assertEqual(page_name(9, emu), "upgrade-kit")
+        for bad in (-1, 10, True, "5"):
             with self.assertRaises(ValueError):
                 page_name(bad, False)
 

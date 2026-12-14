@@ -1,3 +1,78 @@
+- id: bm_route
+  then:
+    - lambda: |-
+        const int page=int(id(panel_seite).active_index().value_or(0));
+        kitview::view.show(kitview::view.visible(page));
+    - if:
+        condition:
+          lambda: |-
+            const int page=int(id(panel_seite).active_index().value_or(0));
+            return page>=1 && page<=4 && id(bm_lcd)!=nullptr && id(kit_lcd)!=nullptr;
+        then:
+          - if:
+              condition:
+                lambda: return kitview::view.kit();
+              then:
+                - script.execute: kit_zeichnen
+                - if:
+                    condition:
+                      not:
+                        lvgl.page.is_showing: bm_kit
+                    then:
+                      - lvgl.page.show: bm_kit
+              else:
+                - script.execute: bm_zeichnen
+                - if:
+                    condition:
+                      not:
+                        lvgl.page.is_showing: braumeister
+                    then:
+                      - lvgl.page.show: braumeister
+
+- id: kit_zeichnen
+  then:
+    - lambda: |-
+        if (!kitview::view.active || !kitview::view.kit() || id(kit_lcd)==nullptr) return;
+        const bool ha=id(ha_api).is_connected_with_state_subscription();
+        using State=kitview::State;
+        const State state=kitview::view.state(millis(),ha);
+        const bool image=state==State::Live || state==State::Delayed;
+        auto show=[](lv_obj_t *obj, bool yes) {
+          if (lv_obj_has_flag(obj,LV_OBJ_FLAG_HIDDEN)!=yes) return;
+          if (yes) lv_obj_remove_flag(obj,LV_OBJ_FLAG_HIDDEN);
+          else lv_obj_add_flag(obj,LV_OBJ_FLAG_HIDDEN);
+        };
+        auto label=[](lv_obj_t *obj, const char *txt) {
+          if (strcmp(lv_label_get_text(obj),txt)) lv_label_set_text(obj,txt);
+        };
+        const float reading=id(kit_temperatur).state;
+        constexpr bool fahrenheit="${kit_temperature_unit}"[0]=='F';
+        const bool temp=ha && kitview::view.online && std::isfinite(reading) &&
+                        reading>=(fahrenheit?-58:-50) && reading<=(fahrenheit?392:200);
+        char wert[28];
+        if (temp) {
+          snprintf(wert,sizeof(wert),"%.1f °${kit_temperature_unit}",double(reading));
+          if (!${us_format}) {
+            if (auto *point=strchr(wert,'.')) *point=',';
+          }
+        }
+        label(id(kit_wert),temp?wert:"Upgrade-Kit");
+        label(id(kit_fallback),temp?wert:"-");
+        const char *hint="${kit_loading}";
+        const char *status="${kit_connecting}";
+        switch(state) {
+          case State::NoHA: status="HA offline"; hint="${kit_wait}"; break;
+          case State::Offline: status="Offline"; hint="${kit_no_image}"; break;
+          case State::Failed: status="${kit_missing}"; hint="${kit_retry}"; break;
+          case State::Delayed: status="${kit_delayed}"; break;
+          case State::Live: status="${kit_live}"; break;
+          default: break;
+        }
+        label(id(kit_status),status);
+        label(id(kit_hinweis),hint);
+        show(id(kit_lcd),image);
+        for(auto *o:{id(kit_info),id(kit_fallback),id(kit_hinweis)}) show(o,!image);
+
 # Zero requests the current view. Keys 1–4 and their confirmations 5–8 use separate signed messages.
 - id: bm_anfordern
   parameters:
@@ -8,7 +83,7 @@
           lambda: |-
             auto &control=brau::physical;
             const auto clock=id(hauszeit).now();
-            if (!brau::paired("${brewer_pairing_key}") || id(bm_quelle).state || id(panel_seite).active_index().value_or(0)!=1 ||
+            if (!brau::paired("${brewer_pairing_key}") || !kitview::view.classic() || id(panel_seite).active_index().value_or(0)!=1 ||
                 !id(ha_api).is_connected_with_state_subscription() || !clock.is_valid() ||
                 !control.begin(taste,millis())) return false;
             control.sign("${brewer_pairing_key}",${brew_english},clock.timestamp,esphome::random_uint32(),esphome::random_uint32());
@@ -55,7 +130,7 @@
         const uint32_t now=millis();
         const uint32_t start=id(bm_finger);
         id(bm_finger)=0;
-        if (!id(bm_quelle).state || id(panel_seite).active_index().value_or(0)!=1 ||
+        if (!kitview::view.emulator() || id(panel_seite).active_index().value_or(0)!=1 ||
             !id(bm_session) || !start || start!=id(bm_epoch) || start!=id(bm_shown) ||
             now-id(bm_seen)>=5000 || id(bm_wait_frame) || id(bm_key) ||
             (id(bm_lock) && now-id(bm_lock)<400) ||
@@ -68,7 +143,7 @@
 
     - if:
         condition:
-          lambda: return !id(bm_quelle).state;
+          lambda: return kitview::view.classic();
         then:
           - script.execute:
               id: bm_anfordern
@@ -80,8 +155,8 @@
         // Physical softkeys use the paired HA service. The emulator has its own queue.
         if (id(bm_lcd) == nullptr) return;
         const int seite = int(id(panel_seite).active_index().value_or(0));
-        if (seite < 1 || seite > 4) return;
-        const bool emu = id(bm_quelle).state;
+        if (seite < 1 || seite > 4 || kitview::view.kit()) return;
+        const bool emu = kitview::view.emulator();
         const bool ha = id(ha_api).is_connected_with_state_subscription();
         auto clean = [](const char *v) -> std::string {
           if (!v || !*v || !strcmp(v,"None") || !strcmp(v,"unknown") || !strcmp(v,"unavailable") || !strcmp(v,"null")) return {};
@@ -243,8 +318,13 @@
             show(unter[j],j==seite-1);
           }
           last_color=color;
-          label(id(bm_quelle_text),emu?"Emulator":"20L Plus");
-          lv_obj_set_style_bg_color(id(bm_geraet),lv_color_hex(emu?0xB9F1FC:0xDDE4E5),0);
+          lv_obj_t *tabs[]={id(bm_quelle0),id(bm_quelle1)};
+          lv_obj_t *names[]={id(bm_name0),id(bm_name1)};
+          for (int j=0; j<2; ++j) {
+            const bool selected=j==int(emu);
+            lv_obj_set_style_bg_color(tabs[j],lv_color_hex(selected?(emu?0x005B8D:0x075C52):0xE2EAEB),0);
+            lv_obj_set_style_text_color(names[j],lv_color_hex(selected?0xFFFFFF:0x15393B),0);
+          }
         }
         char *prog_end=nullptr;
         const float pct=strtof(progress.c_str(),&prog_end);

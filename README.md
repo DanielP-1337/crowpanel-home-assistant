@@ -11,13 +11,25 @@ Choose the ESPHome profile for your board. Both Elecrow displays can monitor the
 
 ## CrowPanel 7″
 
-Turn an **Elecrow CrowPanel 7-inch V3.0 (DIS08070H)** into an 800 × 480 landscape touchscreen with ESPHome and LVGL. Use **Home** for weather and lights, **Brew** to monitor or control a Braumeister 20L Plus, and **Mara X** to watch an espresso shot. All three pages run on the ESP32.
+Turn an **Elecrow CrowPanel 7-inch V3.0 (DIS08070H)** into an 800 × 480 landscape touchscreen with ESPHome and LVGL. Use **Home** for weather and lights, **Brew** to switch between a Braumeister 20L Plus, an emulator, and the Upgrade Kit, and **Mara X** to watch an espresso shot. All three pages run on the ESP32.
 
-[Installation](#choose-a-profile) · [Wi-Fi startup times](#faster-wi-fi-at-startup) · [20L Plus controls](#braumeister-on-the-second-page) · [Pair the brewer](#enable-the-four-keys-on-a-20l-plus) · [Mara X setup](#connect-the-mara-x-sensors) · [Screenshots](#capture-a-screenshot) · [Troubleshooting](#troubleshooting)
+[Installation](#choose-a-profile) · [Wi-Fi startup times](#faster-wi-fi-at-startup) · [Braumeister](#braumeister-on-the-second-page) · [Upgrade Kit setup](#connect-the-upgrade-kit) · [Pair the brewer](#enable-the-four-keys-on-a-20l-plus) · [Mara X setup](#connect-the-mara-x-sensors) · [Screenshots](#capture-a-screenshot) · [Troubleshooting](#troubleshooting)
 
 ## Braumeister on the second page
 
-Tap **Brew** to open the last selected source. After a restart, the panel opens **Home** with **20L Plus** selected. The button below **Home** shows which device you are viewing. Tap it to switch between the physical brewer and the Chrome emulator. Home Assistant exposes the same choices as **Panel page** and **Braumeister Emulator**.
+Tap **Brew**, then choose **20L Plus**, **Emulator**, or **Upgrade-Kit** across the top. The highlighted tab shows the current source. **Home** takes you back to the dashboard. The panel remembers the source until it restarts, then opens **Home** with **20L Plus** selected.
+
+[![Upgrade Kit live image with the panel and controller both showing 21.8 °C](docs/braumeister-upgrade-kit-de.png)](docs/braumeister-upgrade-kit-de.png)
+
+**Upgrade-Kit is view only.** Home Assistant supplies the controller image and a separate temperature reading. The yellow buttons inside the image are part of the picture. Only the source tabs and **Home** respond to touch. [Connect the Upgrade Kit](#connect-the-upgrade-kit).
+
+| 20L Plus · no probe connected | Emulator · simulation stopped |
+| :---: | :---: |
+| [![Physical 20L Plus main menu with active keys and no temperature reading](docs/braumeister-sources-20l-de.png)](docs/braumeister-sources-20l-de.png) | [![Emulator tab with the no-live-data warning and inactive keys](docs/braumeister-emulator-offline-de.png)](docs/braumeister-emulator-offline-de.png) |
+
+These three captures show the German panel at 800 × 480. Earlier menu examples below show the previous header.
+
+In Home Assistant, use **Braumeister source** to select a device and **Panel page** to navigate. The **Braumeister Emulator** switch still selects the emulator when turned on and the 20L Plus when turned off. Switching sources clears pending taps and confirmations.
 
 **Physical control is off by default.** [Pair the 20L Plus](#enable-the-four-keys-on-a-20l-plus) to use the yellow keys. The emulator has its [own local connection](#try-the-four-keys-in-chrome).
 
@@ -25,7 +37,7 @@ Tap **Brew** to open the last selected source. After a restart, the panel opens 
 | :---: | :---: |
 | [![Physical 20L Plus main menu with four active keys](docs/braumeister-20l-main-de.png)](docs/braumeister-20l-main-de.png) | [![Manual mode with the pump and heater off and a 38 °C target](docs/braumeister-20l-manual-de.png)](docs/braumeister-20l-manual-de.png) |
 
-### What the yellow keys do
+### Yellow keys on the 20L Plus and emulator
 
 The labels follow the current device screen. **Keys active** means the panel has received the allowed actions for that screen. Gray keys are unavailable. The four round tabs at the bottom only change the panel view.
 
@@ -213,7 +225,7 @@ The [restore tool](tools/restore_shot.py) uses the encrypted panel API. The pane
 
 ## Connect the Braumeister sensors
 
-For the physical brewer, first confirm that the [Speidel Braumeister integration](https://github.com/omphteliba/ha-speidel-braumeister) reports current data in Home Assistant. The panel renders its own LVGL version of the Braumeister Display-Card. It needs no browser on the ESP32.
+For the 20L Plus, first confirm that the [Speidel Braumeister integration](https://github.com/omphteliba/ha-speidel-braumeister) reports current data in Home Assistant. The panel renders its own LVGL version of the Braumeister Display-Card. It needs no browser on the ESP32.
 
 1. Open [entities.yaml](esphome/crowpanel/braumeister/entities.yaml) in your deployment copy. Replace the sample IDs with your own. The `bm_real_*` entries belong to the brewer. The `bm_emu_*` entries are optional read-only sources for an emulator registered in Home Assistant.
 2. Start with **connection**, **connection warning**, **current step**, **temperature** and **target**. The connection must report `online` and the warning must report `off`. The current step supplies display attributes such as `display_state_code`, `display_clock` and the P/H flags.
@@ -221,11 +233,30 @@ For the physical brewer, first confirm that the [Speidel Braumeister integration
 
 You can use the home dashboard and test the emulator without a physical brewer. Unmapped entities have no live readings. The emulator test below uses a separate temporary data source.
 
+### Connect the Upgrade Kit
+
+The live image is available on the 7-inch panel. The rotary display continues to use the 20L Plus.
+
+1. Set up local access for the Upgrade Kit in the Speidel Braumeister integration. Check that the display image and temperature update in Home Assistant. The panel needs neither the kit password nor a Companion pairing key for this view.
+2. In your private [entities.yaml](esphome/crowpanel/braumeister/entities.yaml), replace the example values below. Use the same kit for both entities.
+3. Install the updated ESPHome package. Tap **Brew → Upgrade-Kit**. Compare the header with the reading in Home Assistant and the picture with the controller.
+
+| Setting | Value |
+| --- | --- |
+| `kit_ha` | Home Assistant URL reachable from the panel, including scheme and port, without a trailing slash. Replace the documentation address `192.0.2.10`. |
+| `kit_bild` | The kit’s `image.*` entity ID. The panel reads its rotating `entity_picture` path over the encrypted ESPHome API. |
+| `kit_temp` | The kit’s temperature sensor ID. |
+| `kit_temperature_unit` | `C` or `F` to match the sensor. The header formats the reported value. The original controller image keeps its own language and units. |
+
+The image request goes to the configured Home Assistant URL and carries a temporary image token. Use verified HTTPS when available. Plain HTTP exposes the image and token to observers on the network, so use HTTP only on a trusted LAN. The panel rejects redirects and unexpected image paths. Keep passwords and long-lived access tokens out of these settings.
+
+While this view is open, the panel requests an image every five seconds and scales it to fit 680 × 408 pixels. It retries after ten seconds on failure and hides the last good frame after 15 seconds. If the kit goes offline, the picture disappears. Other sources work independently.
+
 ### Enable the four keys on a 20L Plus
 
-This optional setup needs a compatible [Braumeister Bridge](https://github.com/omphteliba/ha-speidel-braumeister/tree/main/braumeister_bridge) with local controls enabled, [Braumeister Local Menu v0.1.0-beta.26](https://github.com/DanielP-1337/braumeister-menu-companion/releases/tag/v0.1.0-beta.26), and a dedicated pairing key. Skip it for a display-only installation or the Chrome emulator.
+This optional setup needs a compatible [Braumeister Bridge](https://github.com/omphteliba/ha-speidel-braumeister/tree/main/braumeister_bridge) with local controls enabled, [Braumeister Local Menu v1.0.0](https://github.com/DanielP-1337/braumeister-menu-companion/releases/tag/v1.0.0), and a dedicated pairing key. Skip it for a display-only installation or the Chrome emulator.
 
-**Already paired?** [Upgrade the Companion](homeassistant/README.md#upgrade-an-existing-pairing) in HACS or from its release archive. Keep the existing key and firmware. The Companion now includes the panel service. Skip the older adapter bundled here.
+**Already paired?** [Upgrade the Companion](homeassistant/README.md#upgrade-an-existing-pairing) through the Home Assistant Marketplace or its release archive. Keep your existing key. The current Companion includes the panel service. Skip the older adapter bundled here.
 
 The following steps cover a new installation.
 
@@ -277,7 +308,7 @@ Run the [capture tool](tools/screenshot.py) with the same Python environment and
 python tools/screenshot.py --host crowpanel-home.local --key-file esphome/crowpanel-privat/api.key
 ```
 
-The tool saves a timestamped PNG of the current page in the ignored `screenshots/` directory. The panel freezes one RGB565 frame in PSRAM, sends compressed blocks over the encrypted API and frees the copy after transfer or 15 seconds of inactivity. This captures rendered pixels. Physical backlight brightness, glare and viewing angle won't appear in the PNG.
+The tool uses `upgrade-kit` for the live kit view. It saves a timestamped PNG of the current page in the ignored `screenshots/` directory. The panel freezes one RGB565 frame in PSRAM, sends compressed blocks over the encrypted API and frees the copy after transfer or 15 seconds of inactivity. This captures rendered pixels. Physical backlight brightness, glare and viewing angle won't appear in the PNG.
 
 Keep the API key private. Anyone with authorized access to the panel API can request the visible screen. Check captures for personal details before sharing them. The framebuffer reader uses the ESPHome 2026.11 `mipi_rgb` driver internals. Recheck it when upgrading ESPHome.
 
@@ -287,6 +318,7 @@ Keep the API key private. Anyone with authorized access to the panel API can req
 | --- | --- |
 | Shot view shows no saved espresso | Check the pump, cumulative counter, and activity sensor. A valid run must include `Water Flow`. Use the [optional restore](#restore-a-previous-espresso) for an empty history. |
 | Mara X plug is unavailable | Check that the mapped switch reports `on` or `off` and the panel has a live Home Assistant connection. |
+| Upgrade Kit has no image | Check the kit image in Home Assistant, verify the [URL and entity IDs](#connect-the-upgrade-kit), and check the integration for a sign-in or certificate prompt. |
 | 20L Plus says **View only** | Check [pairing](homeassistant/README.md), clock sync, display attributes, and the current device screen. Unmapped actions stay disabled. |
 | 20L Plus says **Unconfirmed** | Check the physical device first. Verify the HA action, matching key, Bridge status and action permissions. |
 | Emulator says **View only** | Select **Display → Emulator** and verify that Chrome is sending status to the local relay. |
@@ -303,11 +335,13 @@ The tested build uses WPA2 with WPA3-SAE disabled on the panel for compatibility
 
 ## Verification
 
+The German panel passed the touch sequence **20L Plus → Emulator → Upgrade-Kit → 20L Plus**. The kit image and the separate temperature sensor both showed 21.8 °C with Speidel Braumeister v3.4.1. The emulator was stopped for this check. No brewer commands were sent.
+
 On a physical **20L Plus**, the German installation opened Manual, displayed the heater confirmation, canceled it, and returned to the main menu. The screenshots above came directly from the panel. The automated tests use simulated Bridge responses for pump, heater, and program actions. They do not operate a brewer.
 
 The German Mara X build matched the Fire HD card for readiness, temperature, tank level, TDS, power, and the imported shot. Navigation and canceling a plug change were tested on the touchscreen. Pump timing and the confirmation logic were tested with simulated inputs. No live extraction or power switching was performed during this check.
 
-The German deployment passed a six-tap test with the Chrome emulator and BrewControl 1.1.27. Manual, Recipe and Brew start each opened and closed once. The test stopped at recipe selection. The panel confirmed each screen change. Both Braumeister screenshots contain 384,000 pixels read back from the device.
+The German deployment passed a six-tap test with the Chrome emulator and BrewControl 1.1.27. Manual, Recipe and Brew start each opened and closed once. The test stopped at recipe selection. The panel confirmed each screen change. Each Braumeister screenshot contains 384,000 pixels read back from the device.
 
 Hardware tests on a DIS08070H V3.0 with ESPHome 2026.11.3 used the German deployment. Touch events confirmed both layouts, and the Home Assistant switch tracked each change. The saved light layout returned after an OTA update. Earlier hardware checks covered Wi-Fi startup, time synchronization, sensor readings, hallway light control, and brightness. The public profiles use example entities. The US English layout has been checked in software only.
 
@@ -322,11 +356,13 @@ python tools/test_tools.py
 
 The check uses a temporary copy of the public configuration. It stops before firmware compilation and flashing. The offline Python tests cover profile values, confirmation button placement, virtual keys, status decoding, page selection, screenshots, and restore input. Run the [menu adapter tests](homeassistant/README.md#offline-tests) separately.
 
-To test the [brewer touch logic](tools/test_braumeister.cpp), [rotary controls](tools/test_rotary.cpp) and [shot tracking and plug confirmation](tools/test_mara_x.cpp) without a panel, build the C++17 tests with assertions enabled.
+Build the C++17 tests with assertions enabled to check [brewer controls](tools/test_braumeister.cpp), [rotary controls](tools/test_rotary.cpp), [kit source selection, URL validation and retries](tools/test_kit.cpp), and [Mara X shot tracking and plug confirmation](tools/test_mara_x.cpp) without a panel.
 
 ```sh
 c++ -std=c++17 tools/test_braumeister.cpp -o test_braumeister
 ./test_braumeister
+c++ -std=c++17 tools/test_kit.cpp -o test_kit
+./test_kit
 c++ -std=c++17 tools/test_rotary.cpp -o test_rotary
 ./test_rotary
 c++ -std=c++17 tools/test_mara_x.cpp -o test_mara_x

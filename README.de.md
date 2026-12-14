@@ -39,13 +39,48 @@ Passe [mara-x/entities.yaml](esphome/crowpanel/mara-x/entities.yaml) in deiner p
 
 ## Braumeister auf Seite 2
 
+Tippe auf **Brauen** und wähle oben **20L Plus**, **Emulator** oder **Upgrade-Kit**. Die farbige Taste zeigt die aktuelle Quelle. Mit **Haus** kommst du zurück. Das Panel merkt sich die Auswahl bis zum Neustart. Dann öffnet es die Hausübersicht mit **20L Plus** als Vorauswahl.
+
+[![Livebild des Upgrade-Kits mit 21,8 °C in der Kopfzeile und auf der Steuerung](docs/braumeister-upgrade-kit-de.png)](docs/braumeister-upgrade-kit-de.png)
+
+**Das Upgrade-Kit ist eine reine Anzeige.** Home Assistant liefert das Bild der Steuerung und die Temperatur getrennt. Die gelben Tasten im Bild gehören zur Aufnahme. Nur die drei Quellen und **Haus** reagieren auf Berührung. [Upgrade-Kit einrichten](#upgrade-kit-einrichten).
+
+| 20L Plus · ohne Temperaturfühler | Emulator · Simulation gestoppt |
+| :---: | :---: |
+| [![Hauptmenü des 20L Plus mit aktiven Tasten und ohne Temperaturwert](docs/braumeister-sources-20l-de.png)](docs/braumeister-sources-20l-de.png) | [![Emulator ohne Live-Daten mit inaktiven Tasten](docs/braumeister-emulator-offline-de.png)](docs/braumeister-emulator-offline-de.png) |
+
+In Home Assistant wechselst du über **Braumeister Quelle** das Gerät. Der bisherige Schalter **Braumeister Emulator** wählt beim Einschalten den Emulator und beim Ausschalten den 20L Plus. Ein Quellenwechsel verwirft ausstehende Tastendrücke und offene Rückfragen.
+
+Alle drei Aufnahmen stammen direkt vom 800 × 480 Pixel großen Display. Die älteren Menübeispiele unten zeigen noch die vorherige Kopfzeile.
+
+### Upgrade-Kit einrichten
+
+Diese Ansicht gehört zum 7-Zoll-Panel. Der Drehregler bleibt beim 20L Plus.
+
+1. Richte den lokalen Zugriff für das Kit in der Integration **Speidel Braumeister** ein. Prüfe, ob sich Bild und Temperatur in Home Assistant aktualisieren. Für diese Ansicht brauchst du auf dem Panel weder das Kit-Passwort noch einen Kopplungsschlüssel für den Companion.
+2. Ersetze in deiner privaten [entities.yaml](esphome/crowpanel/braumeister/entities.yaml) die Beispielwerte in der Tabelle. Beide Entitäten müssen zum selben Kit gehören.
+3. Installiere das aktualisierte ESPHome-Paket und öffne **Brauen → Upgrade-Kit**. Vergleiche die Temperatur oben mit Home Assistant und das Bild mit der Steuerung.
+
+| Einstellung | Wert |
+| --- | --- |
+| `kit_ha` | Vom Panel erreichbare Home-Assistant-Adresse mit Protokoll und Port, ohne abschließenden Schrägstrich. Ersetze die Beispieladresse `192.0.2.10`. |
+| `kit_bild` | Die `image.*`-Entität des Kit-Displays. Der wechselnde Bildpfad aus `entity_picture` kommt über die verschlüsselte ESPHome-API. |
+| `kit_temp` | Temperatursensor des Upgrade-Kits. |
+| `kit_temperature_unit` | `C` oder `F` passend zum Sensor. Die Kopfzeile zeigt den gelieferten Wert an. Im Originalbild bleiben Sprache und Einheit der Steuerung erhalten. |
+
+Der Bildabruf geht an die eingetragene HA-Adresse und enthält ein temporäres Bild-Token. Verwende möglichst HTTPS mit geprüftem Zertifikat. Bei HTTP können andere im Netz Bild und Token mitlesen. Nutze HTTP daher nur im vertrauenswürdigen Heimnetz. Das Panel lehnt Weiterleitungen und unerwartete Bildpfade ab. Trage hier keine Passwörter oder dauerhaften Zugriffstoken ein.
+
+Solange das Kit sichtbar ist, ruft das Panel alle fünf Sekunden ein Bild für die Fläche von 680 × 408 Pixeln ab. Nach einem Fehler wartet es zehn Sekunden bis zum nächsten Versuch. Nach 15 Sekunden ohne frisches Bild blendet es die letzte Aufnahme aus. Geht das Kit offline, verschwindet das Bild sofort.
+
+### 20L Plus und Emulator
+
 | Hauptmenü des Emulators | Rezept auf dem 20L Plus |
 | :---: | :---: |
 | [![Gelbe Tasten im Hauptmenü](docs/braumeister-emulator-de.png)](docs/braumeister-emulator-de.png) | [![Rezeptansicht mit hervorgehobenem Einmaischen](docs/braumeister-recipe-de.png)](docs/braumeister-recipe-de.png) |
 
-Beide Bilder stammen direkt aus dem Bildspeicher des CrowPanels. Ein Klick öffnet die Aufnahme mit 800 × 480 Pixeln.
+Ein Klick öffnet die Aufnahmen in voller Auflösung.
 
-**Brauen** öffnet die zweite Seite. **Haus** führt zurück. Über die Taste rechts unter **Haus** wechselst du zwischen **20L Plus** und **Emulator**. Die vier runden Tasten öffnen **Display**, **Rezept**, **Strom** und **Status**. Die gelben Tasten darüber lassen sich für den echten 20L Plus und den Emulator getrennt verwenden. Warnungen sind optisch.
+Beim 20L Plus und beim Emulator öffnen die vier runden Tasten **Display**, **Rezept**, **Strom** und **Status**. Die gelben Tasten darüber bedienen die ausgewählte Quelle. Warnungen sind optisch.
 
 Trage deine Braumeister-Entitäten in der privaten Kopie von [entities.yaml](esphome/crowpanel/braumeister/entities.yaml) ein. Für Live-Daten muss der Verbindungsstatus `online` und die Verbindungswarnung `off` melden. Die Geräteuhr, der aktuelle Schritt, Temperatur, Sollwert und die Zustände von Pumpe und Heizung kommen aus Home Assistant. Die Ansicht zeigt den passenden Geräteplan, sofern er vorliegt.
 
@@ -55,9 +90,9 @@ Trage deine Braumeister-Entitäten in der privaten Kopie von [entities.yaml](esp
 | :---: | :---: |
 | [![Hauptmenü des echten 20L Plus mit vier aktiven Tasten](docs/braumeister-20l-main-de.png)](docs/braumeister-20l-main-de.png) | [![Manueller Betrieb mit ausgeschalteter Pumpe und Heizung](docs/braumeister-20l-manual-de.png)](docs/braumeister-20l-manual-de.png) |
 
-Beide Profile starten beim 20L Plus mit **Nur Anzeige**. Für die Bedienung brauchst du eine Bridge mit lokaler Steuerung und [Braumeister Local Menu v0.1.0-beta.26](https://github.com/DanielP-1337/braumeister-menu-companion/releases/tag/v0.1.0-beta.26). Ordne die Sensoren und die Bridge-Gerätekennung demselben Braumeister zu.
+Beide Profile starten beim 20L Plus mit **Nur Anzeige**. Für die Bedienung brauchst du eine Bridge mit lokaler Steuerung und [Braumeister Local Menu v1.0.0](https://github.com/DanielP-1337/braumeister-menu-companion/releases/tag/v1.0.0). Ordne die Sensoren und die Bridge-Gerätekennung demselben Braumeister zu.
 
-**Schon gekoppelt?** Sichere die vorhandene Konfiguration. Wähle in HACS für **Braumeister Local Menu** die Vorabversion `v0.1.0-beta.26` oder installiere den vollständigen Ordner `custom_components/braumeister_menu/` aus diesem Release. Behalte die Gerätekennung, die Schlüsseldatei, die vorhandenen YAML-Einträge und eine eventuelle SwitchBot-Zuordnung. Prüfe die Konfiguration und starte Home Assistant Core neu. Das Panel braucht kein Firmware-Update. Der ältere Branch `main` und die reguläre Beta 25 enthalten die Bedienung noch nicht. Die hier mitgelieferte Sonderversion der Beta 25 kannst du überspringen.
+**Schon gekoppelt?** Sichere die vorhandene Konfiguration. Wähle im Home Assistant Marketplace **Braumeister Local Menu v1.0.0** oder installiere den vollständigen Ordner `custom_components/braumeister_menu/` aus diesem Release. Behalte Gerätekennung, Schlüsseldatei, YAML-Einträge und eine eventuelle SwitchBot-Zuordnung. Prüfe die Konfiguration und starte Home Assistant Core neu. Die mitgelieferte Sonderversion der Beta 25 kannst du überspringen.
 
 **Erste Kopplung**
 
@@ -84,7 +119,7 @@ Die Beispiel-ID durch die 16-stellige virtuelle ID aus Chrome ersetzen. Das Prog
 
 Mit **Strg+C** beenden. Ohne neue Daten sperren sich die Tasten nach fünf Sekunden. Nach 20 Sekunden nutzt das Panel wieder die HA-Entitäten des Emulators. Das Programm endet nach 90 Sekunden ohne Statusmeldung, bei Verbindungsabbruch zum Panel oder nach einer Stunde.
 
-Für eine Aufnahme der aktuellen Seite in einem eigenen Terminal das folgende Kommando ausführen. Die PNG-Datei liegt anschließend im Ordner `screenshots/`. Wer Zugriff auf die Panel-API hat, kann den sichtbaren Inhalt auslesen. Prüfe Bilder vor dem Teilen auf persönliche Angaben.
+Für eine Aufnahme der aktuellen Seite in einem eigenen Terminal das folgende Kommando ausführen. Die PNG-Datei liegt anschließend im Ordner `screenshots/`. Aufnahmen des Kits tragen `upgrade-kit` im Dateinamen. Wer Zugriff auf die Panel-API hat, kann den sichtbaren Inhalt auslesen. Prüfe Bilder vor dem Teilen auf persönliche Angaben.
 
 ```sh
 python tools/screenshot.py --host crowpanel-haus.local --key-file esphome/crowpanel-privat/api.key
@@ -188,6 +223,7 @@ Für Updates wähle **Install → On the network**. Lass das Panel am Strom, bis
 
 | Meldung oder Symptom | Prüfung |
 | --- | --- |
+| Upgrade-Kit ohne Bild | Prüfe die Bild-Entität in Home Assistant, die [Adresse und Zuordnung](#upgrade-kit-einrichten) und ob die Integration eine Anmeldung oder Zertifikatsprüfung anfordert. |
 | „WLAN per USB einrichten“ | Die Meldung erscheint nach 30 Sekunden ohne WLAN. Das Panel versucht es weiter. Über [ESPHome Web](https://web.esphome.io/) und [Improv Serial](https://esphome.io/components/improv_serial/) lässt sich WLAN per USB einrichten. Die YAML-Dateien bleiben dabei unverändert. Das Panel öffnet keinen Hotspot. |
 | „Warte auf HA“ | Das Panel ist im WLAN. Prüfe die Erreichbarkeit von Home Assistant, den API-Schlüssel und die ESPHome-Integration. Im seriellen Protokoll zeigt die IP-Adresse die WLAN-Verbindung an. |
 | Die Anzeige folgt den Lampen, ein Tipp bewirkt aber nichts | Prüfe die Aktionsfreigabe und die vier Licht-Entitäten. |
@@ -201,6 +237,8 @@ Für den getesteten Mischbetrieb am Access Point nutzt das Panel WPA2 mit deakti
 ## Geprüfter Stand
 
 Die Gerätetests auf dem DIS08070H V3.0 mit ESPHome 2026.11.3 liefen mit der deutschen Installation. Beim Test der Mara-X-Seite wurden die Werte mit der Originalkarte verglichen. Navigation und Abbrechen wurden am Touchscreen geprüft. Die Bezugserkennung und die Schaltlogik wurden mit simulierten Eingaben getestet. Der Schalter in Home Assistant folgte jedem Wechsel. Nach einem WLAN-Update erschien wieder die gespeicherte helle Ansicht. Frühere Tests umfassten WLAN-Start, Uhrzeit, Messwerte, Flurlicht und Helligkeit. Die öffentlichen Profile enthalten Beispiel-Entitäten. Die englische Variante wurde bisher in Software geprüft.
+
+Am Touchscreen funktionierte **20L Plus → Emulator → Upgrade-Kit → 20L Plus**. Das Bild und der separate Sensor des Kits zeigten mit Speidel Braumeister v3.4.1 jeweils 21,8 °C. Der Emulator war dabei gestoppt. Der Quellenwechsel sendete keine Bedienbefehle an die Steuerungen.
 
 Am echten 20L Plus wurden **Manuell**, die Heizungsrückfrage, **Abbrechen** und die Rückkehr zum Hauptmenü getestet. Die Aufnahmen stammen direkt vom deutschsprachigen Panel. Die [Softwaretests des Menüadapters](homeassistant/README.md#offline-tests) nutzen simulierte Bridge-Antworten.
 
@@ -217,6 +255,8 @@ Den Drehregler kannst du mit einem C++17-Compiler ohne Hardware testen.
 c++ -std=c++17 tools/test_rotary.cpp -o test_rotary
 ./test_rotary
 ```
+
+Die [C++17-Tests](README.md#verification) laufen ohne Panel. Sie prüfen unter anderem die Quellenauswahl, zulässige Bildpfade, verspätete Antworten und erneute Abrufe nach einem Fehler.
 
 ## Quellen und Lizenz
 

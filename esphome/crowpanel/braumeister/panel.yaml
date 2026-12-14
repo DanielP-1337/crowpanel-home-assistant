@@ -3,13 +3,31 @@
 esphome:
   includes:
     - crowpanel/braumeister/softkeys.h
+    - crowpanel/braumeister/kit_panel.h
+  on_boot:
+    # Keep the rotating picture path in memory without exposing it as a sensor.
+    - priority: 610
+      then:
+        - lambda: |-
+            id(ha_api).subscribe_home_assistant_state("${kit_bild}", "entity_picture",
+              [](esphome::StringRef value) {
+                kitview::view.picture({value.c_str(), value.size()},
+                  "/api/image_proxy/${kit_bild}?token=", "${kit_ha}");
+              });
+            id(ha_api).subscribe_home_assistant_state("${kit_bild}", nullptr,
+              [](esphome::StringRef value) {
+                kitview::view.availability({value.c_str(), value.size()});
+              });
 
 hmac_sha256:
 
 api:
   on_client_disconnected:
     - lambda: |-
-        if (client_info.find("Home Assistant") == 0) brau::physical.leave();
+        if (client_info.find("Home Assistant") == 0) {
+          brau::physical.leave();
+          kitview::view.disconnected();
+        }
   actions:
     # Only the requesting client receives the response.
     # At most one virtual key is returned per matching emulator frame.
@@ -50,7 +68,7 @@ api:
               id(bm_key)=0;
               id(bm_wait_frame)=false;
               if (k>=1 && k<=4 && same && now-id(bm_touch_time)<3500 &&
-                  id(bm_quelle).state && id(panel_seite).active_index().value_or(0)==1 &&
+                  kitview::view.emulator() && id(panel_seite).active_index().value_or(0)==1 &&
                   id(bm_shown)==id(bm_epoch) && frame[27][k-1]!='0') {
                 root["key"]=k;
                 id(bm_lock)=now;
@@ -105,8 +123,9 @@ api:
                 id(snap_pixels)=reinterpret_cast<uintptr_t>(pixels);
                 id(snap_id)=ticket;
                 root["swapped"]=FrameReader::swapped(panel);
-                root["page"]=int(id(panel_seite).active_index().value_or(0));
-                root["emulator"]=id(bm_quelle).state;
+                const int page=int(id(panel_seite).active_index().value_or(0));
+                root["page"]=kitview::view.visible(page)?9:page;
+                root["emulator"]=kitview::view.emulator();
               }
               if (!pixels || id(snap_id)!=ticket) return;
               static const char digits[]="0123456789abcdef";
@@ -190,6 +209,36 @@ font:
     bpp: 4
     glyphsets: []
     glyphs: ["\U000F0379", "\U000F0279", "\U000F0425", "\U000F02FD", "\U000F02DC", "\U000F04E1", "\U000F0156", "\U000F0E79", "\U000F0493", "\U000F040A", "\U000F05A9", "\U000F05AA", "\U000F02D7", "\U000F084D", "\U000F0159", "\U000F0140", "\U000F0143", "\U000F012C", "\U000F0741"]
+
+http_request:
+  timeout: 3500ms
+  follow_redirects: false
+  buffer_size_rx: 2048
+
+image:
+  # Fetch only when the kit page is visible. Never follow redirects.
+  - platform: online_image
+    id: kit_frame
+    url: "${kit_ha}/api/image_proxy/${kit_bild}"
+    format: AUTO
+    type: RGB565
+    byte_order: LITTLE_ENDIAN
+    resize: 680x408
+    buffer_size: 16384
+    double_buffer: true
+    update_interval: never
+    on_download_finished:
+      - lambda: kitview::view.finish(true, millis());
+      - script.execute: kit_zeichnen
+    on_error:
+      - lambda: kitview::view.finish(false, millis());
+      - script.execute: kit_zeichnen
+
+sensor:
+  - platform: homeassistant
+    id: kit_temperatur
+    entity_id: ${kit_temp}
+    internal: true
 
 text_sensor:
   # The paired service verifies these attributes against the live bridge before acting.
@@ -478,21 +527,39 @@ text_sensor:
 
 switch:
   - platform: template
+    # Keep the existing two-way switch for automations and the emulator relay.
     name: "Braumeister Emulator"
     id: bm_quelle
     icon: mdi:monitor
     optimistic: true
     restore_mode: ALWAYS_OFF
-    on_state:
+    turn_on_action:
+      - select.set: {id: bm_source, option: "Emulator"}
+    turn_off_action:
+      - select.set: {id: bm_source, option: "20L Plus"}
+
+# Both selectors change the local view only.
+select:
+  - platform: template
+    id: bm_source
+    name: "${kit_source}"
+    icon: mdi:monitor-multiple
+    options: ["20L Plus", "Emulator", "Upgrade-Kit"]
+    initial_option: "20L Plus"
+    optimistic: true
+    restore_value: false
+    on_value:
       then:
         - lambda: |-
             brau::physical.leave();
             id(bm_finger)=0;
+            id(bm_shown)=0;
             id(bm_key)=0;
-        - script.execute: bm_zeichnen
+            id(bm_wait_frame)=false;
+            kitview::view.source=static_cast<kitview::Source>(i);
+            id(bm_quelle).publish_state(kitview::view.emulator());
+        - script.execute: bm_route
 
-# This selector changes only the local view.
-select:
   - platform: template
     id: panel_seite
     name: "${brew_page}"
@@ -509,6 +576,7 @@ select:
             id(bm_key)=0;
             mara::power.leave();
             mara::tracker.manual();
+            kitview::view.show(kitview::view.visible(i));
         - if:
             condition:
               lambda: return id(bm_lcd) != nullptr && id(mx_nav0) != nullptr;
@@ -524,13 +592,7 @@ select:
                         condition:
                           lambda: return i <= 4;
                         then:
-                          - script.execute: bm_zeichnen
-                          - if:
-                              condition:
-                                not:
-                                  lvgl.page.is_showing: braumeister
-                              then:
-                                - lvgl.page.show: braumeister
+                          - script.execute: bm_route
                         else:
                           - script.execute: mx_zeichnen
                           - if:

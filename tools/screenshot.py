@@ -14,7 +14,8 @@ WIDTH, HEIGHT = 800, 480
 
 def page_name(index, emulator):
     pages = ("home", "display", "recipe", "power", "status",
-             "mara-x-overview", "mara-x-shot", "mara-x-water", "mara-x-power")
+             "mara-x-overview", "mara-x-shot", "mara-x-water", "mara-x-power",
+             "upgrade-kit")
     if type(index) is not int or not 0 <= index < len(pages):
         raise ValueError("Unknown panel page")
     name = pages[index]

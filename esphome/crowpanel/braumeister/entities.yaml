@@ -1,6 +1,13 @@
 substitutions:
   # Example HA entity IDs. Change these in your deployment copy only.
 
+  # Optional Upgrade Kit. Replace the documentation address with your HA origin
+  # (no trailing slash). Match the unit to the HA sensor, independently of Home.
+  kit_ha: "http://192.0.2.10:8123"
+  kit_bild: image.braumeister_upgrade_kit_display
+  kit_temp: sensor.braumeister_upgrade_kit_temperature
+  kit_temperature_unit: "C"
+
   # Physical brewer inputs. Use only one brewer for all of these mappings.
   bm_real_temperature_entity: sensor.braumeister_temperature
   bm_real_target_entity: sensor.braumeister_target

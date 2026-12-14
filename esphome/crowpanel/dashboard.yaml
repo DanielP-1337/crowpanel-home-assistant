@@ -53,6 +53,11 @@ psram:
 logger:
   hardware_uart: UART0
   level: DEBUG
+  # Image requests contain a temporary Home Assistant token.
+  logs:
+    online_image: NONE
+    http_request: NONE
+    api.connection: WARN
 
 wifi:
   <<: !include ../../crowpanel-wlan.yaml
@@ -502,6 +507,7 @@ lvgl:
                     - obj: {id: punkt_flur, x: 16, y: 4, width: 22, height: 22, radius: 11, clickable: false, bg_color: 0xFFFFFF}
 
     - !include braumeister/page.yaml
+    - !include braumeister/kit.yaml
     - !include mara-x/page.yaml
 
 interval:
@@ -513,10 +519,23 @@ interval:
           then:
             - script.execute: anzeige_aktualisieren
           else:
-            - script.execute: bm_zeichnen
             - if:
                 condition:
-                  lambda: return brau::physical.needs_view();
+                  lambda: return kitview::view.active;
+                then:
+                  - script.execute: kit_zeichnen
+                  - if:
+                      condition:
+                        lambda: return kitview::view.request(millis(),id(ha_api).is_connected_with_state_subscription());
+                      then:
+                        - online_image.set_url:
+                            id: kit_frame
+                            url: !lambda return kitview::view.url;
+                else:
+                  - script.execute: bm_zeichnen
+            - if:
+                condition:
+                  lambda: return kitview::view.classic() && brau::physical.needs_view();
                 then:
                   - script.execute: {id: bm_anfordern, taste: 0}
 
