@@ -57,6 +57,15 @@ Die [gemeinsame Konfiguration](esphome/crowpanel/dashboard.yaml) ist für das kl
 
 **Mara X** in der Kopfzeile öffnet die Kaffeemaschine. **Haus** oben rechts führt zurück. Die vier Aufnahmen stammen direkt aus dem Bildspeicher des deutschen Panels und lassen sich in voller Größe öffnen.
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/3d/mara-x-de.webp">
+  <img src="docs/3d/mara-x-de.gif" alt="Auf dem 7-Zoll-CrowPanel von der Mara-X-Übersicht zu Bezug, Wasser und Strom wechseln, die Smartplug-Rückfrage öffnen, Abbrechen antippen und zur Übersicht zurückkehren.">
+</picture>
+
+[GIF öffnen](docs/3d/mara-x-de.gif) · [Letzten Espresso im Standbild ansehen](docs/3d/README.de.md#lelit-mara-x)
+
+*Die Animation nutzt die vier Originalaufnahmen unten. Die Rückfrage „Mara X wirklich ausschalten?“ ist der Firmware nachempfunden. Mit „Abbrechen“ bleibt die Steckdose eingeschaltet.*
+
 | Übersicht | Bezug |
 | :---: | :---: |
 | [![Bereit, 92 °C, Tank halb voll](docs/mara-x-overview-de.png)](docs/mara-x-overview-de.png) | [![Doppelzeiger, letzter Espresso mit 99 ml in 31 Sekunden](docs/mara-x-shot-de.png)](docs/mara-x-shot-de.png) |

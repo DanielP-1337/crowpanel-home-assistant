@@ -103,6 +103,15 @@ The screenshots are unedited 800 × 480 captures from the German installation. *
 
 Tap **Mara X** in the Home header. The button shows the machine's current status. Use the four tabs along the bottom to switch views and **Home** in the upper right to return to the dashboard.
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/3d/mara-x-en.webp">
+  <img src="docs/3d/mara-x-en.gif" alt="On the 7-inch CrowPanel, switch from the Mara X overview to Shot, Water and Power, open the smart plug prompt, tap Cancel and return to Overview.">
+</picture>
+
+[Open GIF](docs/3d/mara-x-en.gif) · [View the last shot as a still image](docs/3d/README.md#lelit-mara-x)
+
+*The animation uses the four German screenshots below. The smart plug confirmation prompt is simulated from the firmware. Tapping “Abbrechen” (Cancel) leaves the plug on.*
+
 | Overview | Shot |
 | :---: | :---: |
 | [![Mara X ready at 92 °C with half a tank of water](docs/mara-x-overview-de.png)](docs/mara-x-overview-de.png) | [![Dual-needle gauge showing the last shot at 3.2 mL/s, 31 seconds and 99 mL](docs/mara-x-shot-de.png)](docs/mara-x-shot-de.png) |
