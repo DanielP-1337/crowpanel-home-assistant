@@ -32,6 +32,17 @@ Am Ring eine Taste auswählen und kurz drücken. Ein Tipp auf die Temperatur öf
 
 ## CrowPanel 7″
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/3d/touch-de.webp">
+  <img src="docs/3d/crowpanel-7-de.gif" alt="Auf der Seite Brauen vom Upgrade-Kit zum 20L Plus wechseln, Manuell öffnen, die Rückfrage zu „Heizung ein“ abbrechen, mit „Abbruch“ ins Hauptmenü zurückkehren und das Upgrade-Kit wählen.">
+</picture>
+
+[GIF öffnen](docs/3d/crowpanel-7-de.gif) · [Anleitung mit Standbildern](docs/3d/README.de.md#touchbedienung) · [20L Plus koppeln](#vier-tasten-am-echten-20l-plus)
+
+Mit **Abbrechen** schließt du die Rückfrage, und die Heizung bleibt aus. **Abbruch** führt dich aus dem manuellen Betrieb zurück ins Hauptmenü.
+
+*Das GIF zeigt die Seite **Brauen** und kombiniert fünf Originalaufnahmen. Kopfzeile und Countdown sind der aktuellen Firmware nachempfunden.*
+
 Diese Hausübersicht läuft mit ESPHome und LVGL auf dem **Elecrow CrowPanel 7″ V3.0 (DIS08070H)**. Wechsle per Fingertipp die Ansicht, lies Wetter und Raumklima ab und schalte das Licht in vier Räumen. Mit dem [WLAN-Schnellstart](#schnellerer-wlan-start) lagen im Test nach rund sieben Sekunden alle vier Lichtzustände vor.
 
 | Dunkel · vier hohe Kacheln | Hell · zwei Reihen mit breiten Tasten |

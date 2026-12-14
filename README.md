@@ -32,6 +32,17 @@ Turn the ring to select a key, press to request it, or tap the temperature to ad
 
 ## CrowPanel 7″
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/3d/touch-en.webp">
+  <img src="docs/3d/crowpanel-7-en.gif" alt="On the Brew page, switch from the Upgrade Kit to the 20L Plus, open manual mode, cancel the heater prompt, return to the main menu and select the Upgrade Kit again.">
+</picture>
+
+[Open GIF](docs/3d/crowpanel-7-en.gif) · [View the step-by-step stills](docs/3d/README.md#touch-controls) · [Pair the 20L Plus](#enable-the-four-keys-on-a-20l-plus)
+
+On the **Brew** page, **Abbrechen** cancels the heater request. The heater stays off. Tap **Abbruch** to leave manual mode.
+
+*The animation combines five original German screenshots with a simulated header and countdown based on the current firmware.*
+
 Turn an **Elecrow CrowPanel 7-inch V3.0 (DIS08070H)** into an 800 × 480 landscape touchscreen with ESPHome and LVGL. Use **Home** for weather and lights, **Brew** to switch between a Braumeister 20L Plus, an emulator, and the Upgrade Kit, and **Mara X** to watch an espresso shot. All three pages run on the ESP32.
 
 [Installation](#choose-a-profile) · [Wi-Fi startup times](#faster-wi-fi-at-startup) · [Braumeister](#braumeister-on-the-second-page) · [Upgrade Kit setup](#connect-the-upgrade-kit) · [Pair the brewer](#enable-the-four-keys-on-a-20l-plus) · [Mara X setup](#connect-the-mara-x-sensors) · [Screenshots](#capture-a-screenshot) · [Troubleshooting](#troubleshooting)
