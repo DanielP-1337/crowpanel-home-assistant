@@ -31,6 +31,10 @@ For this capture a 1 kΩ resistor was connected to the probe input. The brewer u
 
 ## Controls
 
+[![Braumeister Rund at 75% brightness. Turn the ring, press briefly or tap the temperature.](3d/rotary-en.webp)](3d/README.md#rotary-dial)
+
+[See the menu change in the 3D guide](3d/README.md#open-settings) · [Understand the 2.0 °C test reading](3d/README.md#view-only-mode)
+
 | Input | Result |
 | --- | --- |
 | Turn the ring or tap the arrows | Browse the enabled keys. Press briefly or tap the bottom button to request the selected action. |

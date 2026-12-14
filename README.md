@@ -4,6 +4,10 @@
 
 Choose the ESPHome profile for your board. Both Elecrow displays can monitor the same physical Braumeister 20L Plus through Home Assistant and share its menu controls once paired.
 
+[![3D view of both Elecrow displays. The panel shows the Upgrade Kit at 21.8 °C and the dial shows 75% brightness.](docs/3d/crowpanels.webp)](docs/3d/README.md)
+
+**[3D guide with real screenshots](docs/3d/README.md)** · [Touch controls](docs/3d/README.md#touch-controls) · [Rotary dial](docs/3d/README.md#rotary-dial) · [Manual mode](docs/3d/README.md#manual-mode)
+
 | Elecrow display | Resolution | ESPHome profile | Setup |
 | --- | --- | --- | --- |
 | CrowPanel 7″ V3.0 · DIS08070H | 800 × 480 | [English (US)](esphome/crowpanel-home.yaml) · [Deutsch](esphome/crowpanel-haus.yaml) | [Home, Brew and Mara X](#choose-a-profile) |
@@ -378,6 +382,8 @@ c++ -std=c++17 tools/test_mara_x.cpp -o test_mara_x
 ```
 
 ## Hardware references and license
+
+The [3D gallery credits](docs/3d/README.md#image-credits) identify the Elecrow models and explain how the illustrations were made.
 
 [Elecrow board guide](https://media-cdn.elecrow.com/wiki/esp32-display-702727-intelligent-touch-screen-wi-fi26ble-800480-hmi-display.html) · [DIS08070H V3.0 pin and timing reference](https://github.com/esphome/devices.esphome.io/pull/1494/files) · [ESPHome LVGL draw buffers](https://esphome.io/components/lvgl/#choosing-a-buffer-size)
 

@@ -4,6 +4,10 @@
 
 Wähle das ESPHome-Profil passend zur Platine. Beide Elecrow-Displays können über Home Assistant denselben Braumeister 20L Plus anzeigen und nach der Kopplung bedienen.
 
+[![3D-Ansicht beider Elecrow-Displays. Links zeigt das CrowPanel das Upgrade-Kit mit 21,8 °C, rechts zeigt der Drehregler 75 % Helligkeit.](docs/3d/crowpanels.webp)](docs/3d/README.de.md)
+
+**[Zur 3D-Bildserie mit Originalaufnahmen](docs/3d/README.de.md)** · [Touchbedienung](docs/3d/README.de.md#touchbedienung) · [Drehregler](docs/3d/README.de.md#drehregler) · [Manueller Betrieb](docs/3d/README.de.md#manueller-betrieb)
+
 | Elecrow-Display | Auflösung | ESPHome-Profil | Einrichtung |
 | --- | --- | --- | --- |
 | CrowPanel 7″ V3.0 · DIS08070H | 800 × 480 | [Deutsch](esphome/crowpanel-haus.yaml) · [Englisch](esphome/crowpanel-home.yaml) | [Haus, Braumeister und Mara X](#sprache-auswählen) |
@@ -267,6 +271,8 @@ c++ -std=c++17 tools/test_rotary.cpp -o test_rotary
 Die [C++17-Tests](README.md#verification) laufen ohne Panel. Sie prüfen unter anderem die Quellenauswahl, zulässige Bildpfade, verspätete Antworten und erneute Abrufe nach einem Fehler.
 
 ## Quellen und Lizenz
+
+Die [Bildnachweise der 3D-Serie](docs/3d/README.de.md#bildnachweise) nennen die Elecrow-Modelle und erklären, wie die Aufnahmen entstanden sind.
 
 [Elecrow-Handbuch](https://media-cdn.elecrow.com/wiki/esp32-display-702727-intelligent-touch-screen-wi-fi26ble-800480-hmi-display.html) · [Pinbelegung und Timing für V3.0](https://github.com/esphome/devices.esphome.io/pull/1494/files) · [ESPHome-LVGL-Zeichenpuffer](https://esphome.io/components/lvgl/#choosing-a-buffer-size)
 

@@ -31,6 +31,10 @@ Für diese Aufnahme war ein 1-kΩ-Widerstand am Fühlereingang angeschlossen. De
 
 ## Bedienung
 
+[![Braumeister Rund mit 75 % Helligkeit. Den Ring drehen, kurz drücken oder die Temperatur antippen.](3d/rotary-de.webp)](3d/README.de.md#drehregler)
+
+[Menüwechsel in der 3D-Bildserie](3d/README.de.md#einstellungen-öffnen) · [Die Anzeige mit 2,0 °C verstehen](3d/README.de.md#nur-anzeige)
+
 | Eingabe | Wirkung |
 | --- | --- |
 | Ring drehen oder auf die Pfeile tippen | Durch die freigegebenen Tasten blättern. Erst ein kurzer Druck oder ein Tipp auf die untere Taste fordert die Auswahl an. |
