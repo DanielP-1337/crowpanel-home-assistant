@@ -18,9 +18,9 @@ Bei den ersten Aufnahmen war kein Temperaturfühler angeschlossen. Das Display z
 
 ### Temperaturanzeige mit Testwiderstand
 
-[![Hauptmenü mit einem Testwert von 3,5 °C und dem Hinweis Nur Anzeige](rotary-reading-de.png)](rotary-reading-de.png)
+[![Hauptmenü mit einem Testwert von 2,0 °C und dem Hinweis Nur Anzeige](rotary-reading-de.png)](rotary-reading-de.png)
 
-Für diese Aufnahme war ein 1-kΩ-Widerstand am Fühlereingang angeschlossen. Die **3,5 °C** sind der vom Braumeister gemeldete Testwert zum Zeitpunkt der Aufnahme. Der Braumeister bildet einen gleitenden Mittelwert. Das Bild dient der Funktionsprüfung der Anzeige und erlaubt keine Aussage zur Messgenauigkeit. **Nur Anzeige** bedeutet, dass in diesem Moment keine Menütaste freigegeben war.
+Für diese Aufnahme war ein 1-kΩ-Widerstand am Fühlereingang angeschlossen. Der Braumeister bildet einen gleitenden Mittelwert. Bei dieser Aufnahme hatte sich die Anzeige auf **2,0 °C** eingependelt. Das Bild dient der Funktionsprüfung der Anzeige und erlaubt keine Aussage zur Messgenauigkeit. **Nur Anzeige** bedeutet, dass in diesem Moment keine Menütaste freigegeben war.
 
 ## Einrichtung
 

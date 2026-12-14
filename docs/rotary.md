@@ -18,9 +18,9 @@ The temperature probe was disconnected for the first captures. The large dash in
 
 ### Temperature display with a test resistor
 
-[![Main menu with a 3.5 °C test reading and a view-only status](rotary-reading-de.png)](rotary-reading-de.png)
+[![Main menu with a 2.0 °C test reading and a view-only status](rotary-reading-de.png)](rotary-reading-de.png)
 
-For this capture a 1 kΩ resistor was connected to the probe input. **3.5 °C** was the test reading reported by the brewer at that moment. The brewer uses a moving average. This test checks the display and provides no measure of sensor accuracy. **Nur Anzeige** means that no menu keys were available at the time.
+For this capture a 1 kΩ resistor was connected to the probe input. The brewer uses a moving average. The displayed value had settled at **2.0 °C** when this frame was captured. This test checks the display and provides no measure of sensor accuracy. **Nur Anzeige** means that no menu keys were available at the time.
 
 ## Setup
 
