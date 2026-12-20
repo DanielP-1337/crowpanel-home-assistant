@@ -1,9 +1,11 @@
 # CrowPanel 7″ V3.0 • Gehäuse mit RGB-Rand
 Für die nackte Elecrow-Platine DIS08070H V3.0 im Querformat. Alle Maße in mm. Konstruktionsstand 1.0, digital geprüft; Passung, Lichtbild und Standfestigkeit stehen als Druckversuch aus.
 
+[Stückliste mit Bezugsquellen für Deutschland](BOM.de.md)
+
 ## So halten die drei Gehäuseteile zusammen
 
-Vier Schrauben M3 × 8 verbinden die Frontblende von vorn mit der Rückschale. Die Blende hält den Leuchtring am inneren Rand fest. Der Ring braucht keine eigenen Schrauben. Die Platine wird vorher mit vier Schrauben M2,5 × 6 an den vier Domen der Rückschale befestigt. Der Standfuß nimmt das Gehäuse lose auf.
+Vier Schrauben M3 × 8 verbinden die Frontblende von vorn mit der Rückschale. Die Blende hält den Leuchtring am inneren Rand fest. Der Ring braucht keine eigenen Schrauben. Die Platine wird vorher mit vier Schrauben M2,5 × 6 an den vier Domen der Rückschale befestigt. Der Standfuß nimmt das Gehäuse lose auf. Die Kernlöcher sind zum Gewindeschneiden direkt ins PETG vorgesehen. Einschmelzeinsätze erfordern eine Anpassung der Dome.
 
 ## Zuerst die Ecke drucken
 Die drei Dateien in Passprobe bilden dieselbe obere rechte Ecke. Alle STL liegen bereits in Druckorientierung. Rückschale mit ihrem Boden auflegen, Ring und Blende nach dem Druck umdrehen. Prüfen, ob die Platinenbohrung mittig über dem Dom sitzt, die Blende das Glas freilässt und beide Randteile zusammenpassen. Eine LED auf jeder Seite des Eckstücks zeigt den Lichtübergang. Zwei gegenüberliegende Lochabstände der echten Platine vor dem Gesamtdruck messen.
@@ -33,8 +35,8 @@ Die STL-Dateien liegen bereits in Druckrichtung. Für eine 0,4-mm-Düse sind 3 W
 ## Druck und Montage
 
 1. Für das größte Teil 205 × 128 mm nutzbare Druckfläche einplanen, mit Brim entsprechend mehr. Beim Druck der Rückschale auf die Brücke über dem USB-Durchlass achten.
-2. Vier kurze, seitlich nach außen strahlende Abschnitte eines **bis 8 mm breiten** RGB-Strips auf die Außenfläche der inneren Gehäusewand kleben. Die LEDs eines gewöhnlichen, nach vorn strahlenden Bands zeigen nach außen, wenn seine Rückseite auf der senkrechten Wand klebt. Bei adressierbaren LEDs die Datenpfeile in einer Richtung anordnen. Bänder nur an ihren Schnittmarken kürzen. Gerade Flächen am Druck ausmessen und an den Ecken Platz für kurze flexible Drahtbrücken lassen.
-3. LED-Zuleitung durch die 6 × 4 große Öffnung unten in der Innenwand führen. Für 5-V-LEDs gemeinsamen Massebezug mit dem Panel und eine für den gewählten Strip dimensionierte 5-V-Zuleitung vorsehen. Der mechanische Entwurf enthält Platz für Leitungen, jedoch keinen fest bemaßten Halter für einen bestimmten Pegelwandler.
+2. Vier kurze, seitlich nach außen strahlende Abschnitte eines **4 mm breiten** RGB-Strips auf die Außenfläche der inneren Gehäusewand kleben. Die LEDs eines gewöhnlichen, nach vorn strahlenden Bands zeigen nach außen, wenn seine Rückseite auf der senkrechten Wand klebt. Bei adressierbaren LEDs die Datenpfeile in einer Richtung anordnen. Bänder nur an ihren Schnittmarken kürzen. Gerade Flächen am Druck ausmessen und an den Ecken Platz für kurze flexible Drahtbrücken lassen.
+3. Bei externer LED-Versorgung einen eigenen Kabelauslass mit Zugentlastung in der Außenwand vorsehen. Über USB-C bleiben für das Band 6,2 mm Höhe. LED-Zuleitung durch die 6 × 4 große Öffnung unten in der Innenwand führen. Für 5-V-LEDs gemeinsamen Massebezug mit dem Panel und eine für den gewählten Strip dimensionierte 5-V-Zuleitung vorsehen. Der mechanische Entwurf enthält Platz für Leitungen, jedoch keinen fest bemaßten Halter für einen bestimmten Pegelwandler.
 4. Platine auflegen und mit vier M2,5 × 6 mit flachem Kopf in den gedruckten Kernlöchern befestigen. Ring über den umlaufenden Absatz legen, dann die Frontblende mit vier M3 × 8 mit flachem Kopf anschrauben. Beide Gewindearten vorsichtig vorschneiden oder in einem Reststück erproben. Schrauben von Hand anlegen. Die Frontblende sichert den Ring am inneren Rand. USB-Kabel links einstecken.
 5. Wandmontage: zwei waagerechte Schrauben im Abstand **110 Mitte–Mitte** setzen. Die Schlüssellöcher sind für Schäfte bis etwa Ø 4 und flache Köpfe von etwa Ø 7–8 vorgesehen. Den Abstand unter dem Kopf auf die 3 mm starke Rückwand abstimmen. Einhängen und 8 mm absenken. Zum Abnehmen entsprechend Platz nach oben vorsehen.
 6. Tischbetrieb: Gehäuse von oben lose in den Standfuß einsetzen. Die zwei kurzen Lippen liegen vorne, die hohen Stützen hinten. Die Anzeige steht **70° zur Arbeitsplatte**. Der Fuß benötigt 110 × 108 Stellfläche. Dünne rutschhemmende Pads unter der Grundplatte sind beim Tippen hilfreich. USB seitlich führen.
