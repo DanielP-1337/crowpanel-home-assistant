@@ -46,7 +46,11 @@ module back(){
 module diffuser(){
  union(){
   ring(width,height,8,202.2,125.2,6.6,13,6.6);
-  ring(width,height,8,192,116,5,19.5,1.5);
+  difference(){
+   ring(width,height,8,192,116,5,19.5,1.5);
+   // Leave 0.4 mm radial clearance around the four lid screw bosses.
+   for(p=lid_xy()) pin(p,3.65,19.5-eps,1.5+2*eps);
+  }
  }
 }
 module opening(z,t){
