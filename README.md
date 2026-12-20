@@ -80,6 +80,14 @@ Turn an **Elecrow CrowPanel 7-inch V3.0 (DIS08070H)** into an 800 × 480 landsca
 
 [Installation](#choose-a-profile) · [Wi-Fi startup times](#faster-wi-fi-at-startup) · [Braumeister](#braumeister-on-the-second-page) · [Upgrade Kit setup](#connect-the-upgrade-kit) · [Pair the brewer](#enable-the-four-keys-on-a-20l-plus) · [Mara X setup](#connect-the-mara-x-sensors) · [Screenshots](#capture-a-screenshot) · [Troubleshooting](#troubleshooting)
 
+### Printable RGB enclosure
+
+The bare DIS08070H V3.0 fits a wall-mount enclosure with a removable countertop stand. Print the corner samples first to check the fit on your panel.
+
+[![Printable RGB enclosure](hardware/crowpanel-7-rgb/Vorschau.png)](hardware/crowpanel-7-rgb/Vorschau.png)
+
+[STL](hardware/crowpanel-7-rgb/STL) · [OpenSCAD](hardware/crowpanel-7-rgb/CrowPanel.scad) · [Assembly guide (German)](hardware/crowpanel-7-rgb/Montage.md) · [Corner samples](hardware/crowpanel-7-rgb/Passprobe)
+
 ## Braumeister on the second page
 
 Tap **Brew**, then choose **20L Plus**, **Emulator**, or **Upgrade-Kit** across the top. The highlighted tab shows the current source. **Home** takes you back to the dashboard. The panel remembers the source until it restarts, then opens **Home** with **20L Plus** selected.

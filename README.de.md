@@ -76,6 +76,14 @@ Mit **Abbrechen** schließt du die Rückfrage, und die Heizung bleibt aus. **Abb
 
 *Das GIF zeigt die Seite **Brauen** und kombiniert fünf Originalaufnahmen. Kopfzeile und Countdown sind der aktuellen Firmware nachempfunden.*
 
+### Druckbares Gehäuse mit RGB-Leuchtrand
+
+Das Gehäuse für das nackte DIS08070H V3.0 lässt sich an die Wand hängen oder in den abnehmbaren Standfuß stellen. Drucke zuerst die Eckprobe, um die Passung an deinem Panel zu prüfen.
+
+[![Druckbares Gehäuse mit RGB-Leuchtrand](hardware/crowpanel-7-rgb/Vorschau.png)](hardware/crowpanel-7-rgb/Vorschau.png)
+
+[STL](hardware/crowpanel-7-rgb/STL) · [OpenSCAD](hardware/crowpanel-7-rgb/CrowPanel.scad) · [Montageanleitung](hardware/crowpanel-7-rgb/Montage.md) · [Eckprobe](hardware/crowpanel-7-rgb/Passprobe)
+
 ## Hausübersicht
 
 Diese Hausübersicht läuft mit ESPHome und LVGL auf dem **Elecrow CrowPanel 7″ V3.0 (DIS08070H)**. Wechsle per Fingertipp die Ansicht, lies Wetter und Raumklima ab und schalte das Licht in vier Räumen. Mit dem [WLAN-Schnellstart](#schnellerer-wlan-start) lagen im Test nach rund sieben Sekunden alle vier Lichtzustände vor.
