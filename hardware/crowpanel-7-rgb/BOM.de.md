@@ -33,16 +33,18 @@ Der Vorschlag nutzt einen eigenen 5-V-Zweig für die LEDs. Das Panel erhält sei
 | 1 | 100 nF, Keramik, ≥ 16 V | [Händlersuche](https://www.conrad.de/de/search.html?search=100%20nF%20Keramik%20radial) · direkt zwischen Pin 14 und 7 |
 | 1 | 330 Ω, 0,25 W | [Händlersuche](https://www.conrad.de/de/search.html?search=330%20Ohm%200%2C25%20W%20axial) · vor dem ersten DIN |
 | 1 | 1.000 µF, ≥ 10 V, radial | [Händlersuche](https://www.conrad.de/de/search.html?search=Elko%201000%20%C2%B5F%2010V%20radial) · gepolt zwischen +5 V und GND am LED-Eingang |
+| 1 kurzes Stück | Flexible Rundleitung, Außen-Ø 4–5 mm, vier Adern für +5 V, GND, GPIO38 zum externen Wandler und Daten zurück | [Händlersuche](https://www.conrad.de/de/search.html?search=LiYY%204x0%2C34) · Manteldurchmesser, Strombelastbarkeit und Spannungsfall am konkreten Kabel prüfen. Leitung kurz halten. |
+| 4 | Schwarze Kabelbinder 2,5 × 100 mm, Band maximal 1 mm dick, Kopf maximal 5 × 5 × 5 mm | [BerryBase, Beispiel](https://www.berrybase.de/kabelbinder-uv-bestaendig-nylon-100-stueck/farbe-schwarz/masse-100x2-5mm) · 2 für die Probe, 2 für die Schale. Kopf und Band vorab messen. |
 | je 1 m | Flexible Litze rot und schwarz, 0,5 mm² | [Händlersuche](https://www.conrad.de/de/search.html?search=Litze%200%2C5%20mm%C2%B2) · kurze Einspeisung und Strombrücken |
 | 1 m | Signallitze, ca. 0,14 mm² | [Händlersuche](https://www.conrad.de/de/search.html?search=Litze%200%2C14%20mm%C2%B2) · Datenleitung, kurze Eckbrücken |
 | je 1 | Kleine Lochrasterplatine RM 2,54 mm und isolierendes Elektronikgehäuse | [Platine](https://www.conrad.de/de/search.html?search=Lochrasterplatine%20RM%202%2C54) · [Gehäuse](https://www.conrad.de/de/search.html?search=Kleingeh%C3%A4use%20Kunststoff) · externe Unterbringung für Platine und DC-Kupplung vorsehen |
-| nach Bedarf | Schrumpfschlauch, Zugentlastung und dünnes Klebeband für unbeschichtete Streifen | [Schrumpfschlauch](https://www.conrad.de/de/search.html?search=Schrumpfschlauch%20Sortiment) · [Zugentlastung](https://www.conrad.de/de/search.html?search=Kabelzugentlastung) · [Klebeband](https://www.conrad.de/de/search.html?search=doppelseitiges%20Klebeband%20d%C3%BCnn) |
+| nach Bedarf | Schrumpfschlauch, Zugentlastung am externen Elektronikgehäuse und dünnes Klebeband für unbeschichtete Streifen | [Schrumpfschlauch](https://www.conrad.de/de/search.html?search=Schrumpfschlauch%20Sortiment) · [Zugentlastung](https://www.conrad.de/de/search.html?search=Kabelzugentlastung) · [Klebeband](https://www.conrad.de/de/search.html?search=doppelseitiges%20Klebeband%20d%C3%BCnn) |
 
 ### Zuschnitt und Kabelführung
 
 Die geraden Klebeflächen sind rechnerisch 182 und 106 mm lang. Bei 60 einzeln trennbaren Pixeln pro Meter passen als Startwert **2 × 10 und 2 × 6 Pixel** auf die vier Seiten. Das ergibt 32 Pixel auf rund 53,3 cm. An den kurzen Seiten bleiben nur 6 mm insgesamt für den Übergang. Vor dem Schneiden Lötpads und Leitungsradien anhalten. Nur an markierten Stellen trennen. Die vier Stücke über drei Eckbrücken verbinden, jeweils DOUT zum nächsten DIN. Den letzten DOUT offen lassen.
 
-Über dem USB-C-Ausschnitt sind zwischen Ausschnitt und Diffusor nur 6,2 mm Höhe frei. Das 4-mm-Band dort oberhalb des Ausschnitts ausrichten. Den Durchlass für die Litzen an der unteren Innenwand vor dem Einkleben prüfen und freihalten. **Die Außenwand hat keinen eigenen LED-Kabelauslass.** Vor dem Einbau für die externe Elektronik einen zum Kabel passenden, entgrateten Durchlass mit Zugentlastung einplanen. Den Verlauf an der leeren Schale mit aufgesetztem Standfuß bzw. bündig an der Wand prüfen.
+Über dem USB-C-Ausschnitt sind zwischen Ausschnitt und Diffusor nur 6,2 mm Höhe frei. Das 4-mm-Band dort oberhalb des Ausschnitts ausrichten. Den Durchlass für die Litzen an der unteren Innenwand vor dem Einkleben prüfen und freihalten. Rechts sitzt der 7 × 6 mm große Kabelauslass. Zwei versenkte Kabelbinder halten den Kabelmantel am Boden der Schale. Die Anleitung zur [Eckprobe](Montage.md) beschreibt das Einfädeln und die Zugprüfung.
 
 Für die Auslegung mit 60 mA pro Pixel rechnen. 32 Pixel ergeben bei Vollweiß bis zu 1,92 A als konservativen Planwert. Nur die zugeschnittenen Abschnitte an diesem Netzteil betreiben. Bei anderer Pixelzahl die Versorgung neu auslegen.
 
@@ -62,5 +64,5 @@ Am [Elecrow GPIO_D](https://media-cdn.elecrow.com/wiki/esp32-display-702727-inte
 
 - 3D-Drucker mit mindestens 205 × 128 mm nutzbarer Fläche, passende PETG-Satinplatte und 0,4-mm-Düse oder Druckservice.
 - [M2,5-](https://www.conrad.de/de/search.html?search=Gewindebohrer%20M2%2C5) und [M3-Gewindebohrer](https://www.conrad.de/de/search.html?search=Gewindebohrer%20M3) für Sacklöcher, Windeisen, Messschieber und zum Antrieb passender Schraubendreher.
-- Feinlötkolben, Elektroniklot, Seitenschneider, Abisolierzange und Multimeter. Für den zusätzlichen Kabelauslass Bohrer und Entgrater.
+- Feinlötkolben, Elektroniklot, Seitenschneider, Abisolierzange und Multimeter. Entgrater für Kabelauslass und Binderschlitze.
 - Optional für die schwarzen Seitenflächen feines Schleifpapier, Abklebeband, PETG-verträglicher Füllprimer und seidenmatter Lack. Erst am Probestück prüfen.

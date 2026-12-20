@@ -24,10 +24,25 @@ module keyhole(x){
  hull(){pin([x,13],2.25,-1,5);pin([x,21],2.25,-1,5);}
  pin([x,13],4.6,-1,5);
 }
+// Right side, above center. Strap heads sit beside the jacket inside the case.
+cable_y=26;
+tie_centers=[73,84];
+module cable_cuts(){
+ // Pass through both walls below the LED band. Radiused section, flat roof.
+ translate([91,cable_y,6.25]) rotate([90,0,90])
+  linear_extrude(13) offset(r=1) square([5,4],center=true);
+ for(x=tie_centers){
+  // Recess the rear strap run, leaving a 2.2 mm bridge under the cable.
+  translate([x-1.8,cable_y-7.5,-eps]) cube([3.6,15,1.3+eps]);
+  for(side=[-1,1])
+   translate([x-1.8,cable_y+side*5.5-2,-eps]) cube([3.6,4,4]);
+ }
+}
 module back(){
  difference(){
   union(){
    slab(width,height,8,0,3);
+   translate([78.5,cable_y,0]) slab(21,19,2,2.9,0.6);
    ring(width,height,8,200,123,6,2.9,10.1);
    ring(201.7,124.7,6.35,198,121,5,12.9,1.3);
    ring(190,114,4,185,110,2,2.9,18.1);
@@ -36,6 +51,7 @@ module back(){
   }
   for(p=mount_xy()) pin(p,1.05,pcb_seat-6,7);
   for(p=lid_xy()) pin(p,1.25,12.5,10);
+  cable_cuts();
   for(x=[-55,55]) keyhole(x);
   // USB-C plug body enters the tunnel; centered on the STEP connector.
   translate([-105,-10,4.0]) cube([16,18.6,9.3]);
@@ -79,7 +95,7 @@ module stand(){
   cheek(-55);cheek(43);
  }
 }
-module crop(){intersection(){children();translate([73,38,-1]) cube([32,27,26]);}}
+module crop(){intersection(){children();translate([66,14,-1]) cube([39,51,26]);}}
 module assembly(){
  color("#333943") back();
  color("#38cea4") diffuser();
