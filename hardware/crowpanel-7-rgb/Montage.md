@@ -10,8 +10,25 @@ Die drei Dateien in Passprobe bilden dieselbe obere rechte Ecke. Alle STL liegen
 - Außenmaß montiert 205 × 128 × 23 zuzüglich Schraubenköpfen. Leuchtrand vorne an den geraden Seiten 4–4,5 breit und seitlich 8 hoch. Seitlicher USB-C-Durchlass 18,6 × 9,3. Steckergehäuse auf Freigang prüfen.
 - Quelle: [Elecrow, STEP-Baugruppe CrowPanel 7.0 ESP32 HMI V3.0](https://github.com/Elecrow-RD/CrowPanel-7.0-HMI-ESP32-Display-800x480/tree/master/3D%20file). Die Acrylteile der Herstellerbaugruppe sind im Entwurf weggelassen.
 
+## Druckempfehlungen für eine seidenmatte Oberfläche
+
+Die STL-Dateien liegen bereits in Druckrichtung. Für eine 0,4-mm-Düse sind 3 Wandlinien und 15–20 % Füllung ein guter Ausgangspunkt. Die folgenden Schichthöhen gelten ab der zweiten Schicht. Für die erste Schicht das PETG-Profil des Druckers verwenden.
+
+| Bauteil | Material | Schichthöhe | Ausrichtung und Oberfläche |
+| --- | --- | --- | --- |
+| Frontblende | Schwarzes PETG | 0,20 mm | Sichtseite nach unten auf eine saubere, fein satinierte und für PETG freigegebene Druckplatte legen. Die Front übernimmt deren Struktur. |
+| Rückschale und Standfuß | Schwarzes PETG | 0,15 mm | Rückwand bzw. Boden auf die Druckplatte legen. Die Z-Naht im Slicer auf eine hintere Kante oder eine im Betrieb verdeckte Stelle legen. |
+| Leuchtring | Opales, milchig durchscheinendes PETG | 0,20 mm | Die vordere Leuchtfläche auf derselben Satinplatte drucken. Den Ring unlackiert lassen. |
+
+**Eckprobe beurteilen.** Die drei Teile aus `Passprobe/` mit den Einstellungen des jeweiligen Bauteils drucken und zusammenstecken. Im seitlichen Tageslicht ohne Beleuchtung prüfen, ob die Front gleichmäßig seidenmatt wirkt. Bei sichtbaren Lücken oder aufgeworfenen Linien zuerst die erste Schicht überprüfen.
+
+**Lichtverteilung prüfen.** Je ein Stück des vorgesehenen LED-Bands an beiden Seiten der Ecke einsetzen. Bei der geplanten Helligkeit Rot, Grün und Blau einzeln testen und von vorn sowie seitlich betrachten. Bleiben einzelne LEDs sichtbar, stärker streuendes opales PETG ausprobieren. Wirkt nur die Ecke dunkel, die Bandenden im Rahmen der Schnittmarken näher an die Ecke setzen. Platz für die Drahtbrücken lassen.
+
+**Optional die schwarzen Seiten glätten.** Bei sichtbaren Schichtlinien die Außenflächen fein anschleifen, mit einem für PETG geeigneten Füllprimer grundieren, nach dem Aushärten fein schleifen und seidenmatt lackieren. Den Aufbau zuerst an der Eckprobe testen. Passflächen, Schraubenlöcher und LED-Klebeflächen abkleben.
+
 ## Druck und Montage
-1. Rückschale, Frontblende und Standfuß in schwarzem PETG drucken, den einteiligen Ring in milchig-transluzentem PETG. Startwerte bei 0,4-mm-Düse: 0,2-mm-Schichten, 3 Wandlinien, 15–20 % Füllung. Das größte Teil braucht 205 × 128 nutzbare Druckfläche, bei Brim entsprechend mehr. Auf Brückenbildung über dem USB-Durchlass achten. Frontsichtflächen liegen beim Druck unten.
+
+1. Für das größte Teil 205 × 128 mm nutzbare Druckfläche einplanen, mit Brim entsprechend mehr. Beim Druck der Rückschale auf die Brücke über dem USB-Durchlass achten.
 2. Vier kurze, seitlich nach außen strahlende Abschnitte eines **bis 8 mm breiten** RGB-Strips auf die Außenfläche der inneren Gehäusewand kleben. Die LEDs eines gewöhnlichen, nach vorn strahlenden Bands zeigen nach außen, wenn seine Rückseite auf der senkrechten Wand klebt. Bei adressierbaren LEDs die Datenpfeile in einer Richtung anordnen. Bänder nur an ihren Schnittmarken kürzen. Gerade Flächen am Druck ausmessen und an den Ecken Platz für kurze flexible Drahtbrücken lassen.
 3. LED-Zuleitung durch die 6 × 4 große Öffnung unten in der Innenwand führen. Für 5-V-LEDs gemeinsamen Massebezug mit dem Panel und eine für den gewählten Strip dimensionierte 5-V-Zuleitung vorsehen. Der mechanische Entwurf enthält Platz für Leitungen, jedoch keinen fest bemaßten Halter für einen bestimmten Pegelwandler.
 4. Platine auflegen und mit vier M2,5 × 6 mit flachem Kopf in den gedruckten Kernlöchern befestigen. Ring über den umlaufenden Absatz legen, dann die Frontblende mit vier M3 × 8 mit flachem Kopf anschrauben. Beide Gewindearten vorsichtig vorschneiden oder in einem Reststück erproben. Schrauben von Hand anlegen. Die Frontblende sichert den Ring am inneren Rand. USB-Kabel links einstecken.
