@@ -1,6 +1,10 @@
 # CrowPanel 7″ V3.0 • Gehäuse mit RGB-Rand
 Für die nackte Elecrow-Platine DIS08070H V3.0 im Querformat. Alle Maße in mm. Konstruktionsstand 1.0, digital geprüft; Passung, Lichtbild und Standfestigkeit stehen als Druckversuch aus.
 
+## So halten die drei Gehäuseteile zusammen
+
+Vier Schrauben M3 × 8 verbinden die Frontblende von vorn mit der Rückschale. Die Blende hält den Leuchtring am inneren Rand fest. Der Ring braucht keine eigenen Schrauben. Die Platine wird vorher mit vier Schrauben M2,5 × 6 an den vier Domen der Rückschale befestigt. Der Standfuß nimmt das Gehäuse lose auf.
+
 ## Zuerst die Ecke drucken
 Die drei Dateien in Passprobe bilden dieselbe obere rechte Ecke. Alle STL liegen bereits in Druckorientierung. Rückschale mit ihrem Boden auflegen, Ring und Blende nach dem Druck umdrehen. Prüfen, ob die Platinenbohrung mittig über dem Dom sitzt, die Blende das Glas freilässt und beide Randteile zusammenpassen. Eine LED auf jeder Seite des Eckstücks zeigt den Lichtübergang. Zwei gegenüberliegende Lochabstände der echten Platine vor dem Gesamtdruck messen.
 
